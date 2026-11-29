@@ -1,4 +1,4 @@
-/*! cmgx.js — 班主任工作台 网页版 增强引擎（v3.9.36）
+/*! cmgx.js — 班主任工作台 网页版 增强引擎（v3.9.37）
  *  内容：数据分析图表引擎（成绩/学分/首页/公示，ECharts + 纸墨主题）+ 学期报告引擎（个人/班级，长图/打印PDF）
  *  移植自桌面版注入层（class-manager-desktop v1.5.5 app/src/app.patch.js 的 M3/P0/P1/P2 分节），
  *  网页版全部功能免费开放（无 Pro 闸）。echarts.min.js 首次渲染时懒加载，失败/超时静默回退原实现；
@@ -18,7 +18,7 @@
   /* ---------- 样式注入（源自桌面 wizard.css 对应规则） ---------- */
   (function () {
     var s = el('style');
-    s.textContent = "\n.cmDesk-modal-overlay{position:fixed;inset:0;z-index:2147483400;background:rgba(43,35,24,.45);display:flex;align-items:center;justify-content:center;animation:cmDeskGuideIn .2s ease}\n.cmDesk-donate-card{position:relative;background:var(--card-bg,#FFFDF7);border:1px solid var(--border,#E6DECD);border-radius:16px;box-shadow:0 24px 64px rgba(60,40,20,.28);padding:22px 26px;max-width:440px;width:min(440px,92vw);text-align:center}\n.cmDesk-donate-card h3{font-family:var(--font-display);font-size:16px;color:var(--primary,#A63A2B);margin-bottom:14px}\n.cmDesk-donate-card p{font-size:12.5px;color:var(--text-secondary,#5F5E5A);line-height:1.8;margin:0}\n.cmDesk-donate-close{position:absolute;top:8px;right:12px;border:0;background:none;font-size:22px;line-height:1;color:var(--text-muted,#8C8577);cursor:pointer;padding:4px}\n.cmDesk-report-panel{max-width:640px;width:min(640px,94vw);text-align:left}\n.cmDesk-rp-tabs{display:flex;gap:8px;margin-bottom:12px}\n.cmDesk-rp-tab{border:1px solid var(--border,#E6DECD);background:var(--row-bg,#FBF8F1);color:var(--text-secondary,#5F5E5A);border-radius:10px;padding:7px 18px;font-size:13px;cursor:pointer}\n.cmDesk-rp-tab.active{background:var(--primary,#A63A2B);border-color:var(--primary,#A63A2B);color:#fff;font-weight:600}\n.cmDesk-rp-row{margin-bottom:10px}\n.cmDesk-rp-row label{display:block;font-size:12px;color:var(--text-secondary,#5F5E5A);margin-bottom:4px}\n.cmDesk-rp-row select{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--border,#E6DECD);border-radius:8px;background:var(--row-bg,#FBF8F1);font-size:13px}\n.cmDesk-rp-row textarea{width:100%;box-sizing:border-box;margin-top:8px;padding:8px 10px;border:1px solid var(--border,#E6DECD);border-radius:8px;font-size:12.5px;resize:vertical;font-family:inherit}\n.cmDesk-rp-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}\n.cmDesk-rp-preview{max-height:52vh;overflow:auto;border:1px solid var(--border,#E6DECD);border-radius:10px;background:var(--row-bg,#FBF8F1);padding:10px}\n.cmDesk-rp-preview canvas{display:block;width:100%;height:auto;border-radius:8px;box-shadow:0 2px 10px rgba(60,40,20,.12)}\n.cmDesk-rp-empty{font-size:12px;color:var(--text-muted,#8C8577);text-align:center;padding:26px 10px}\n.cmDesk-rp-msg{font-size:11.5px;color:var(--text-muted,#8C8577);line-height:1.7;margin-top:8px;word-break:break-all}\n.cmDesk-navreport .nav-icon{font-size:15px;display:flex;align-items:center;justify-content:center}\n.cmGx-loading{padding:46px;text-align:center;color:var(--text-muted,#8C8577);font-size:13px}\n.cmGx-empty{padding:30px 10px;text-align:center;color:var(--text-muted,#8C8577);font-size:12.5px}\n.cmGx-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:12px}\n.cmGx-kpi{position:relative;overflow:hidden;background:var(--card-bg,#FFFDF7);border:1px solid var(--border,#E6DECD);border-radius:14px;padding:13px 15px}\n.cmGx-kpi::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--primary,#A63A2B);opacity:.85}\n.cmGx-klabel{font-size:11px;color:var(--text-muted,#8C8577);letter-spacing:1px}\n.cmGx-kvalue{font-size:26px;font-weight:700;line-height:1.15;margin:3px 0 2px;font-variant-numeric:tabular-nums;color:var(--text,#2B2B33)}\n.cmGx-kvalue small{font-size:12px;font-weight:400;color:var(--text-muted,#8C8577);margin-left:3px}\n.cmGx-ktrend{font-size:10.5px;font-weight:600;border-radius:999px;display:inline-block;padding:2px 8px;margin-top:2px}\n.cmGx-up{color:var(--success,#2F7D5B);background:rgba(47,125,91,.10)}\n.cmGx-down{color:var(--danger,#B42318);background:rgba(180,35,24,.09)}\n.cmGx-flat{color:var(--text-muted,#8C8577);background:rgba(140,133,119,.10)}\n.cmGx-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:0}\n.cmGx-card{background:var(--card-bg,#FFFDF7);border:1px solid var(--border,#E6DECD);border-radius:14px;padding:14px 16px 10px;margin-bottom:12px}\n.cmGx-grid2 .cmGx-card{margin-bottom:0}\n.cmGx-title{font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:7px;color:var(--text,#2B2B33)}\n.cmGx-title i{width:8px;height:8px;background:var(--primary,#A63A2B);border-radius:2px;transform:rotate(45deg);flex:none}\n.cmGx-cap{font-size:11px;color:var(--text-muted,#8C8577);margin:2px 0 4px;padding-left:15px}\n.cmGx-chart{height:250px;width:100%}\n.cmGx-chart.tall{height:300px}\n.cmGx-chart .cmGx-empty{display:flex;align-items:center;justify-content:center;height:100%;box-sizing:border-box}\n.cmGx-warn{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:10px;margin-bottom:6px;background:rgba(180,35,24,.05);border:1px solid rgba(180,35,24,.12)}\n.cmGx-warn.amber{background:rgba(192,138,45,.06);border-color:rgba(192,138,45,.18)}\n.cmGx-chip{font-size:10px;padding:2px 7px;border-radius:6px;background:rgba(180,35,24,.10);color:var(--danger,#B42318);font-weight:600;flex:none;white-space:nowrap}\n.cmGx-chip.amber{background:rgba(192,138,45,.13);color:var(--warning,#C08A2D)}\n.cmGx-rank{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:10px}\n.cmGx-rank:hover{background:rgba(166,58,43,.04)}\n.cmGx-rnum{width:23px;height:23px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;color:#fff;flex:none}\n.cmGx-rnum.r1{background:var(--gold,#C9A227)}\n.cmGx-rnum.r2{background:#A8A29A}\n.cmGx-rnum.r3{background:#C08A2D}\n.cmGx-rnum.rn{background:var(--bg,#F6F2E9);color:var(--text-secondary,#5C574F);border:1px solid var(--border,#E6DECD)}\n.cmGx-rmain{flex:1;min-width:0}\n.cmGx-rname{font-size:12.5px;font-weight:600;color:var(--text,#2B2B33)}\n.cmGx-rbar{height:4.5px;border-radius:3px;background:var(--bg,#F6F2E9);margin-top:3px;overflow:hidden}\n.cmGx-rbar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--primary-light,#C25B4A),var(--primary,#A63A2B))}\n.cmGx-rsubs{font-size:10px;color:var(--text-muted,#8C8577);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.cmGx-rscore{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;min-width:40px;text-align:right;color:var(--text,#2B2B33)}\n.cmGx-kpis.cols6{grid-template-columns:repeat(6,minmax(0,1fr))}\n.cmGx-card{transition:transform .18s var(--gx-ease),box-shadow .18s var(--gx-ease),border-color .18s var(--gx-ease)}\n.cmGx-card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(25,22,19,.08)}\n.cmGx-rank,.gxSec-row{transition:background .15s var(--gx-ease)}\n.cmLvChip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--text-secondary,#5C574F);background:var(--bg,#F6F2E9);border:1px solid var(--border,#E6DECD);border-radius:999px;padding:4px 11px;line-height:1.5}\n.cmLvChip b{color:var(--text,#2B2B33);font-weight:700}\n";
+    s.textContent = "\n.cmDesk-modal-overlay{position:fixed;inset:0;z-index:2147483400;background:rgba(43,35,24,.45);display:flex;align-items:center;justify-content:center;animation:cmDeskGuideIn .2s ease}\n.cmDesk-donate-card{position:relative;background:var(--card-bg,#FFFDF7);border:1px solid var(--border,#E6DECD);border-radius:16px;box-shadow:0 24px 64px rgba(60,40,20,.28);padding:22px 26px;max-width:440px;width:min(440px,92vw);text-align:center}\n.cmDesk-donate-card h3{font-family:var(--font-display);font-size:16px;color:var(--primary,#A63A2B);margin-bottom:14px}\n.cmDesk-donate-card p{font-size:12.5px;color:var(--text-secondary,#5F5E5A);line-height:1.8;margin:0}\n.cmDesk-donate-close{position:absolute;top:8px;right:12px;border:0;background:none;font-size:22px;line-height:1;color:var(--text-muted,#8C8577);cursor:pointer;padding:4px}\n.cmDesk-report-panel{max-width:640px;width:min(640px,94vw);text-align:left}\n.cmDesk-rp-tabs{display:flex;gap:8px;margin-bottom:12px}\n.cmDesk-rp-tab{border:1px solid var(--border,#E6DECD);background:var(--row-bg,#FBF8F1);color:var(--text-secondary,#5F5E5A);border-radius:10px;padding:7px 18px;font-size:13px;cursor:pointer}\n.cmDesk-rp-tab.active{background:var(--primary,#A63A2B);border-color:var(--primary,#A63A2B);color:#fff;font-weight:600}\n.cmDesk-rp-row{margin-bottom:10px}\n.cmDesk-rp-row label{display:block;font-size:12px;color:var(--text-secondary,#5F5E5A);margin-bottom:4px}\n.cmDesk-rp-row select{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--border,#E6DECD);border-radius:8px;background:var(--row-bg,#FBF8F1);font-size:13px}\n.cmDesk-rp-row textarea{width:100%;box-sizing:border-box;margin-top:8px;padding:8px 10px;border:1px solid var(--border,#E6DECD);border-radius:8px;font-size:12.5px;resize:vertical;font-family:inherit}\n.cmDesk-rp-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}\n.cmDesk-rp-preview{max-height:52vh;overflow:auto;border:1px solid var(--border,#E6DECD);border-radius:10px;background:var(--row-bg,#FBF8F1);padding:10px}\n.cmDesk-rp-preview canvas{display:block;width:100%;height:auto;border-radius:8px;box-shadow:0 2px 10px rgba(60,40,20,.12)}\n.cmDesk-rp-empty{font-size:12px;color:var(--text-muted,#8C8577);text-align:center;padding:26px 10px}\n.cmDesk-rp-msg{font-size:11.5px;color:var(--text-muted,#8C8577);line-height:1.7;margin-top:8px;word-break:break-all}\n.cmDesk-navreport .nav-icon{font-size:15px;display:flex;align-items:center;justify-content:center}\n.cmGx-loading{padding:46px;text-align:center;color:var(--text-muted,#8C8577);font-size:13px}\n.cmGx-empty{padding:30px 10px;text-align:center;color:var(--text-muted,#8C8577);font-size:12.5px}\n.cmGx-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:12px}\n.cmGx-kpi{position:relative;overflow:hidden;background:var(--card-bg,#FFFDF7);border:1px solid var(--border,#E6DECD);border-radius:14px;padding:13px 15px}\n.cmGx-kpi::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--primary,#A63A2B);opacity:.85}\n.cmGx-klabel{font-size:11px;color:var(--text-muted,#8C8577);letter-spacing:1px}\n.cmGx-kvalue{font-size:26px;font-weight:700;line-height:1.15;margin:3px 0 2px;font-variant-numeric:tabular-nums;color:var(--text,#2B2B33)}\n.cmGx-kvalue small{font-size:12px;font-weight:400;color:var(--text-muted,#8C8577);margin-left:3px}\n.cmGx-ktrend{font-size:10.5px;font-weight:600;border-radius:999px;display:inline-block;padding:2px 8px;margin-top:2px}\n.cmGx-up{color:var(--success,#2F7D5B);background:rgba(47,125,91,.10)}\n.cmGx-down{color:var(--danger,#B42318);background:rgba(180,35,24,.09)}\n.cmGx-flat{color:var(--text-muted,#8C8577);background:rgba(140,133,119,.10)}\n.cmGx-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:0}\n.cmGx-card{background:var(--card-bg,#FFFDF7);border:1px solid var(--border,#E6DECD);border-radius:14px;padding:14px 16px 10px;margin-bottom:12px}\n.cmGx-grid2 .cmGx-card{margin-bottom:0}\n.cmGx-title{font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:7px;color:var(--text,#2B2B33)}\n.cmGx-title i{width:8px;height:8px;background:var(--primary,#A63A2B);border-radius:2px;transform:rotate(45deg);flex:none}\n.cmGx-cap{font-size:11px;color:var(--text-muted,#8C8577);margin:2px 0 4px;padding-left:15px}\n.cmGx-chart{height:250px;width:100%}\n.cmGx-chart.tall{height:300px}\n.cmGx-chart .cmGx-empty{display:flex;align-items:center;justify-content:center;height:100%;box-sizing:border-box}\n.cmGx-warn{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:10px;margin-bottom:6px;background:rgba(180,35,24,.05);border:1px solid rgba(180,35,24,.12)}\n.cmGx-warn.amber{background:rgba(192,138,45,.06);border-color:rgba(192,138,45,.18)}\n.cmGx-chip{font-size:10px;padding:2px 7px;border-radius:6px;background:rgba(180,35,24,.10);color:var(--danger,#B42318);font-weight:600;flex:none;white-space:nowrap}\n.cmGx-chip.amber{background:rgba(192,138,45,.13);color:var(--warning,#C08A2D)}\n.cmGx-rank{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:10px}\n.cmGx-rank:hover{background:rgba(166,58,43,.04)}\n.cmGx-rnum{width:23px;height:23px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;color:#fff;flex:none}\n.cmGx-rnum.r1{background:var(--gold,#C9A227)}\n.cmGx-rnum.r2{background:#A8A29A}\n.cmGx-rnum.r3{background:#C08A2D}\n.cmGx-rnum.rn{background:var(--bg,#F6F2E9);color:var(--text-secondary,#5C574F);border:1px solid var(--border,#E6DECD)}\n.cmGx-rmain{flex:1;min-width:0}\n.cmGx-rname{font-size:12.5px;font-weight:600;color:var(--text,#2B2B33)}\n.cmGx-rbar{height:4.5px;border-radius:3px;background:var(--bg,#F6F2E9);margin-top:3px;overflow:hidden}\n.cmGx-rbar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--primary-light,#C25B4A),var(--primary,#A63A2B))}\n.cmGx-rsubs{font-size:10px;color:var(--text-muted,#8C8577);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.cmGx-rscore{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;min-width:40px;text-align:right;color:var(--text,#2B2B33)}\n.cmGx-kpis.cols6{grid-template-columns:repeat(6,minmax(0,1fr))}\n.cmGx-card{transition:transform .18s var(--gx-ease),box-shadow .18s var(--gx-ease),border-color .18s var(--gx-ease)}\n.cmGx-card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(25,22,19,.08)}\n.cmGx-rank,.gxSec-row{transition:background .15s var(--gx-ease)}\n.cmLvChip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--text-secondary,#5C574F);background:var(--bg,#F6F2E9);border:1px solid var(--border,#E6DECD);border-radius:999px;padding:4px 11px;line-height:1.5}\n.cmLvChip b{color:var(--text,#2B2B33);font-weight:700}\n/* v3.9.37 窄屏：三套网格原本写死 5/6/2 列且零媒体查询 —— 390px 上 KPI 卡被压到 51px（「平均学分」竖排成四行）、\n   图表被挤到 143px（柱状图只剩一根柱、轴标签重叠）。下面按「平板 3 列 / 手机 2 列 / 图表单列」收口。\n   ⚠️ 必须写在基线之后：同特异度靠源序，提前写会被 .cmGx-kpis.cols6 反压。 */\n@media(max-width:1024px){.cmGx-kpis,.cmGx-kpis.cols6{grid-template-columns:repeat(3,minmax(0,1fr))}}\n@media(max-width:640px){.cmGx-kpis,.cmGx-kpis.cols6{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cmGx-grid2{grid-template-columns:1fr}.cmGx-kpi{padding:11px 12px}.cmGx-kvalue{font-size:22px}.cmGx-klabel{font-size:10.5px;letter-spacing:.3px}.cmGx-ktrend{font-size:10px}.cmGx-card{padding:12px 13px 9px}.cmGx-title{font-size:13px}.cmGx-cap{font-size:10.5px;line-height:1.55;padding-left:13px}.cmGx-chart{height:232px}.cmGx-chart.tall{height:262px}}\n@media(max-width:380px){.cmGx-kpi{padding:10px 10px}.cmGx-kvalue{font-size:20px}.cmGx-klabel{font-size:10px;letter-spacing:0}.cmGx-cap{padding-left:12px}}\n/* v3.9.37 触摸端 hover 守卫：卡片 translateY 在触屏上会「点一下浮起来不回落」。同特异度覆盖，必须排在 .cmGx-card:hover 之后。 */\n@media(hover:none){.cmGx-card:hover{transform:none;box-shadow:0 2px 8px rgba(25,22,19,.05)}.cmGx-rank:hover{background:transparent}}\n";
     document.head.appendChild(s);
   })();
 
@@ -629,8 +629,41 @@ function gxPlayCounters(root) {
     return a;
   }
   var cmGxPendingById = {};
+  /* v3.9.37 窄屏图表适配：容器从 143px 放回 338px 后，markLine 的「均分/及格/优秀」标注原本贴在
+     右端（insideEndTop），会和柱顶数值标撞在一起（实测「优秀 255」压住了柱顶的「8」）。
+     窄屏统一把参照线标注挪到线左端、加底色片遮住柱体，并收窄 grid 让绘图区多吃宽度。
+     ⚠️ 只改 insideEndTop：各科均分图那条横向 markLine 用的是 position:'end'（线顶端），挪了会错位。 */
+  function cmGxNarrow() { return ((window.innerWidth || 999) <= 640); }
+  function cmGxAdapt(option) {
+    if (!option || !cmGxNarrow()) return option;
+    var xs = Array.isArray(option.xAxis) ? option.xAxis : (option.xAxis ? [option.xAxis] : []);
+    xs.forEach(function (a) {
+      if (!a || a.type !== 'category') return;
+      a.axisLabel = a.axisLabel || {};
+      if (!a.axisLabel.fontSize || a.axisLabel.fontSize > 10) a.axisLabel.fontSize = 10;
+    });
+    if (option.grid && typeof option.grid === 'object' && !Array.isArray(option.grid)) {
+      if (option.grid.right === 24) option.grid.right = 14;
+      if (option.grid.left === 46) option.grid.left = 40;
+    }
+    (option.series || []).forEach(function (s) {
+      if (!s || !s.markLine || !s.markLine.data) return;
+      s.markLine.data.forEach(function (m) {
+        if (!m || !m.label || m.label.position !== 'insideEndTop') return;
+        m.label.position = 'insideStartTop';
+        m.label.align = 'left';
+        if (!m.label.backgroundColor) {
+          m.label.backgroundColor = cmCssVar('--card-bg', '#FFFDF7');
+          m.label.padding = [2, 4];
+          m.label.borderRadius = 3;
+        }
+      });
+    });
+    return option;
+  }
   function cmGxChart(id, option) {
     var dom = document.getElementById(id);
+    option = cmGxAdapt(option);
     if (!cmEchartsReady()) {
       if (!dom) return;
       cmGxPendingById[id] = option;   /* v3.6.9 未就绪先记下（同图后画覆盖前画），加载完成统一补画 */
@@ -801,8 +834,11 @@ function gxPlayCounters(root) {
     }).sort(function (a, b) { return a.avg - b.avg; });
     cmGxChart('cmGxSubj', {
       tooltip: cmGxTT(),
-      grid: cmGxGrid({ left: 30, top: 38, bottom: 16 }),
-      xAxis: cmGxAxisY({ max: 100 }),
+      grid: cmGxGrid({ left: 30, top: 38, bottom: 16, right: 42 }),
+      /* v3.9.37：原来写死 max:100 —— 满分 150 的卷子均分 110 会把柱子撑出轴外，
+         条尾数值标签跟着被卡片右边缘切掉（实测「语文 110」只剩半个「11」）。
+         改为按数据留 16% 余量，且不低于 100。 */
+      xAxis: cmGxAxisY({ max: function (v) { return Math.max(100, Math.ceil(((v && v.max) || 0) * 1.16)); } }),
       yAxis: cmGxAxisX({ data: subj.map(function (x) { return x.s; }), axisLine: { show: false } }),
       series: [{ type: 'bar', barWidth: 13, data: subj.map(function (x) { return +x.avg.toFixed(1); }),
         itemStyle: { borderRadius: [0, 7, 7, 0], color: cmGxVGrad(cmGxShade(pri, 0.12), cmGxShade(pri, -0.28), true) },
@@ -837,7 +873,9 @@ function gxPlayCounters(root) {
     cmGxChart('cmGxRadar', {
       tooltip: cmGxTT(),
       legend: { bottom: 0, icon: 'roundRect', itemWidth: 14, itemHeight: 4, data: radarLegend, textStyle: { color: cmCssVar('--text-secondary', '#5C574F'), fontSize: 11, fontFamily: cmGxFont() }, itemGap: 16 },
-      radar: { indicator: subs.map(function (s) { return { name: s, max: 100 }; }), radius: '62%', center: ['50%', '46%'], splitNumber: 4,
+      /* v3.9.37 窄屏：容器高 262 时 radius 62%（=162px）直径 324 > 可用高，
+         顶点「语文」被顶出卡片、底部被图例压住 ⇒ 窄屏收到 42%。 */
+      radar: { indicator: subs.map(function (s) { return { name: s, max: 100 }; }), radius: cmGxNarrow() ? '42%' : '62%', center: cmGxNarrow() ? ['50%', '48%'] : ['50%', '46%'], splitNumber: 4,
         axisName: { color: muted, fontSize: 11 },
         splitLine: { lineStyle: { color: cmGxIsDark() ? 'rgba(234,228,214,.10)' : 'rgba(43,43,51,.08)' } },
         splitArea: { areaStyle: { color: [cmGxIsDark() ? 'rgba(206,107,82,.04)' : 'rgba(166,58,43,.03)', 'transparent'] } },
@@ -857,15 +895,19 @@ function gxPlayCounters(root) {
       legend: { top: 0, right: 0, icon: 'roundRect', itemWidth: 14, itemHeight: 4, textStyle: { color: cmCssVar('--text-secondary', '#5C574F'), fontSize: 11, fontFamily: cmGxFont() }, itemGap: 16 },
       grid: cmGxGrid({ left: 40, top: 34 }),
       xAxis: cmGxAxisX({ data: trendExams.map(function (e) { return e.name; }), boundaryGap: false }),
-      yAxis: [cmGxAxisY({ min: Math.floor((Math.min.apply(null, avgs) - 25) / 50) * 50, name: '分', nameTextStyle: { color: muted, fontSize: 10 } }),
-              cmGxAxisY({ min: 0, max: 100, name: '%', nameTextStyle: { color: muted, fontSize: 10 }, splitLine: { show: false } })],
+      /* v3.9.37 窄屏：右轴名 '%' 会被右上角图例压住 ⇒ 窄屏去掉两轴的轴名（图例已说明含义）。 */
+      yAxis: [cmGxAxisY({ min: Math.floor((Math.min.apply(null, avgs) - 25) / 50) * 50, name: cmGxNarrow() ? '' : '分', nameTextStyle: { color: muted, fontSize: 10 } }),
+              /* v3.9.37 窄屏：右轴「100」刻度贴在绘图区顶边，与均分线末端标签（如 303.9）叠成一串数字 ⇒ 窄屏隐掉这个最大值刻度。 */
+              cmGxAxisY({ min: 0, max: 100, name: cmGxNarrow() ? '' : '%', nameTextStyle: { color: muted, fontSize: 10 }, splitLine: { show: false },
+                axisLabel: { color: cmCssVar('--text-muted', '#8C8577'), fontSize: 11, formatter: function (v) { return (cmGxNarrow() && v === 100) ? '' : v; } } })],
       series: [
         { name: '总分均分', type: 'line', smooth: true, symbol: 'circle', symbolSize: 8, data: avgs,
           lineStyle: { width: 3, color: pri }, itemStyle: { color: pri, borderColor: cmCssVar('--card-bg', '#FFFDF7'), borderWidth: 2 },
           areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: cmGxRgba(pri, 0.22) }, { offset: 1, color: cmGxRgba(pri, 0) }] } },
           label: { show: true, color: pri, fontWeight: 700, fontSize: 11 }, animationDuration: 900 },
-        { name: '及格率', type: 'line', yAxisIndex: 1, smooth: true, symbol: 'circle', symbolSize: 6, data: passes, lineStyle: { width: 2, color: cmGxPal()[1] }, itemStyle: { color: cmGxPal()[1] }, animationDuration: 1000 },
-        { name: '优秀率', type: 'line', yAxisIndex: 1, smooth: true, symbol: 'circle', symbolSize: 6, data: excs, lineStyle: { width: 2, color: cmGxPal()[2] }, itemStyle: { color: cmGxPal()[2] }, animationDuration: 1100 }
+        /* v3.9.37：两条百分比线数值常常同为 100%，窄屏三个标签必然叠成一团 ⇒ 窄屏只留均分标签，比数走 tooltip。 */
+        { name: '及格率', type: 'line', yAxisIndex: 1, smooth: true, symbol: 'circle', symbolSize: 6, data: passes, label: { show: !cmGxNarrow() }, lineStyle: { width: 2, color: cmGxPal()[1] }, itemStyle: { color: cmGxPal()[1] }, animationDuration: 1000 },
+        { name: '优秀率', type: 'line', yAxisIndex: 1, smooth: true, symbol: 'circle', symbolSize: 6, data: excs, label: { show: !cmGxNarrow() }, lineStyle: { width: 2, color: cmGxPal()[2] }, itemStyle: { color: cmGxPal()[2] }, animationDuration: 1100 }
       ]
     });
 
@@ -893,7 +935,8 @@ function gxPlayCounters(root) {
             var m = movers[p.seriesIndex];
             return cmGxEsc(m.name) + '<br>上次第 ' + m.pr + ' 名 → 本次第 ' + m.nr + ' 名（' + (m.d > 0 ? '+' : '') + m.d + '）';
           } },
-        grid: cmGxGrid({ left: 20, right: 120, top: 20, bottom: 26 }),
+        /* v3.9.37 窄屏：右侧原本留 120px 给「姓名 第N」，338px 容器下绘图区只剩 158px、两条点线挤在中间 ⇒ 收到 106。 */
+        grid: cmGxGrid({ left: 20, right: cmGxNarrow() ? 106 : 120, top: 20, bottom: 26 }),
         xAxis: cmGxAxisX({ data: ['上一场 · ' + prevExam.name, '本场 · ' + exam.name], boundaryGap: true }),
         yAxis: cmGxAxisY({ inverse: true, min: 0, max: results.length + 1, interval: 10, splitLine: { lineStyle: { color: cmGxIsDark() ? 'rgba(234,228,214,.05)' : 'rgba(43,43,51,.05)' } } }),
         series: movers.map(function (m) {
@@ -1161,8 +1204,10 @@ function gxPlayCounters(root) {
         xAxis: cmGxAxisY({ show: false }),
         yAxis: cmGxAxisX({ type: 'category', data: pick.map(function (c) { return c.name; }), axisLine: { show: false } }),
         series: [{ type: 'bar', barWidth: 12,
+          /* v3.9.37：原来只在 data item 里写了 label 而没开 show，ECharts 默认不显示 ⇒ 宽屏窄屏都只有光秃秃的条形、
+             看不出加了几分。补 show:true；负值改 insideLeft 白字（position:'left' 会顶到左轴姓名上/溢出绘图区）。 */
           data: pick.map(function (c) { return { value: c.net,
-            label: { position: c.net >= 0 ? 'right' : 'left', formatter: function (p) { return (p.value > 0 ? '+' : '') + p.value; }, color: c.net >= 0 ? success : danger, fontSize: 11, fontWeight: 600 },
+            label: { show: true, position: c.net >= 0 ? 'right' : 'insideLeft', formatter: function (p) { return (p.value > 0 ? '+' : '') + p.value; }, color: c.net >= 0 ? success : '#FFF6E8', fontSize: 11, fontWeight: 600 },
             itemStyle: { borderRadius: 6, color: c.net >= 0 ? cmGxVGrad(cmGxShade(success, 0.2), success, true) : cmGxVGrad(danger, cmGxShade(danger, -0.3), true) } }; }),
           animationDuration: 900, animationDelay: function (i) { return i * 60; } }]
       });
