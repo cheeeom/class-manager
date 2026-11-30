@@ -167,8 +167,15 @@ t('速览里不残留旧版条目', () => {
   const bad = stale.filter(x => x.indexOf('v' + NUM + '）') < 0);
   ok(bad.length === 0, '速览里发现了旧版条目：' + bad.join('、'));
 });
-t('速览当版条目讲的是座次表重叠修复', () => {
-  has(releaseBody(), '座次表');
+t('速览每条都带当版版本号（不是历史残留）', () => {
+  /* 原断言是「当版条目讲的是座次表重叠修复」—— 那是 v3.9.38 当期内容，速览只留当版
+     ⇒ 每升一版必挂。改成版本无关的同强度契约：正文里的每条（以 · 开头）都得标当版号，
+     否则就是没跟版的残留条目；跨版本比较也拦得住。 */
+  const body = releaseBody();
+  const items = body.split(/\n/).filter(l => /^\s*·\s/.test(l));
+  ok(items.length > 0, '速览正文里没有条目');
+  const bad = items.filter(l => l.indexOf('（' + VER + '）') < 0);
+  ok(bad.length === 0, '有条目未标当版号：' + bad.map(l => l.trim().slice(0, 40)).join(' / '));
 });
 
 console.log('\n' + (fail === 0 ? '✅ 全部通过' : '❌ 有失败项') + '：' + pass + ' 通过 / ' + fail + ' 失败');

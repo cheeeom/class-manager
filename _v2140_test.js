@@ -76,10 +76,18 @@ t('v2.17.5 操作成功后自动清空备选名单（免手动点清空）+ 复�
     if (!fn.includes(s)) throw new Error('缺少自动清空: ' + s);
   });
 });
-t('下拉多选交互：点选后保持展开，已选打 ✓', () => {
+t('下拉多选交互：选中即收起、已选打 ✓', () => {
   const fn = html.match(/function filterCreditStudents\(\)\{[\s\S]*?\n\}/)[0];
   if (!fn.includes('_creditSelectedIds.has(s.id)')) throw new Error('无已选高亮');
-  if (!fn.includes('filterCreditStudents();')) throw new Error('点选后未刷新列表');
+  /* v3.10.0 同强度替换：原断言是「onPick 里 filterCreditStudents();」= 点选后重画并保持展开。
+     那条路正是「浮层盖住已选区与原因菜单、点原因实际点到名单、已选被 toggle 光」的根因，
+     已废弃。批量连续点选改由「选中即收起 + 输入框保焦点、值已清空」承担（组件层 dd 无条件收起）。
+     断言强度不变：仍然要求 onPick 真的走了选中登记，且不许再重画浮层。 */
+  if (!fn.includes('onPick: function(s){ selectCreditStudent(String(s.id), s.name); }'))
+    throw new Error('onPick 应只登记选中');
+  if (/onPick[\s\S]*?filterCreditStudents\(\);/.test(fn))
+    throw new Error('onPick 不得重画下拉（会把浮层重新竖起）');
+  if (!fn.includes('hideOnEmpty: true')) throw new Error('缺少 hideOnEmpty：空输入会弹全班');
 });
 
 console.log('\n=== 劳动整改（原罚扫） ===');

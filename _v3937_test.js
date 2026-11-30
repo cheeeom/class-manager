@@ -176,7 +176,9 @@ console.log('\n⑪ 速览只留当版');
 t('速览标题跟当版', () => { has(html, '近版更新速览（' + VER + '）'); });
 t('速览正文不含上一版条目', () => {
   const blk = html.slice(html.indexOf('id="settingsReleaseNotes"'), html.indexOf('id="settingsReleaseNotes"') + 1600);
-  const vers = [...new Set((blk.match(/（v3\.9\.\d+）/g) || []))];
+  /* 版本无关化：原正则写死 v3\.9\.\d+ —— 升到 v3.10.0 就一个都匹配不到，白过。
+     改成任意 x.y.z 形态（强度更高：连跨大版本号的旧条目也拦得住）。 */
+  const vers = [...new Set((blk.match(/（v\d+\.\d+\.\d+）/g) || []))];
   eq(JSON.stringify(vers), JSON.stringify(['（' + VER + '）']), '速览版本集合');
 });
 

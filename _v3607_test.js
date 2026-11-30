@@ -23,7 +23,12 @@ t('① 姓名预览修复：onPick 填名单 + 组件 getQuery 覆盖口', () =>
   const i = html.indexOf('function filterPunishStudents()');
   const fn = html.slice(i, html.indexOf('\nfunction ', i + 10));
   has(fn, "inp.value = punishPreviewText()", '选中后输入框填名单');
-  has(fn, 'keepOpen: true', '批量连续点选');
+  /* v3.10.0 同强度替换：原断言 keepOpen:true（选中后保持展开）—— 那条路正是「点原因却点穿到
+     名单、已选被 toggle 光」的根因，已废弃。批量连续点选改由「选中即收起 + 输入框保焦点
+     + 名单常显可 select 待替换」承担；断言改为 hideOnEmpty + onPick 不重画浮层。 */
+  has(fn, 'hideOnEmpty: true', '批量：空查询不弹全班');
+  if (/onPick[\s\S]*?\n\s*filterPunishStudents\(\)/.test(fn))
+    throw new Error('onPick 不得重画下拉（会把浮层重新竖起）');
   // 组件覆盖口（预览文字不作搜索词）
   has(html, 'var q = ((opts.getQuery ? opts.getQuery() : input.value) || \'\').trim().toLowerCase();', '组件 getQuery 覆盖口');
   has(fn, 'getQuery: function()', '劳动整改接入 getQuery');
