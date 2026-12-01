@@ -11102,7 +11102,11 @@ function studentSuggestDropdown(opts){
   if(!q && opts.hideOnEmpty){ dd.style.display = 'none'; dd.innerHTML = ''; return; }
   var list = matchStudentsByName(opts.pool != null ? opts.pool : bySid(state.students || []), q);
   if(list.length === 0){
-    dd.innerHTML = '<div style="padding:8px 12px;color:var(--text-muted);font-size:13px">无匹配学生</div>';
+    /* v3.10.1 opts.emptyHtml(q)：零命中时允许调用方自定空态。
+       荣誉墙用它把「搜不到的学生」变成可点添加的入口（转走的学生 / 外班同学不在名单里）。 */
+    dd.innerHTML = opts.emptyHtml
+      ? opts.emptyHtml(q)
+      : '<div style="padding:8px 12px;color:var(--text-muted);font-size:13px">无匹配学生</div>';
     dd.style.display = '';
     return;
   }
@@ -15609,6 +15613,129 @@ function renderHonors(){
   }).join('');
 }
 function setHonorLevel(l){ _honorLevel = l; renderHonors(); }
+
+/* ==================== v3.10.1 荣誉墙「个人获奖」改为点选多选 ====================
+   老板需求：登记个人荣誉时原来要一个个手打学生姓名（用、分隔），改为
+   「点开即列全班 → 点一下选中 → 再点取消」，也能搜索姓名/学号筛选。
+
+   数据模型一格没动：h.persons 仍是姓名字符串数组。
+   之所以不改成存 id：荣誉可能颁给已转走的学生或外班同学，这些人根本不在
+   state.students 里，存 id 会当场丢名字；存姓名两边都表示得了，历史记录、
+   证书导出（exportHonorCert 按姓名出证）、云同步合并也全都不用改。
+   代价是同名同姓的两个人无法在这一层区分 —— 与改造前的手打口径完全一致，
+   没有变差，但也没变好。 */
+var _honorPersonNames = [];      // 当前弹窗里已选的姓名（弹窗重开即重置）
+
+function resetHonorPersons(names){
+  _honorPersonNames = (names || []).filter(Boolean).slice();
+  renderHonorPersonChips();
+  var inp = document.getElementById('honorPersonInput');
+  if(inp) inp.value = '';
+}
+
+function renderHonorPersonChips(){
+  var box = document.getElementById('honorPersonChips');
+  if(!box) return;
+  if(!_honorPersonNames.length){
+    box.innerHTML = '<span style="font-size:12px;color:var(--text-muted)">还没选人。点输入框可浏览全班点选；打一个姓名或学号可筛选；外班 / 已转走的学生，打完整姓名后点「＋ 添加」或直接回车。</span>';
+    return;
+  }
+  box.innerHTML = _honorPersonNames.map(function(n, i){
+    return '<span class="stag stag-blue" style="cursor:pointer" title="点击移除" onclick="removeHonorPerson(' + i + ')">' + escapeHtml(n) + ' ✕</span>';
+  }).join('') +
+  '<span style="font-size:13px;font-weight:700;color:var(--primary);align-self:center">已选 ' + _honorPersonNames.length + ' 人</span>';
+}
+
+function removeHonorPerson(i){
+  if(i < 0 || i >= _honorPersonNames.length) return;
+  _honorPersonNames.splice(i, 1);
+  renderHonorPersonChips();
+  /* 只收起、不重画候选：点 ✕ 的那一刻焦点在标签上，若这里再 filterHonorStudents()，
+     浮层会凭空弹出来挡住下面的标签和备注（老板在加减分那边栽过一次同样的坑）。
+     候选名单下次点开时按最新选中态自动重绘，不需要现在刷。 */
+  hideHonorStudentList();
+}
+
+function addHonorPersonByName(name){
+  name = String(name == null ? '' : name).trim();
+  if(!name) return;
+  if(_honorPersonNames.indexOf(name) < 0) _honorPersonNames.push(name);
+  renderHonorPersonChips();
+}
+
+function toggleHonorPersonByName(name){
+  var i = _honorPersonNames.indexOf(name);
+  if(i >= 0) _honorPersonNames.splice(i, 1);
+  else _honorPersonNames.push(name);
+  renderHonorPersonChips();
+}
+
+function filterHonorStudents(){
+  var inp = document.getElementById('honorPersonInput');
+  var q = inp ? String(inp.value || '').trim() : '';
+  studentSuggestDropdown({
+    inputId: 'honorPersonInput', dropdownId: 'honorPersonDropdown',
+    pool: bySid(state.students || []),
+    itemStyle: function(s){
+      return _honorPersonNames.indexOf(s.name) >= 0 ? 'background:rgba(47,125,91,0.08);' : '';
+    },
+    rowHtml: function(s){
+      var on = _honorPersonNames.indexOf(s.name) >= 0;
+      return '<span style="color:' + (on ? 'var(--success)' : 'var(--text-muted)') + ';margin-right:4px">' + (on ? '✓' : '＋') + '</span>' +
+        '<span style="font-weight:600">' + escapeHtml(s.name) + '</span> <span style="color:var(--text-muted);font-size:12px">(#' + escapeHtml(s.sid) + ')</span>';
+    },
+    emptyHtml: function(){
+      /* 零命中不是死路：把这个词当作姓名直接加进去 —— 转走的、外班的、
+         名单里还没建的同学都能登记，原手打能力一点没丢。 */
+      return q
+        ? '<div style="padding:8px 12px;cursor:pointer;font-size:14px;color:var(--primary)" onmousedown="event.preventDefault()" onclick="addHonorPersonManual()">＋ 添加「' + escapeHtml(q) + '」（不在本班名单里）</div>'
+        : '<div style="padding:8px 12px;color:var(--text-muted);font-size:13px">班里还没有学生，可在上方直接输入姓名后回车</div>';
+    },
+    onPick: function(s){
+      toggleHonorPersonByName(s.name);
+      if(inp) inp.value = '';   // 选完清空，接着打下一个；不 select() 全选，避免误覆盖
+    }
+  });
+}
+
+function showHonorStudentList(){ filterHonorStudents(); }
+function hideHonorStudentList(){
+  var dd = document.getElementById('honorPersonDropdown');
+  if(dd) dd.style.display = 'none';
+}
+
+function addHonorPersonManual(){
+  var inp = document.getElementById('honorPersonInput');
+  var q = inp ? String(inp.value || '').trim() : '';
+  if(!q) return;
+  /* 一次粘一串也认：顿号 / 逗号 / 空格都能分隔（延续原来手打「张三、李四」的习惯） */
+  var parts = q.split(/[、,，\s]+/).filter(Boolean);
+  parts.forEach(addHonorPersonByName);
+  if(inp) inp.value = '';
+  hideHonorStudentList();
+  showToast(parts.length > 1 ? ('已添加 ' + parts.length + ' 人') : ('已添加：' + parts[0]), 'success');
+}
+
+function onHonorPersonKeydown(e){
+  if(!e || e.key !== 'Enter') return;
+  e.preventDefault();   // 别让回车提交表单
+  var inp = document.getElementById('honorPersonInput');
+  var q = inp ? String(inp.value || '').trim() : '';
+  if(!q) return;
+  var ms = matchStudentsByName(state.students || [], q);
+  if(ms.length === 1){
+    toggleHonorPersonByName(ms[0].name);
+    if(inp) inp.value = '';
+    /* 选完就收起，不再 filterHonorStudents() 重画：重画等于把浮层又竖起来，
+       正好盖住刚选上的人。要接着选，再点一下输入框就行。 */
+    hideHonorStudentList();
+  } else if(ms.length > 1){
+    showToast('匹配 ' + ms.length + ' 人，请点选具体姓名', 'info');
+  } else {
+    addHonorPersonManual();     // 名单里没有 → 当作姓名收下
+  }
+}
+
 function openHonorAdd(){
   if(window.__cmRole === 'committee'){ showToast('荣誉墙仅可查看','warning'); return; }   // v3.2.0（按钮已隐藏，此处防绕过）
   openModal('honorModal');
@@ -15618,7 +15745,7 @@ function openHonorAdd(){
   document.getElementById('honorDate').value = todayStr();
   document.getElementById('honorScope').value = '集体';
   document.getElementById('honorLevel').value = '校级';
-  document.getElementById('honorPersons').value = '';
+  resetHonorPersons([]);
   document.getElementById('honorDesc').value = '';
   document.getElementById('honorPersonsWrap').style.display = 'none';
 }
@@ -15633,13 +15760,20 @@ function openHonorEdit(id){
   document.getElementById('honorDate').value = h.date || todayStr();
   document.getElementById('honorScope').value = h.scope || '集体';
   document.getElementById('honorLevel').value = h.level || '校级';
-  document.getElementById('honorPersons').value = (h.persons||[]).join('、');
+  resetHonorPersons(h.persons || []);   // v3.10.1 回填已选：老记录的姓名照样显示成可移除的标签
   document.getElementById('honorDesc').value = h.desc || '';
   document.getElementById('honorPersonsWrap').style.display = h.scope==='个人' ? '' : 'none';
 }
 function toggleHonorPersons(){
   const scope = document.getElementById('honorScope').value;
   document.getElementById('honorPersonsWrap').style.display = scope==='个人' ? '' : 'none';
+  /* v3.10.1 切回「个人」时把输入框焦点交回去，少一次点击；切到「集体」则收起浮层 */
+  if(scope === '个人'){
+    const inp = document.getElementById('honorPersonInput');
+    if(inp){ try { inp.focus(); } catch(e){} }
+  } else {
+    hideHonorStudentList();
+  }
 }
 function saveHonor(){
   const id = parseInt(document.getElementById('honorId').value) || 0;
@@ -15648,7 +15782,10 @@ function saveHonor(){
   const date = document.getElementById('honorDate').value || todayStr();
   const scope = document.getElementById('honorScope').value;
   const level = document.getElementById('honorLevel').value;
-  const persons = document.getElementById('honorPersons').value.split(/[、,，\s]+/).filter(Boolean);
+  /* v3.10.1 改为取已点选的姓名集合；「集体」荣誉不写 persons（原来靠输入框恰好为空才得到 []，
+     一旦点选过再切集体就会残留，这里按类型显式判空更稳） */
+  const persons = scope === '个人' ? _honorPersonNames.slice() : [];
+  if(scope === '个人' && !persons.length){ showToast('请选择获奖学生','error'); return; }
   const desc = document.getElementById('honorDesc').value.trim();
   if(id){
     const h = state.honors.find(x=>x.id===id);
@@ -22980,7 +23117,16 @@ function renderPublicity(){
           </select>
         </div>
       </div>
-      <div class="form-group" id="honorPersonsWrap" style="display:none"><label>获奖学生（用、或空格分隔）</label><input type="text" id="honorPersons" placeholder="张三、李四、王五" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:14px;background:var(--card-bg);color:var(--text)"></div>
+      <div class="form-group" id="honorPersonsWrap" style="display:none"><label>获奖学生（点选或搜索，可多选）</label>
+        <!-- v3.10.1 从「手打姓名、用、分隔」改为搜索点选多选：点开列全班，点一下选中，再点取消 -->
+        <div class="search-select-wrapper" style="position:relative;z-index:20">
+          <input type="text" id="honorPersonInput" placeholder="点这里选学生，或输入姓名 / 学号筛选" autocomplete="off"
+            style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:14px;background:var(--card-bg);color:var(--text)"
+            oninput="filterHonorStudents()" onfocus="showHonorStudentList()" onblur="setTimeout(hideHonorStudentList,200)" onkeydown="onHonorPersonKeydown(event)">
+          <div id="honorPersonDropdown" class="search-select-dropdown" style="display:none"></div>
+        </div>
+        <div id="honorPersonChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
+      </div>
       <div class="form-group"><label>备注（可选）</label><textarea id="honorDesc" rows="3" placeholder="补充说明..." style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:14px;background:var(--card-bg);color:var(--text);resize:vertical"></textarea></div>
     </div>
     <div class="modal-footer">
