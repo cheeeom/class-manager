@@ -148,10 +148,20 @@ t('速览只留当版条目（无 v3.9.x 旧条目）', () => {
   const stale = (body.match(/（v3\.9\.\d+）/g) || []);
   ok(stale.length === 0, '速览里残留旧版条目：' + stale.join('、'));
 });
-t('速览当版条目讲的是选人优化', () => {
+/* v3.10.2 改为版本无关：这条原本断言「当版条目要讲选人优化」，等于把 v3.10.0 的
+   当版内容写死进断言 —— 每换一版必红，正是「当版号进断言」的病根。
+   速览块的完整契约（标题跟版 / 只留当版号 / 1-3 条 / 历史条目清理 / 默认收起）
+   已由 _v3932 六条守卫全面接管；这里只守住「每条都是实质描述，不能只写标题糊弄」。 */
+t('速览当版条目是实质描述（不是空壳标题）', () => {
   const i = html.indexOf('近版更新速览（' + VER + '）');
-  const body = html.slice(i, i + 2200);
-  ok(/选人|候选|已选|加分/.test(body), '当版条目未讲选人优化');
+  ok(i > 0, '找不到速览区块');
+  const seg = html.slice(i, i + 4000);
+  const bodies = seg.split('<br>').filter((x) => x.indexOf('（' + VER + '）</b>：') >= 0);
+  ok(bodies.length >= 1, '速览里没有带当版号的条目');
+  bodies.forEach((b) => {
+    const txt = b.slice(b.indexOf('</b>：') + 5).replace(/<[^>]+>/g, '').trim();
+    ok(txt.length >= 30, '有条目正文过短（' + txt.length + ' 字）：' + txt.slice(0, 20));
+  });
 });
 
 console.log('\n结果：' + pass + ' 通过，' + fail + ' 失败');
