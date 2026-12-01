@@ -18,7 +18,7 @@
   /* ---------- 样式注入（源自桌面 wizard.css 对应规则） ---------- */
   (function () {
     var s = el('style');
-    s.textContent = "\n.cmDesk-modal-overlay{position:fixed;inset:0;z-index:2147483400;background:rgba(43,35,24,.45);display:flex;align-items:center;justify-content:center;animation:cmDeskGuideIn .2s ease}\n.cmDesk-donate-card{position:relative;background:var(--card-bg,#FFFDF7);border:1px solid var(--border,#E6DECD);border-radius:16px;box-shadow:0 24px 64px rgba(60,40,20,.28);padding:22px 26px;max-width:440px;width:min(440px,92vw);text-align:center}\n.cmDesk-donate-card h3{font-family:var(--font-display);font-size:16px;color:var(--primary,#A63A2B);margin-bottom:14px}\n.cmDesk-donate-card p{font-size:12.5px;color:var(--text-secondary,#5F5E5A);line-height:1.8;margin:0}\n.cmDesk-donate-close{position:absolute;top:8px;right:12px;border:0;background:none;font-size:22px;line-height:1;color:var(--text-muted,#8C8577);cursor:pointer;padding:4px}\n.cmDesk-report-panel{max-width:640px;width:min(640px,94vw);text-align:left}\n.cmDesk-rp-tabs{display:flex;gap:8px;margin-bottom:12px}\n.cmDesk-rp-tab{border:1px solid var(--border,#E6DECD);background:var(--row-bg,#FBF8F1);color:var(--text-secondary,#5F5E5A);border-radius:10px;padding:7px 18px;font-size:13px;cursor:pointer}\n.cmDesk-rp-tab.active{background:var(--primary,#A63A2B);border-color:var(--primary,#A63A2B);color:#fff;font-weight:600}\n.cmDesk-rp-row{margin-bottom:10px}\n.cmDesk-rp-row label{display:block;font-size:12px;color:var(--text-secondary,#5F5E5A);margin-bottom:4px}\n.cmDesk-rp-row select{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--border,#E6DECD);border-radius:8px;background:var(--row-bg,#FBF8F1);font-size:13px}\n.cmDesk-rp-row textarea{width:100%;box-sizing:border-box;margin-top:8px;padding:8px 10px;border:1px solid var(--border,#E6DECD);border-radius:8px;font-size:12.5px;resize:vertical;font-family:inherit}\n.cmDesk-rp-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}\n.cmDesk-rp-preview{max-height:52vh;overflow:auto;border:1px solid var(--border,#E6DECD);border-radius:10px;background:var(--row-bg,#FBF8F1);padding:10px}\n.cmDesk-rp-preview canvas{display:block;width:100%;height:auto;border-radius:8px;box-shadow:0 2px 10px rgba(60,40,20,.12)}\n.cmDesk-rp-empty{font-size:12px;color:var(--text-muted,#8C8577);text-align:center;padding:26px 10px}\n.cmDesk-rp-msg{font-size:11.5px;color:var(--text-muted,#8C8577);line-height:1.7;margin-top:8px;word-break:break-all}\n.cmDesk-navreport .nav-icon{font-size:15px;display:flex;align-items:center;justify-content:center}\n.cmGx-loading{padding:46px;text-align:center;color:var(--text-muted,#8C8577);font-size:13px}\n.cmGx-empty{padding:30px 10px;text-align:center;color:var(--text-muted,#8C8577);font-size:12.5px}\n.cmGx-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:12px}\n.cmGx-kpi{position:relative;overflow:hidden;background:var(--card-bg,#FFFDF7);border:1px solid var(--border,#E6DECD);border-radius:14px;padding:13px 15px}\n.cmGx-kpi::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--primary,#A63A2B);opacity:.85}\n.cmGx-klabel{font-size:11px;color:var(--text-muted,#8C8577);letter-spacing:1px}\n.cmGx-kvalue{font-size:26px;font-weight:700;line-height:1.15;margin:3px 0 2px;font-variant-numeric:tabular-nums;color:var(--text,#2B2B33)}\n.cmGx-kvalue small{font-size:12px;font-weight:400;color:var(--text-muted,#8C8577);margin-left:3px}\n.cmGx-ktrend{font-size:10.5px;font-weight:600;border-radius:999px;display:inline-block;padding:2px 8px;margin-top:2px}\n.cmGx-up{color:var(--success,#2F7D5B);background:rgba(47,125,91,.10)}\n.cmGx-down{color:var(--danger,#B42318);background:rgba(180,35,24,.09)}\n.cmGx-flat{color:var(--text-muted,#8C8577);background:rgba(140,133,119,.10)}\n.cmGx-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:0}\n.cmGx-card{background:var(--card-bg,#FFFDF7);border:1px solid var(--border,#E6DECD);border-radius:14px;padding:14px 16px 10px;margin-bottom:12px}\n.cmGx-grid2 .cmGx-card{margin-bottom:0}\n.cmGx-title{font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:7px;color:var(--text,#2B2B33)}\n.cmGx-title i{width:8px;height:8px;background:var(--primary,#A63A2B);border-radius:2px;transform:rotate(45deg);flex:none}\n.cmGx-cap{font-size:11px;color:var(--text-muted,#8C8577);margin:2px 0 4px;padding-left:15px}\n.cmGx-chart{height:250px;width:100%}\n.cmGx-chart.tall{height:300px}\n.cmGx-chart .cmGx-empty{display:flex;align-items:center;justify-content:center;height:100%;box-sizing:border-box}\n.cmGx-warn{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:10px;margin-bottom:6px;background:rgba(180,35,24,.05);border:1px solid rgba(180,35,24,.12)}\n.cmGx-warn.amber{background:rgba(192,138,45,.06);border-color:rgba(192,138,45,.18)}\n.cmGx-chip{font-size:10px;padding:2px 7px;border-radius:6px;background:rgba(180,35,24,.10);color:var(--danger,#B42318);font-weight:600;flex:none;white-space:nowrap}\n.cmGx-chip.amber{background:rgba(192,138,45,.13);color:var(--warning,#C08A2D)}\n.cmGx-rank{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:10px}\n.cmGx-rank:hover{background:rgba(166,58,43,.04)}\n.cmGx-rnum{width:23px;height:23px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;color:#fff;flex:none}\n.cmGx-rnum.r1{background:var(--gold,#C9A227)}\n.cmGx-rnum.r2{background:#A8A29A}\n.cmGx-rnum.r3{background:#C08A2D}\n.cmGx-rnum.rn{background:var(--bg,#F6F2E9);color:var(--text-secondary,#5C574F);border:1px solid var(--border,#E6DECD)}\n.cmGx-rmain{flex:1;min-width:0}\n.cmGx-rname{font-size:12.5px;font-weight:600;color:var(--text,#2B2B33)}\n.cmGx-rbar{height:4.5px;border-radius:3px;background:var(--bg,#F6F2E9);margin-top:3px;overflow:hidden}\n.cmGx-rbar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--primary-light,#C25B4A),var(--primary,#A63A2B))}\n.cmGx-rsubs{font-size:10px;color:var(--text-muted,#8C8577);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.cmGx-rscore{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;min-width:40px;text-align:right;color:var(--text,#2B2B33)}\n.cmGx-kpis.cols6{grid-template-columns:repeat(6,minmax(0,1fr))}\n.cmGx-card{transition:transform .18s var(--gx-ease),box-shadow .18s var(--gx-ease),border-color .18s var(--gx-ease)}\n.cmGx-card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(25,22,19,.08)}\n.cmGx-rank,.gxSec-row{transition:background .15s var(--gx-ease)}\n.cmLvChip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--text-secondary,#5C574F);background:var(--bg,#F6F2E9);border:1px solid var(--border,#E6DECD);border-radius:999px;padding:4px 11px;line-height:1.5}\n.cmLvChip b{color:var(--text,#2B2B33);font-weight:700}\n/* v3.9.37 窄屏：三套网格原本写死 5/6/2 列且零媒体查询 —— 390px 上 KPI 卡被压到 51px（「平均学分」竖排成四行）、\n   图表被挤到 143px（柱状图只剩一根柱、轴标签重叠）。下面按「平板 3 列 / 手机 2 列 / 图表单列」收口。\n   ⚠️ 必须写在基线之后：同特异度靠源序，提前写会被 .cmGx-kpis.cols6 反压。 */\n@media(max-width:1024px){.cmGx-kpis,.cmGx-kpis.cols6{grid-template-columns:repeat(3,minmax(0,1fr))}}\n@media(max-width:640px){.cmGx-kpis,.cmGx-kpis.cols6{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cmGx-grid2{grid-template-columns:1fr}.cmGx-kpi{padding:11px 12px}.cmGx-kvalue{font-size:22px}.cmGx-klabel{font-size:10.5px;letter-spacing:.3px}.cmGx-ktrend{font-size:10px}.cmGx-card{padding:12px 13px 9px}.cmGx-title{font-size:13px}.cmGx-cap{font-size:10.5px;line-height:1.55;padding-left:13px}.cmGx-chart{height:232px}.cmGx-chart.tall{height:262px}}\n@media(max-width:380px){.cmGx-kpi{padding:10px 10px}.cmGx-kvalue{font-size:20px}.cmGx-klabel{font-size:10px;letter-spacing:0}.cmGx-cap{padding-left:12px}}\n/* v3.9.37 触摸端 hover 守卫：卡片 translateY 在触屏上会「点一下浮起来不回落」。同特异度覆盖，必须排在 .cmGx-card:hover 之后。 */\n@media(hover:none){.cmGx-card:hover{transform:none;box-shadow:0 2px 8px rgba(25,22,19,.05)}.cmGx-rank:hover{background:transparent}}\n";
+    s.textContent = "\n.cmDesk-modal-overlay{position:fixed;inset:0;z-index:2147483400;background:rgba(43,35,24,.45);display:flex;align-items:center;justify-content:center;animation:cmDeskGuideIn .2s ease}\n.cmDesk-donate-card{position:relative;background:var(--card-bg,#FFFDF7);border:1px solid var(--border,#E6DECD);border-radius:16px;box-shadow:0 24px 64px rgba(60,40,20,.28);padding:22px 26px;max-width:440px;width:min(440px,92vw);text-align:center}\n.cmDesk-donate-card h3{font-family:var(--font-display);font-size:16px;color:var(--primary,#A63A2B);margin-bottom:14px}\n.cmDesk-donate-card p{font-size:12.5px;color:var(--text-secondary,#5F5E5A);line-height:1.8;margin:0}\n.cmDesk-donate-close{position:absolute;top:8px;right:12px;border:0;background:none;font-size:22px;line-height:1;color:var(--text-muted,#8C8577);cursor:pointer;padding:4px}\n.cmDesk-report-panel{max-width:640px;width:min(640px,94vw);text-align:left}\n.cmDesk-rp-tabs{display:flex;gap:8px;margin-bottom:12px}\n.cmDesk-rp-tab{border:1px solid var(--border,#E6DECD);background:var(--row-bg,#FBF8F1);color:var(--text-secondary,#5F5E5A);border-radius:10px;padding:7px 18px;font-size:13px;cursor:pointer}\n.cmDesk-rp-tab.active{background:var(--primary,#A63A2B);border-color:var(--primary,#A63A2B);color:#fff;font-weight:600}\n.cmDesk-rp-row{margin-bottom:10px}\n.cmDesk-rp-row label{display:block;font-size:12px;color:var(--text-secondary,#5F5E5A);margin-bottom:4px}\n.cmDesk-rp-row select{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--border,#E6DECD);border-radius:8px;background:var(--row-bg,#FBF8F1);font-size:13px}\n.cmDesk-rp-row textarea{width:100%;box-sizing:border-box;margin-top:8px;padding:8px 10px;border:1px solid var(--border,#E6DECD);border-radius:8px;font-size:12.5px;resize:vertical;font-family:inherit}\n.cmDesk-rp-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}\n.cmDesk-rp-preview{max-height:52vh;overflow:auto;border:1px solid var(--border,#E6DECD);border-radius:10px;background:var(--row-bg,#FBF8F1);padding:10px}\n.cmDesk-rp-preview canvas{display:block;width:100%;height:auto;border-radius:8px;box-shadow:0 2px 10px rgba(60,40,20,.12)}\n.cmDesk-rp-empty{font-size:12px;color:var(--text-muted,#8C8577);text-align:center;padding:26px 10px}\n.cmDesk-rp-cmthint{font-size:11px;line-height:1.6;margin-top:5px;color:var(--text-muted,#8C8577)}\n.cmDesk-rp-msg{font-size:11.5px;color:var(--text-muted,#8C8577);line-height:1.7;margin-top:8px;word-break:break-all}\n.cmDesk-navreport .nav-icon{font-size:15px;display:flex;align-items:center;justify-content:center}\n.cmGx-loading{padding:46px;text-align:center;color:var(--text-muted,#8C8577);font-size:13px}\n.cmGx-empty{padding:30px 10px;text-align:center;color:var(--text-muted,#8C8577);font-size:12.5px}\n.cmGx-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:12px}\n.cmGx-kpi{position:relative;overflow:hidden;background:var(--card-bg,#FFFDF7);border:1px solid var(--border,#E6DECD);border-radius:14px;padding:13px 15px}\n.cmGx-kpi::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--primary,#A63A2B);opacity:.85}\n.cmGx-klabel{font-size:11px;color:var(--text-muted,#8C8577);letter-spacing:1px}\n.cmGx-kvalue{font-size:26px;font-weight:700;line-height:1.15;margin:3px 0 2px;font-variant-numeric:tabular-nums;color:var(--text,#2B2B33)}\n.cmGx-kvalue small{font-size:12px;font-weight:400;color:var(--text-muted,#8C8577);margin-left:3px}\n.cmGx-ktrend{font-size:10.5px;font-weight:600;border-radius:999px;display:inline-block;padding:2px 8px;margin-top:2px}\n.cmGx-up{color:var(--success,#2F7D5B);background:rgba(47,125,91,.10)}\n.cmGx-down{color:var(--danger,#B42318);background:rgba(180,35,24,.09)}\n.cmGx-flat{color:var(--text-muted,#8C8577);background:rgba(140,133,119,.10)}\n.cmGx-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:0}\n.cmGx-card{background:var(--card-bg,#FFFDF7);border:1px solid var(--border,#E6DECD);border-radius:14px;padding:14px 16px 10px;margin-bottom:12px}\n.cmGx-grid2 .cmGx-card{margin-bottom:0}\n.cmGx-title{font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:7px;color:var(--text,#2B2B33)}\n.cmGx-title i{width:8px;height:8px;background:var(--primary,#A63A2B);border-radius:2px;transform:rotate(45deg);flex:none}\n.cmGx-cap{font-size:11px;color:var(--text-muted,#8C8577);margin:2px 0 4px;padding-left:15px}\n.cmGx-chart{height:250px;width:100%}\n.cmGx-chart.tall{height:300px}\n.cmGx-chart .cmGx-empty{display:flex;align-items:center;justify-content:center;height:100%;box-sizing:border-box}\n.cmGx-warn{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:10px;margin-bottom:6px;background:rgba(180,35,24,.05);border:1px solid rgba(180,35,24,.12)}\n.cmGx-warn.amber{background:rgba(192,138,45,.06);border-color:rgba(192,138,45,.18)}\n.cmGx-chip{font-size:10px;padding:2px 7px;border-radius:6px;background:rgba(180,35,24,.10);color:var(--danger,#B42318);font-weight:600;flex:none;white-space:nowrap}\n.cmGx-chip.amber{background:rgba(192,138,45,.13);color:var(--warning,#C08A2D)}\n.cmGx-rank{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:10px}\n.cmGx-rank:hover{background:rgba(166,58,43,.04)}\n.cmGx-rnum{width:23px;height:23px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;color:#fff;flex:none}\n.cmGx-rnum.r1{background:var(--gold,#C9A227)}\n.cmGx-rnum.r2{background:#A8A29A}\n.cmGx-rnum.r3{background:#C08A2D}\n.cmGx-rnum.rn{background:var(--bg,#F6F2E9);color:var(--text-secondary,#5C574F);border:1px solid var(--border,#E6DECD)}\n.cmGx-rmain{flex:1;min-width:0}\n.cmGx-rname{font-size:12.5px;font-weight:600;color:var(--text,#2B2B33)}\n.cmGx-rbar{height:4.5px;border-radius:3px;background:var(--bg,#F6F2E9);margin-top:3px;overflow:hidden}\n.cmGx-rbar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--primary-light,#C25B4A),var(--primary,#A63A2B))}\n.cmGx-rsubs{font-size:10px;color:var(--text-muted,#8C8577);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.cmGx-rscore{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;min-width:40px;text-align:right;color:var(--text,#2B2B33)}\n.cmGx-kpis.cols6{grid-template-columns:repeat(6,minmax(0,1fr))}\n.cmGx-card{transition:transform .18s var(--gx-ease),box-shadow .18s var(--gx-ease),border-color .18s var(--gx-ease)}\n.cmGx-card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(25,22,19,.08)}\n.cmGx-rank,.gxSec-row{transition:background .15s var(--gx-ease)}\n.cmLvChip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--text-secondary,#5C574F);background:var(--bg,#F6F2E9);border:1px solid var(--border,#E6DECD);border-radius:999px;padding:4px 11px;line-height:1.5}\n.cmLvChip b{color:var(--text,#2B2B33);font-weight:700}\n/* v3.9.37 窄屏：三套网格原本写死 5/6/2 列且零媒体查询 —— 390px 上 KPI 卡被压到 51px（「平均学分」竖排成四行）、\n   图表被挤到 143px（柱状图只剩一根柱、轴标签重叠）。下面按「平板 3 列 / 手机 2 列 / 图表单列」收口。\n   ⚠️ 必须写在基线之后：同特异度靠源序，提前写会被 .cmGx-kpis.cols6 反压。 */\n@media(max-width:1024px){.cmGx-kpis,.cmGx-kpis.cols6{grid-template-columns:repeat(3,minmax(0,1fr))}}\n@media(max-width:640px){.cmGx-kpis,.cmGx-kpis.cols6{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cmGx-grid2{grid-template-columns:1fr}.cmGx-kpi{padding:11px 12px}.cmGx-kvalue{font-size:22px}.cmGx-klabel{font-size:10.5px;letter-spacing:.3px}.cmGx-ktrend{font-size:10px}.cmGx-card{padding:12px 13px 9px}.cmGx-title{font-size:13px}.cmGx-cap{font-size:10.5px;line-height:1.55;padding-left:13px}.cmGx-chart{height:232px}.cmGx-chart.tall{height:262px}}\n@media(max-width:380px){.cmGx-kpi{padding:10px 10px}.cmGx-kvalue{font-size:20px}.cmGx-klabel{font-size:10px;letter-spacing:0}.cmGx-cap{padding-left:12px}}\n/* v3.9.37 触摸端 hover 守卫：卡片 translateY 在触屏上会「点一下浮起来不回落」。同特异度覆盖，必须排在 .cmGx-card:hover 之后。 */\n@media(hover:none){.cmGx-card:hover{transform:none;box-shadow:0 2px 8px rgba(25,22,19,.05)}.cmGx-rank:hover{background:transparent}}\n";
     document.head.appendChild(s);
   })();
 
@@ -429,6 +429,40 @@ function gxPlayCounters(root) {
   /* 报告面板 */
   var CM_RPT_LS_CMT = 'cmReportCmt';
   function cmReportComments() { return state.comments || {}; }
+  /* 老师寄语与「评语助手」是同一份数据（state.comments[学生id]），不是两套。
+     早年这里只认 c.t、且面板自己往 localStorage 写一份，结果两边互相看不见，
+     还因为生成时整条覆盖把评语助手的 {text,semester,updatedAt} 冲成了 {t,at}。
+     现在读走 cmReportCmtGet、写走 cmReportCmtSet，字段口径与 evaluator 侧一致。 */
+  function cmReportCmtRec(id) {
+    if (id === null || id === undefined) return null;
+    var m = cmReportComments();
+    return m[id] || m[String(id)] || null;
+  }
+  function cmReportCmtGet(id) {
+    var c = cmReportCmtRec(id);
+    if (!c) return '';
+    return String(c.text || c.t || '');
+  }
+  function cmReportCmtSet(id, txt) {
+    if (id === null || id === undefined) return;
+    var st = cmGxState ? cmGxState() : null;
+    if (!st) return;
+    st.comments = st.comments || {};
+    var prev = st.comments[id] || {};
+    var t = String(txt == null ? '' : txt).trim();
+    if (!t) { delete st.comments[id]; }
+    else {
+      st.comments[id] = {
+        text: t,
+        semester: (st.semester || {}).name || prev.semester || '',
+        updatedAt: Date.now()
+      };
+    }
+    try {
+      var save = (typeof saveData === 'function') ? saveData : (typeof window !== 'undefined' ? window.saveData : null);
+      if (typeof save === 'function') save();
+    } catch (e) {}
+  }
   function cmReportOpen() {
     /* 网页版：免费开放，无 Pro 闸 */
     if (document.getElementById('cmDeskReport')) return;
@@ -442,7 +476,8 @@ function gxPlayCounters(root) {
       '<h3>🎓 学期报告引擎</h3>' +
       '<div class="cmDesk-rp-tabs"><button class="cmDesk-rp-tab active" id="cmRptTabStu">个人报告</button><button class="cmDesk-rp-tab" id="cmRptTabCls">班级报告</button></div>' +
       '<div class="cmDesk-rp-row" id="cmRptStuRow"><label>选择学生</label><select id="cmRptStu">' + opts + '</select>' +
-      '<textarea id="cmRptCmt" rows="2" placeholder="老师寄语（可选，随报告导出，自动保存）"></textarea></div>' +
+      '<textarea id="cmRptCmt" rows="3" placeholder="老师寄语 —— 与「评语助手」是同一份内容，两边随便哪边写都算数，改完自动保存"></textarea>' +
+      '<div class="cmDesk-rp-cmthint" id="cmRptCmtHint"></div></div>' +
       '<div class="cmDesk-rp-actions"><button class="btn btn-primary" id="cmRptGen">生成报告</button>' +
       '<button class="btn btn-outline" id="cmRptPng" disabled>导出长图 PNG</button>' +
       '<button class="btn btn-outline" id="cmRptPdf" disabled>导出 PDF</button></div>' +
@@ -464,11 +499,41 @@ function gxPlayCounters(root) {
     tabS.onclick = function () { setTab('stu'); };
     tabC.onclick = function () { setTab('cls'); };
     var sel = m.querySelector('#cmRptStu'), cmtBox = m.querySelector('#cmRptCmt');
-    var cmts = cmReportComments();
-    sel.onchange = function () {
-      var c = cmts[sel.value]; cmtBox.value = c ? c.t : '';
+    var hint = m.querySelector('#cmRptCmtHint');
+    var cmtSaveT = null;
+    function cmtHint(n) {
+      if (!hint) return;
+      if (!n) { hint.textContent = '该生在评语助手里还没写评语 —— 在这里写也一样，会同步过去'; hint.style.color = '#C05621'; }
+      else if (n < 30) { hint.textContent = '已写 ' + n + ' 字（评语助手里不足 30 字会标黄提醒）'; hint.style.color = '#C05621'; }
+      else { hint.textContent = '✓ 已写 ' + n + ' 字，与评语助手同步'; hint.style.color = ''; }
+    }
+    /* 正在编辑的是哪个学生 —— 必须单独记，不能现读 sel.value：
+       change 事件触发时 value 已经换成新学生了，用它做 flush 会把上一位的评语写到新学生头上。 */
+    var cmtCurId = null;
+    function cmtLoad() {
+      cmtCurId = sel.value;
+      var v = cmReportCmtGet(cmtCurId);
+      cmtBox.value = v;
+      cmtHint(v.replace(/\s/g, '').length);
+    }
+    /* 切人前先把上一位的改动落库，别让手滑切走就白写 */
+    function cmtFlush() {
+      if (cmtSaveT) { clearTimeout(cmtSaveT); cmtSaveT = null; }
+      if (cmtCurId === null) return;
+      var cur = cmtBox.value.trim();
+      if (cur !== cmReportCmtGet(cmtCurId).trim()) cmReportCmtSet(cmtCurId, cur);
+    }
+    cmtBox.oninput = function () {
+      cmtHint(cmtBox.value.replace(/\s/g, '').length);
+      if (cmtSaveT) clearTimeout(cmtSaveT);
+      var id = cmtCurId;
+      cmtSaveT = setTimeout(function () {
+        cmtSaveT = null;
+        cmReportCmtSet(id, cmtBox.value);
+      }, 600);
     };
-    if (stus.length && cmts[stus[0].id]) cmtBox.value = cmts[stus[0].id].t;
+    sel.onchange = function () { cmtFlush(); cmtLoad(); };
+    if (stus.length) cmtLoad();
     var msg = m.querySelector('#cmRptMsg'), prev = m.querySelector('#cmRptPrev'),
         btnPng = m.querySelector('#cmRptPng'), btnPdf = m.querySelector('#cmRptPdf');
     m.querySelector('#cmRptGen').onclick = function () {
@@ -477,10 +542,11 @@ function gxPlayCounters(root) {
         var canvas;
         if (mode === 'stu') {
           var stu = null;
-          cmReportLiveStudents().forEach(function (s) { if (s.id === Number(sel.value)) stu = s; });
+          /* select 的 value 永远是字符串，学生 id 可能是数字 —— 一律按字符串比。
+             旧实现把 value 强转 Number 再严格相等，遇到字符串 id 只会得到「请选择学生」。 */
+          cmReportLiveStudents().forEach(function (s) { if (String(s.id) === String(sel.value)) stu = s; });
           if (!stu) { msg.textContent = '请选择学生。'; return; }
-          cmts[stu.id] = { t: cmtBox.value.trim(), at: Date.now() };
-          lsSet(CM_RPT_LS_CMT, JSON.stringify(cmts));
+          cmReportCmtSet(stu.id, cmtBox.value.trim());
           var d = cmReportStuData(stu);
           canvas = cmReportStuCanvas(d, cmtBox.value.trim());
           lastName = '学期个人报告-' + stu.name;
@@ -506,7 +572,7 @@ function gxPlayCounters(root) {
       var html;
       if (mode === 'stu') {
         var stu2 = null;
-        cmReportLiveStudents().forEach(function (s) { if (s.id === Number(sel.value)) stu2 = s; });
+        cmReportLiveStudents().forEach(function (s) { if (String(s.id) === String(sel.value)) stu2 = s; });
         html = cmReportStuPdf(cmReportStuData(stu2), cmtBox.value.trim());
       } else {
         html = cmReportClassPdf(cmReportClassData());

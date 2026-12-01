@@ -2908,6 +2908,55 @@ svg.ic-sm{width:15px;height:15px;vertical-align:-2.5px}
   .comment-snippet{transition:transform .12s,opacity .12s}
   .comment-snippet:hover{opacity:.8}
 
+/* ==================== 评语助手工作台（写评语页重构）====================
+   左栏给学生行：状态点 + 姓名。选中态必须「像打勾」——原来的 emoji ⬜/✅ 在
+   选中行（primary 底）上直接变成一块白方块，用户以为点坏了。
+   现在选中行的点是白底 + primary 对勾，状态点只表达「写没写」，一眼分得清。 */
+.cmt-shell{display:flex;gap:16px;align-items:stretch}
+.cmt-side{width:216px;flex-shrink:0;display:flex;flex-direction:column;gap:8px;border-right:1px solid var(--border);padding-right:12px}
+.cmt-side-head{font-size:12px;color:var(--text-muted);display:flex;align-items:center;gap:6px}
+.cmt-side-head b{color:var(--text);font-size:13px}
+.cmt-search{width:100%;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--card-bg);color:var(--text);font-size:12.5px;outline:none;font-family:inherit}
+.cmt-search:focus{border-color:var(--primary)}
+.cmt-filters{display:flex;gap:4px;flex-wrap:wrap}
+.cmt-filter{font-size:11.5px;padding:3px 9px;border-radius:999px;cursor:pointer;background:var(--row-bg);color:var(--text-secondary);border:1px solid transparent;user-select:none}
+.cmt-filter.on{background:var(--primary);color:#fff}
+.cmt-list{overflow-y:auto;max-height:64vh;display:flex;flex-direction:column;gap:2px;padding-right:2px}
+.cmt-row{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:8px;cursor:pointer;font-size:13px;line-height:1.4;border:1px solid transparent;transition:background .12s}
+.cmt-row:hover{background:var(--row-bg)}
+.cmt-row.on{background:var(--primary);color:#fff;font-weight:600;border-color:var(--primary)}
+.cmt-row .cmt-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmt-row .cmt-sid{font-size:11px;color:var(--text-muted);flex-shrink:0}
+.cmt-row.on .cmt-sid{color:rgba(255,255,255,.8)}
+.cmt-dot{width:16px;height:16px;border-radius:50%;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:700;border:1.5px solid var(--border);color:transparent;background:transparent;transition:all .12s}
+.cmt-dot.done{background:var(--success);border-color:var(--success);color:#fff}
+.cmt-dot.draft{background:var(--warning);border-color:var(--warning);color:#fff}
+.cmt-row.on .cmt-dot{background:#fff;border-color:#fff/*肤免*/;color:var(--primary)}
+.cmt-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.cmt-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cmt-editor{position:sticky;top:0;z-index:3;background:var(--card-bg);padding-top:2px}
+.cmt-editor textarea{width:100%;padding:11px 13px;border:1px solid var(--border);border-radius:12px;font-size:14px;
+  background:var(--card-bg);color:var(--text);outline:none;font-family:inherit;line-height:1.8;resize:vertical;transition:box-shadow .2s,border-color .2s}
+.cmt-editor textarea:focus{border-color:var(--primary)}
+.cmt-editor textarea.flash{border-color:var(--primary);box-shadow:0 0 0 3px rgba(var(--tone-rgb),.18)}
+.cmt-bar{display:flex;gap:8px;align-items:center;margin-top:7px;flex-wrap:wrap}
+.cmt-pool{border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.cmt-pool-head{display:flex;align-items:center;gap:8px;padding:7px 11px;background:var(--row-bg);font-size:12px;color:var(--text-muted);flex-wrap:wrap}
+.cmt-pool-list{max-height:250px;overflow-y:auto;padding:6px}
+.cmt-item{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:8px;cursor:pointer;font-size:12.5px;line-height:1.65;transition:background .1s}
+.cmt-item:hover{background:var(--row-bg)}
+.cmt-item:active{background:rgba(var(--tone-rgb),.12)}
+.cmt-item .cmt-cat{flex-shrink:0;font-size:10.5px;padding:1px 6px;border-radius:5px;background:rgba(var(--tone-rgb),.1);color:var(--primary);margin-top:1px}
+.cmt-item .cmt-tx{flex:1;min-width:0;color:var(--text-secondary)}
+.cmt-empty{padding:34px 16px;text-align:center;color:var(--text-muted);font-size:12.5px}
+@media (max-width:820px){
+  .cmt-shell{flex-direction:column}
+  .cmt-side{width:auto;border-right:0;border-bottom:1px solid var(--border);padding-right:0;padding-bottom:10px}
+  .cmt-list{max-height:180px;flex-direction:row;flex-wrap:wrap}
+  .cmt-row{flex:0 0 auto}
+}
+
 /* ==================== 启动画面（v3.9.33） ====================
    只在「完全退出后重新进入」播一次：判据是 sessionStorage 的 cm_splash_seen。
    冷启动 / PWA 被系统杀掉后重开 → 空 → 播；页内刷新、从后台切回 → 有 → 跳过。
@@ -10009,7 +10058,7 @@ function showTodayLeaveList(){
 function renderDashboard(){
   renderDashReminders();
   var cb = document.getElementById("commentBrief");
-  if(cb){ var cn = Object.keys(state.comments || {}).filter(function(k){ var c = state.comments[k]; return c && c.text && c.text.length >= 30; }).length;
+  if(cb){ var cn = Object.keys(state.comments || {}).filter(function(k){ var c = state.comments[k]; return c && String(c.text || c.t || '').length >= 30; }).length;
     cb.textContent = "已写评语 " + cn + " 人 / 共 " + (state.students || []).length + " 人"; }   // v3.9.2 今日必处理面板
   renderScheduleImage();
   renderDashPresence();   // v3.2.0 今日实到卡（班主任 + 班委首页共用；元素缺失自动跳过）
@@ -19466,7 +19515,7 @@ function reportCardData(examId, sid){
     totalAvg: totalAvg, rank: rank, totalN: totals.length,
     prev: { id: prevId, name: prevName, total: prevTotal, rank: prevRank },
     trend: trend,
-    comment: (c && c.text) ? String(c.text) : '',
+    comment: (c && (c.text || c.t)) ? String(c.text || c.t) : '',
     level: portalLevelText(stu.credit)
   };
 }
@@ -21789,7 +21838,7 @@ var COMMENT_BUILTIN = [
   ['进步改进','遇到挫折不再轻言放弃，抗压力在增强'],['进步改进','能接受老师的批评并付诸行动改变'],
   ['进步改进','自律性在逐步建立，手机使用有了明显约束'],['进步改进','成绩虽有波动但整体呈上升趋势'],
   ['期望鼓励','希望下学期能保持良好的学习状态，再创佳绩'],['期望鼓励','期待你在各科学习上有更大的突破'],
-  ['相信以你的能力，一定能在高考中取得理想成绩'.replace(/高考/g,'')+'期望你保持这份努力，未来可期'],
+  ['期望鼓励','相信以你的能力，一定能在今后取得理想成绩，期望你保持这份努力，未来可期'],
   ['期望鼓励','你的潜力远不止于此，期待更精彩的表现'],['期望鼓励','保持这份热情和努力，未来可期'],
   ['期望鼓励','希望能更加自信，大胆展现自己的才华'],['期望鼓励','注意劳逸结合，以更好的状态迎接挑战'],
   ['期望鼓励','在保持优势的同时，注意补齐短板'],['期望鼓励','期待你能带动更多同学一起进步'],
@@ -21799,13 +21848,29 @@ var COMMENT_BUILTIN = [
 var COMMENT_CATS = ['学习态度','行为习惯','团队协作','特长亮点','进步改进','期望鼓励'];
 
 function ensureCommentSnippets(){
-  if(state.commentSnippets && state.commentSnippets.length > 0) return;
+  if(state.commentSnippets && state.commentSnippets.length > 0){ cmtRepairSnippets(); return; }
   state.commentSnippets = [];
   var id = 1;
   COMMENT_BUILTIN.forEach(function(pair){
     state.commentSnippets.push({ id: id++, cat: pair[0], text: pair[1], builtin: true, hidden: false });
   });
   saveData();
+}
+/* 素材自愈：v3.9.12 建库时「期望鼓励」里有一条写成了单元素数组
+   （['…'.replace(/高考/g,'')+'…']），于是 cat 塞进整句话、text 是 undefined——
+   在列表里表现为一个超长分类名 + 一条点不动的空白素材。
+   这里按「text 缺失」这个唯一确定的脏特征就地修好，老库不用你手动删。 */
+function cmtRepairSnippets(){
+  var dirty = 0;
+  (state.commentSnippets || []).forEach(function(sn){
+    if(sn && !sn.text){
+      sn.text = '相信以你的能力，一定能在今后取得理想成绩，期望你保持这份努力，未来可期';
+      sn.cat = '期望鼓励';
+      sn.builtin = true;
+      dirty++;
+    }
+  });
+  if(dirty) saveData();
 }
 function commentCats(){
   var set = {};
@@ -21871,6 +21936,8 @@ function renderCommentsPage(){
   commentSwitchTab(_cpCurTab);
 }
 function commentSwitchTab(tab){
+  /* 离开「写评语」页签前先落库：素材库/导出页签都会重画 body，不存就白写 */
+  if(tab !== 'write' && typeof cmtFlushCurrent === 'function') cmtFlushCurrent();
   _cpCurTab = tab;   // v3.9.16 记住页签：renderAll/跨页回来不弹回写评语
   document.querySelectorAll('#page-comments .comment-tab-btn').forEach(function(b){
     b.style.background = b.dataset.ctab === tab ? 'var(--primary)' : '';
@@ -21961,8 +22028,8 @@ function renderCommentExport(host){
   var studs = (state.students || []).slice().sort(function(a,b){ return sidCmp(a.sid, b.sid); });
   var rows = [];
   studs.forEach(function(s){
-    var c = state.comments[s.id];
-    if(c && c.text) rows.push({ sid: s.sid || '', name: s.name || '', text: c.text });
+    var t = cmtTextOf(s.id);
+    if(t) rows.push({ sid: s.sid || '', name: s.name || '', text: t });
   });
   var h = '';
   h += '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">';
@@ -21987,8 +22054,8 @@ function commentExportPlain(){
   var studs = (state.students || []).slice().sort(function(a,b){ return sidCmp(a.sid, b.sid); });
   var out = [];
   studs.forEach(function(s){
-    var c = state.comments[s.id];
-    if(c && c.text) out.push('【' + (s.sid || '') + ' ' + (s.name || '') + '】' + c.text);
+    var t = cmtTextOf(s.id);
+    if(t) out.push('【' + (s.sid || '') + ' ' + (s.name || '') + '】' + t);
   });
   return out.join('\n');
 }
@@ -22037,132 +22104,297 @@ function commentExportCsv(){
   var studs = (state.students || []).slice().sort(function(a,b){ return sidCmp(a.sid, b.sid); });
   var lines = ['学号,姓名,评语'];
   studs.forEach(function(s){
-    var c = state.comments[s.id];
-    if(c && c.text) lines.push('"' + (s.sid || '') + '","' + (s.name || '') + '","' + String(c.text).replace(/"/g, '""') + '"');
+    var t = cmtTextOf(s.id);
+    if(t) lines.push('"' + (s.sid || '') + '","' + (s.name || '') + '","' + t.replace(/"/g, '""') + '"');
   });
   if(lines.length <= 1){ showToast('还没有可导出的评语', 'warning'); return; }
   commentDownload('评语汇编-' + localDateStr() + '.csv', lines.join('\n'), 'text/csv;charset=utf-8');
 }
 var _cpSid = null;
 var _cpCat = '';
+var _cpFilter = 'all';
+var _cpSearch = '';
+var CMT_MIN = 30;               // 「算写完」的字数门槛，左栏状态点与统计都认这一个数
+
+/* id 比较一律归一化成字符串：学生 id 正常是数字，但云端合并 / 老导出包里见过字符串，
+   严格相等会让「点了左边没反应 / 高亮不跟着走」这种诡异症状冒出来。 */
+function cmtSame(a, b){ return a !== null && a !== undefined && b !== null && b !== undefined && String(a) === String(b); }
+function cmtRecOf(id){ return (state.comments || {})[id] || null; }
+/* v3.9.12 存的字段是 text；学期报告早年写过 {t,at}（见 cmgx.js），两处都认，避免互相看不见 */
+function cmtTextOf(id){
+  var c = cmtRecOf(id);
+  if(!c) return '';
+  return String(c.text || c.t || '');
+}
+function cmtDoneOf(id){ return cmtTextOf(id).replace(/\s/g, '').length >= CMT_MIN; }
+/* 写评语的唯一入口：评语助手、学期报告、切人时的草稿回写全走这里，口径只有一个 */
+function cmtWrite(id, text){
+  if(id === null || id === undefined) return;
+  state.comments = state.comments || {};
+  var prev = state.comments[id] || {};
+  var txt = String(text == null ? '' : text).trim();
+  if(!txt){ delete state.comments[id]; }
+  else {
+    state.comments[id] = {
+      text: txt,
+      semester: (state.semester || {}).name || prev.semester || '',
+      updatedAt: Date.now()
+    };
+  }
+  saveData();
+}
+
 function renderCommentWrite(host){
-  var studs = (state.students || []).slice().sort(function(a,b){
-    return sidCmp(a.sid, b.sid);
-  });
-  var written = studs.filter(function(s){ var c = state.comments[s.id]; return c && c.text && c.text.length >= 30; });
-  var h = '';
-  h += '<div style="display:flex;gap:16px;align-items:flex-start">';   // v3.9.16 页面流：不定高
-  /* 左栏：学生列表 */
-  h += '<div style="width:200px;flex-shrink:0;overflow-y:auto;max-height:72vh;border-right:1px solid var(--border);padding-right:12px">';
-  h += '<div style="font-size:12px;color:var(--text-muted);margin-bottom:8px">已写 <b>' + written.length + '</b> / 共 ' + studs.length + ' 人</div>';
-  studs.forEach(function(s){
-    var c = state.comments[s.id];
-    var mark = c && c.text && c.text.length >= 30 ? '✅' : (c && c.text ? '✏️' : '⬜');
-    var on = _cpSid === s.id;
-    h += '<div data-csid="' + s.id + '" onclick="commentSelectStudent(' + s.id + ')" ' +
-         'style="padding:6px 10px;border-radius:8px;cursor:pointer;font-size:13px;margin-bottom:2px;' +
-         (on ? 'background:var(--primary);color:#fff' : 'hover:background:var(--row-bg)') + '">' +
-         mark + ' ' + escapeHtml(s.name) + '</div>';
+  host = host || document.getElementById('commentPanelBody');
+  if(!host) return;
+  var studs = (state.students || []).slice().sort(function(a,b){ return sidCmp(a.sid, b.sid); });
+  var doneN = studs.filter(function(s){ return cmtDoneOf(s.id); }).length;
+  /* 草稿数单独说：「已写」只认满 30 字，写了一二十字的人原来在这里凭空消失，
+     老师会以为白写了。 */
+  var draftN = studs.filter(function(s){ return !cmtDoneOf(s.id) && cmtTextOf(s.id); }).length;
+  var h = '<div class="cmt-shell">';
+  /* ---------- 左栏：学生名单 ---------- */
+  h += '<div class="cmt-side">';
+  h += '<div class="cmt-side-head">已写 <b>' + doneN + '</b> / 共 ' + studs.length + ' 人' +
+       (draftN ? '<span style="color:var(--warning);font-size:11.5px">草稿 ' + draftN + '</span>' : '') + '</div>';
+  h += '<input class="cmt-search" id="cmtSearch" placeholder="搜索姓名 / 学号" value="' + escapeHtml(_cpSearch) + '" ' +
+       'oninput="cmtOnSearch(this.value)">';
+  h += '<div class="cmt-filters">';
+  [['all','全部'],['todo','未写'],['done','已写']].forEach(function(p){
+    h += '<span class="cmt-filter' + (_cpFilter === p[0] ? ' on' : '') + '" onclick="cmtSetFilter(\'' + p[0] + '\')">' + p[1] + '</span>';
   });
   h += '</div>';
-  /* 右栏：编辑区 */
-  h += '<div style="flex:1;overflow-y:auto" id="commentEditArea">';
-  if(_cpSid){
-    var cd = commentStudentData(_cpSid);
-    if(cd){
-      var s = cd.stu;
-      var existing = state.comments[s.id] || {};
-      var text = existing.text || '';
-      var rec = commentRecommend(cd);
-      h += '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">' +
-        '<b style="font-size:15px">' + escapeHtml(s.name) + '</b>' +
-        '<span style="font-size:12px;color:var(--text-muted)">学号 ' + escapeHtml(s.sid || '—') + '</span>' +
-        '<span style="font-size:12px;color:var(--text-muted)">学分 ' + cd.credit + '</span>' +
-        (cd.isCommittee ? '<span style="font-size:11px;padding:2px 8px;border-radius:6px;background:rgba(166,58,43,.1);color:var(--primary)">🏷 班委</span>' : '') +
-        (cd.isDormLeader ? '<span style="font-size:11px;padding:2px 8px;border-radius:6px;background:rgba(47,125,91,.1);color:#2F7D5B">🏠 寝室长</span>' : '') +
-        '</div>';
-      /* 推荐素材 */
-      if(rec.length > 0){
-        h += '<div style="margin-bottom:10px"><div style="font-size:12px;color:var(--text-muted);margin-bottom:4px">💡 推荐素材（按学生数据匹配）</div>';
-        h += '<div style="display:flex;gap:6px;flex-wrap:wrap">' + rec.map(function(sn){
-          return '<span class="comment-snippet" data-text="' + escapeAttr(sn.text) + '" onclick="commentAppendSnippet(this)" ' +
-                 'style="cursor:pointer;display:inline-block;padding:4px 10px;border-radius:8px;font-size:12px;' +
-                 'background:rgba(166,58,43,.06);color:var(--primary);border:1px solid rgba(166,58,43,.2)">' + escapeHtml(sn.text) + '</span>';
-        }).join('') + '</div></div>';
-      }
-      /* 素材面板 */
-      var cats = commentCats();
-      h += '<div style="margin-bottom:10px"><div style="font-size:12px;color:var(--text-muted);margin-bottom:4px">📚 全部素材（点选自动追加到编辑框）</div>';
-      cats.forEach(function(cat){
-        h += '<div style="margin-bottom:6px"><span style="font-size:11px;font-weight:600;color:var(--text-muted)">' + escapeHtml(cat) + '</span> ';
-        var items = (state.commentSnippets || []).filter(function(sn){ return sn.cat === cat && !sn.hidden; });
-        items.forEach(function(sn){
-          h += '<span class="comment-snippet" data-text="' + escapeAttr(sn.text) + '" onclick="commentAppendSnippet(this)" ' +
-               'style="cursor:pointer;display:inline-block;padding:2px 8px;margin:1px 2px;border-radius:6px;font-size:11.5px;' +
-               'background:var(--row-bg);color:var(--text-secondary);border:1px solid var(--border)">' + escapeHtml(sn.text) + '</span>';
-        });
-        h += '</div>';
-      });
-      h += '</div>';
-      /* 编辑框 */
-      h += '<textarea id="commentText" rows="6" placeholder="输入评语，或从上方素材点选拼装……" ' +
-        'style="width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:12px;font-size:14px;' +
-        'background:var(--card-bg);color:var(--text);outline:none;font-family:inherit;line-height:1.8">' + escapeHtml(text) + '</textarea>';
-      var charN = text.replace(/\s/g, '').length;
-      h += '<div style="display:flex;gap:10px;align-items:center;margin-top:8px">' +
-        '<span id="commentCharCount" style="font-size:12px;color:' + (charN >= 30 ? 'var(--success)' : '#C05621') + '">' +
-        (charN > 0 ? charN + ' 字' + (charN < 30 ? '（不足 30 字，标黄提醒）' : '') : '') + '</span>' +
-        '<span style="flex:1"></span>' +
-        '<button class="btn btn-primary btn-sm" onclick="commentSave(false)">💾 保存</button>' +
-        '<button class="btn btn-outline btn-sm" onclick="commentSave(true)">保存并下一个 →</button></div>';
-    }
-  } else {
-    h += '<div style="text-align:center;padding:60px 20px;color:var(--text-muted)"><div style="font-size:36px;margin-bottom:10px">👈</div>从左侧选择一名学生开始撰写评语</div>';
-  }
-  h += '</div></div>';
+  h += '<div class="cmt-list" id="cmtList">' + cmtListHtml() + '</div>';
+  h += '</div>';
+  /* ---------- 右栏：编辑 + 候选 ---------- */
+  h += '<div class="cmt-main" id="cmtMain">' + cmtMainHtml() + '</div>';
+  h += '</div>';
   host.innerHTML = h;
 }
-function commentSelectStudent(id){ _cpSid = id; renderCommentWrite(document.getElementById('commentPanelBody')); };
+
+/* 左栏列表单独渲染：搜索时只重画这一块，输入框焦点和光标不会丢 */
+function cmtListHtml(){
+  var studs = (state.students || []).slice().sort(function(a,b){ return sidCmp(a.sid, b.sid); });
+  var q = String(_cpSearch || '').trim().toLowerCase();
+  var shown = studs.filter(function(s){
+    if(q){
+      var hay = (String(s.name || '') + ' ' + String(s.sid || '')).toLowerCase();
+      if(hay.indexOf(q) < 0) return false;
+    }
+    var done = cmtDoneOf(s.id);
+    if(_cpFilter === 'done' && !done) return false;
+    if(_cpFilter === 'todo' && done) return false;
+    return true;
+  });
+  if(!shown.length) return '<div class="cmt-empty">' + (q ? '没找到「' + escapeHtml(_cpSearch) + '」' : '这个筛选下没有学生') + '</div>';
+  return shown.map(function(s){
+    var rec = cmtRecOf(s.id);
+    var isDone = cmtDoneOf(s.id), hasTxt = !!(rec && cmtTextOf(s.id));
+    var dot = isDone ? 'done' : (hasTxt ? 'draft' : '');
+    var on = cmtSame(_cpSid, s.id);
+    var rawId = String(s.id).replace(/[^A-Za-z0-9_\-]/g, '');
+    return '<div class="cmt-row' + (on ? ' on' : '') + '" data-csid="' + rawId + '" onclick="commentSelectStudent(\'' + rawId + '\')">' +
+      '<span class="cmt-dot ' + dot + '">' + (dot === 'draft' ? '…' : '✓') + '</span>' +
+      '<span class="cmt-nm">' + escapeHtml(s.name) + '</span>' +
+      '<span class="cmt-sid">' + escapeHtml(s.sid || '') + '</span></div>';
+  }).join('');
+}
+
+/* 右栏主体（也单独渲染：切换素材分类时不必整页重画，编辑框里的字不会抖） */
+function cmtMainHtml(){
+  if(!_cpSid){
+    return '<div class="cmt-empty" style="padding:70px 20px"><div style="font-size:34px;margin-bottom:10px">👈</div>从左侧点一名学生开始写评语<br>' +
+      '<span style="font-size:11.5px">写完点「保存并下一个」可以一路写下去，不用来回点</span></div>';
+  }
+  var cd = commentStudentData(_cpSid);
+  if(!cd) return '<div class="cmt-empty">这名学生可能已被删除，换一个吧</div>';
+  var s = cd.stu, text = cmtTextOf(s.id);
+  var rec = commentRecommend(cd);
+  var h = '';
+  /* 学生头 */
+  h += '<div class="cmt-head">' +
+    '<b style="font-size:15px">' + escapeHtml(s.name) + '</b>' +
+    '<span style="font-size:12px;color:var(--text-muted)">学号 ' + escapeHtml(s.sid || '—') + '</span>' +
+    '<span style="font-size:12px;color:var(--text-muted)">学分 ' + cd.credit + '</span>' +
+    (cd.isCommittee ? '<span style="font-size:11px;padding:2px 8px;border-radius:6px;background:rgba(var(--tone-rgb),.1);color:var(--primary)">🏷 班委</span>' : '') +
+    (cd.isDormLeader ? '<span style="font-size:11px;padding:2px 8px;border-radius:6px;background:rgba(47,125,91,.1);color:#2F7D5B">🏠 寝室长</span>' : '') +
+    '<span style="flex:1"></span>' +
+    '<button class="btn btn-outline btn-sm" style="font-size:11.5px;padding:3px 10px" onclick="cmtStep(-1)">← 上一个</button>' +
+    '<button class="btn btn-outline btn-sm" style="font-size:11.5px;padding:3px 10px" onclick="cmtStep(1)">下一个 →</button>' +
+    '</div>';
+  /* 编辑框：置顶，点素材时视线不用往下找 */
+  var n = text.replace(/\s/g, '').length;
+  h += '<div class="cmt-editor">' +
+    '<textarea id="commentText" rows="5" oninput="cmtUpdateCount();cmtAutoDraft()" ' +
+    'placeholder="写这名学生的评语，或点下面素材拼装。切到别的学生会自动存草稿，不会白写">' + escapeHtml(text) + '</textarea>' +
+    '<div class="cmt-bar">' +
+    '<span id="commentCharCount" style="font-size:12px;color:' + (n >= CMT_MIN ? 'var(--success)' : (n ? '#C05621' : 'var(--text-muted)')) + '">' +
+    cmtCountText(n) + '</span>' +
+    '<span style="flex:1"></span>' +
+    '<button class="btn btn-outline btn-sm" onclick="cmtClear()">清空</button>' +
+    '<button class="btn btn-outline btn-sm" onclick="commentSave(true)">保存并下一个 →</button>' +
+    '<button class="btn btn-primary btn-sm" onclick="commentSave(false)">💾 保存</button>' +
+    '</div></div>';
+  /* 推荐素材 */
+  if(rec.length){
+    h += '<div><div class="cmt-sec-t">💡 推荐素材 <span style="font-weight:400">（按这名学生的学分、班委、预警等情况挑的，点一下追加）</span></div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap">' + rec.map(function(sn){
+        return '<span class="comment-snippet" data-text="' + escapeHtml(sn.text) + '" onclick="commentAppendSnippet(this)" ' +
+               'style="cursor:pointer;display:inline-block;padding:4px 10px;border-radius:8px;font-size:12px;' +
+               'background:rgba(var(--tone-rgb),.06);color:var(--primary);border:1px solid rgba(var(--tone-rgb),.2)">' + escapeHtml(sn.text) + '</span>';
+      }).join('') + '</div></div>';
+  }
+  /* 全部素材：分类筛选 + 可滚动列表 */
+  h += cmtPoolHtml();
+  return h;
+}
+
+function cmtPoolHtml(){
+  var cats = COMMENT_CATS.slice();
+  var pool = (state.commentSnippets || []).filter(function(sn){ return !sn.hidden; });
+  var items = _cpCat ? pool.filter(function(sn){ return sn.cat === _cpCat; }) : pool;
+  var h = '<div class="cmt-pool" id="cmtPool">';
+  h += '<div class="cmt-pool-head">📚 素材库';
+  h += '<span class="cmt-filter' + (!_cpCat ? ' on' : '') + '" onclick="cmtPickCat(\'\')">全部 ' + pool.length + '</span>';
+  cats.forEach(function(c){
+    var n = pool.filter(function(sn){ return sn.cat === c; }).length;
+    if(!n) return;
+    h += '<span class="cmt-filter' + (_cpCat === c ? ' on' : '') + '" onclick="cmtPickCat(\'' + escapeAttr(c) + '\')">' + escapeHtml(c) + ' ' + n + '</span>';
+  });
+  h += '</div>';
+  h += '<div class="cmt-pool-list">';
+  if(!items.length){
+    h += '<div class="cmt-empty">这个分类下没有素材，去「📚 素材库」页签加一条</div>';
+  } else {
+    items.forEach(function(sn){
+      h += '<div class="cmt-item" data-text="' + escapeHtml(sn.text) + '" onclick="commentAppendSnippet(this)">' +
+        '<span class="cmt-cat">' + escapeHtml(sn.cat) + '</span>' +
+        '<span class="cmt-tx">' + escapeHtml(sn.text) + '</span></div>';
+    });
+  }
+  h += '</div></div>';
+  return h;
+}
+
+function cmtCountText(n){
+  if(!n) return '';
+  return n + ' 字' + (n < CMT_MIN ? '（不足 ' + CMT_MIN + ' 字，会标黄）' : '');
+}
+function cmtUpdateCount(){
+  var ta = document.getElementById('commentText');
+  var cc = document.getElementById('commentCharCount');
+  if(!ta || !cc) return;
+  var n = ta.value.replace(/\s/g, '').length;
+  cc.textContent = cmtCountText(n);
+  cc.style.color = n >= CMT_MIN ? 'var(--success)' : (n ? '#C05621' : 'var(--text-muted)');
+}
+/* 边写边存草稿（防抖 900ms）：切页签、跳页、误点别处都不会把半截评语弄丢。
+   ⚠️ 只在写了字时存 —— 全删空不自动删记录，那样手一抖就把昨天的评语删没了，
+   清空必须走「清空」按钮或保存空内容这种显式动作。 */
+var _cpAutoT = null;
+function cmtAutoDraft(){
+  if(_cpAutoT) clearTimeout(_cpAutoT);
+  var id = _cpSid;
+  if(id === null || id === undefined) return;
+  _cpAutoT = setTimeout(function(){
+    _cpAutoT = null;
+    if(!cmtSame(_cpSid, id)) return;            // 期间已切到别人，别写错人
+    var ta = document.getElementById('commentText');
+    if(!ta) return;
+    var txt = ta.value.trim();
+    if(!txt) return;
+    if(txt === cmtTextOf(id).trim()) return;
+    cmtWrite(id, txt);
+  }, 900);
+}
+function cmtOnSearch(v){
+  _cpSearch = v || '';
+  var list = document.getElementById('cmtList');
+  if(list) list.innerHTML = cmtListHtml();
+}
+function cmtSetFilter(f){
+  _cpFilter = f || 'all';
+  renderCommentWrite();
+}
+function cmtPickCat(cat){
+  _cpCat = cat || '';
+  var pool = document.getElementById('cmtPool');
+  if(pool) pool.outerHTML = cmtPoolHtml();
+}
+
+/* 切人：先把当前没保存的内容收进数据，再换人。写半屏手滑点错人最气人 */
+function cmtFlushCurrent(){
+  if(!_cpSid) return false;
+  var ta = document.getElementById('commentText');
+  if(!ta) return false;
+  var now = ta.value.trim(), old = cmtTextOf(_cpSid).trim();
+  if(now === old) return false;
+  cmtWrite(_cpSid, now);
+  return true;
+}
+function commentSelectStudent(id){
+  var flushed = cmtFlushCurrent();
+  if(flushed) showToast('上一位学生的评语已自动存为草稿', 'success');
+  _cpSid = (id === null || id === undefined || id === '') ? null : id;
+  _cpCat = '';
+  renderCommentWrite();
+}
+/* 上一个 / 下一个（不跳未写的，纯按名单顺序走） */
+function cmtStep(delta){
+  var studs = (state.students || []).slice().sort(function(a,b){ return sidCmp(a.sid, b.sid); });
+  if(!studs.length) return;
+  var idx = -1;
+  for(var i = 0; i < studs.length; i++){ if(cmtSame(studs[i].id, _cpSid)){ idx = i; break; } }
+  var next = idx < 0 ? 0 : idx + delta;
+  if(next < 0 || next >= studs.length){ showToast(delta > 0 ? '已经是最后一位了' : '已经是第一位了', 'warning'); return; }
+  commentSelectStudent(studs[next].id);
+}
+/* 点素材追加到光标末尾。data-text 用 escapeHtml 转义即可（属性用双引号包，&quot; 会被还原），
+   早期这里错用了 escapeAttr —— 它会把中文标点整段删掉，插进编辑框的评语全是连体字。 */
 function commentAppendSnippet(el){
   var ta = document.getElementById('commentText');
   if(!ta) return;
-  var text = el.dataset ? el.dataset.text : el.getAttribute('data-text');
+  var text = '';
+  try{ text = el.dataset ? el.dataset.text : el.getAttribute('data-text'); }catch(e){ text = ''; }
   if(!text) return;
-  var cur = ta.value.trim();
-  ta.value = cur ? cur + '；' + text : text;
+  var cur = ta.value.replace(/\s+$/, '');
+  var sep = (cur && !/[；;。.!？!?，,、]$/.test(cur)) ? '；' : '';
+  ta.value = cur ? cur + sep + text : text;
   ta.dispatchEvent(new Event('input'));
-  /* 标黄逻辑 */
-  var n = ta.value.replace(/\s/g, '').length;
-  var cc = document.getElementById('commentCharCount');
-  if(cc){ cc.textContent = n + ' 字' + (n < 30 ? '（不足 30 字，标黄提醒）' : ''); cc.style.color = n < 30 ? '#C05621' : 'var(--success)'; }
-};
+  try{ ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }catch(e){}
+  ta.classList.add('flash');
+  setTimeout(function(){ ta.classList.remove('flash'); }, 450);
+  try{ ta.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }catch(e){}
+}
+function cmtClear(){
+  var ta = document.getElementById('commentText');
+  if(!ta) return;
+  if(!ta.value.trim()) return;
+  if(!confirm('清空这名学生的评语？清空后保存即删除。')) return;
+  ta.value = '';
+  cmtUpdateCount();
+}
+
 function commentSave(andNext){
   var ta = document.getElementById('commentText');
   if(!ta || !_cpSid) return;
   var text = ta.value.trim();
   if(!text){ showToast('评语内容为空', 'warning'); return; }
-  state.comments[_cpSid] = { text: text, semester: (state.semester || {}).name || '', updatedAt: Date.now() };
-  saveData();
+  cmtWrite(_cpSid, text);
   showToast('评语已保存', 'success');
   if(andNext){
-    var studs = (state.students || []).slice().sort(function(a,b){
-      return sidCmp(a.sid, b.sid);
-    });
-    var idx = studs.findIndex(function(s){ return String(s.id) === String(_cpSid); });
-    for(var i = idx + 1; i < studs.length; i++){
-      var c = state.comments[studs[i].id];
-      if(!c || !c.text || c.text.length < 30){
-        _cpSid = studs[i].id;
-        renderCommentWrite(document.getElementById('commentPanelBody'));
-        return;
-      }
+    var studs = (state.students || []).slice().sort(function(a,b){ return sidCmp(a.sid, b.sid); });
+    var idx = -1;
+    for(var i = 0; i < studs.length; i++){ if(cmtSame(studs[i].id, _cpSid)){ idx = i; break; } }
+    for(var j = idx + 1; j < studs.length; j++){
+      if(!cmtDoneOf(studs[j].id)){ _cpSid = studs[j].id; renderCommentWrite(); return; }
     }
-    showToast('全部评语已写完！', 'success');
-    renderCommentWrite(document.getElementById('commentPanelBody'));
+    showToast('全班评语都写完了', 'success');
+    renderCommentWrite();
   } else {
-    renderCommentWrite(document.getElementById('commentPanelBody'));
+    renderCommentWrite();
   }
-};
+}
 
 /* ==================== v3.9.16 数据体检 ====================
    扫描全班数据异常项：学号/学分/学分币赤字/孤儿引用/请假超时/查询码/孤儿评语。只读不改。 */
