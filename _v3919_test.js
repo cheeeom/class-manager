@@ -139,7 +139,13 @@ if (fs.existsSync(distHtml) && fs.existsSync(distPortal) && fs.existsSync(distPa
   const dPkg = JSON.parse(fs.readFileSync(path.join(DESK, 'app/package.json'), 'utf8'));
   has(dh, '<div class="login-version">v' + dPkg.version + ' 桌面版</div>', 'dist 登录版本标与 package.json 一致');
   has(dh, '<div class="sidebar-footer">v' + dPkg.version + ' 桌面版 · 班主任工作台</div>', 'dist 侧栏版本标一致');
-  eq(dPkg.baseWeb, VER, 'dist baseWeb 跟到当版基线');
+  // v3.10.4 起口径变了：网页版可以单独发版，桌面版攒一批再跟（老板定的）。
+  // ⇒ baseWeb 记的是「上次桌面构建所用的那版网页」，不再等于网页版最新版。
+  // 真基线看 dist 里的构建留痕「网页版近版更新速览（vX）」，两者必须自洽。
+  {
+    const mBase = dh.match(/网页版近版更新速览（(v[\d.]+)）/);
+    eq(dPkg.baseWeb, mBase ? mBase[1] : '', 'dist baseWeb 与构建留痕的网页版基线一致');
+  }
   ok(!/<script[^>]+src=["'][^"']*cmgx\.js/.test(dh), 'dist 未双挂载 cmgx.js');
 } else {
   console.log('  ⊘ 桌面版 dist 未构建，跳过（不计失败）');

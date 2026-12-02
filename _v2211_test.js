@@ -432,7 +432,7 @@ function ccPosSandbox(positions) {
   eq(x.count, '2\u4eba', '职数取覆盖值');
   eq(x.desc, '\u6539\u5199\u8fc7\u7684\u804c\u8d23', '职责取覆盖值');
   eq(x.color, CC_ARR[3].color, '没给 color 时沿用常设岗的颜色');
-  eq(x.builtin, true, '仍是常设岗（前端不显示删除按钮）');
+  eq(x.builtin, true, '仍是常设岗（带 builtin 标记，界面显示为默认岗位）');
   eq(CC_ARR[3].count, '1\u4eba', '\u2605 常量里的原值没被改写');
 }
 {
@@ -449,7 +449,18 @@ has(html, 'function msCommitteePos(merged,localData,remoteData){', '合并策略
 has(html, 'function openCommitteePosEdit(key){', '职位编辑入口就位');
 has(html, 'function saveCommitteePos(){', '职位保存就位');
 has(html, 'function deleteCommitteePos(key){', '职位删除就位');
-has(html, "showToast('\u5236\u5ea6\u5e38\u8bbe\u5c97\u4f4d\u4e0d\u80fd\u5220\u9664", '\u2605 常设岗位拒绝删除（保住岗位标签体系）');
+// v3.10.4 需求变更：默认 8 岗也可删（老板原话「让用户自行决定需要哪些班委」）。
+// 旧契约「拒绝删除」作废，换成「可删，但必须走墓碑」—— 强度不变，方向变了。
+{
+  const delFn = braceFn('deleteCommitteePos');
+  ok(/hidden\s*:\s*true/.test(delFn), '★ 默认岗位删除也写「墓碑」hidden:true，不从常量里真删');
+  ok(!/committeeConfig\s*\.\s*(splice|pop|shift)\s*\(/.test(delFn), '★ 绝不从 committeeConfig 里真删');
+  eq(CC_ARR.length, 8, '删岗位不改常量条数（标签体系与班委入口的基准还在）');
+  ok(delFn.indexOf('state.committee[key] = null') >= 0, '删除时解除在任记录，不留幽灵任命');
+  ok(delFn.indexOf('syncCommitteeTags()') >= 0, '删除后重算学生标签');
+}
+has(html, 'function committeeHiddenPositions(){', '已删除岗位可查（恢复面板的数据源）');
+has(html, 'function restoreCommitteePos(key){', '恢复岗位就位（翻旗子 hidden:false，不删条目）');
 has(html, 'id="committeePosModal"', '职位弹窗就位');
 has(html, 'id="committeePosDesc"', '弹窗里有职责输入');
 has(html, 'id="committeePosCount"', '弹窗里有职数输入');

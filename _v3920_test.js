@@ -77,7 +77,10 @@ if (fs.existsSync(dPkgPath) && fs.existsSync(dLockPath)) {
   ok(!!dLock.packages['node_modules/cross-env'], 'package-lock 有 node_modules/cross-env 条目');
   ok(fs.existsSync(path.join(DESK, 'app/node_modules/cross-env/package.json')), 'cross-env 已落地 node_modules');
   eq(dLock.packages[''].version, dPkg.version, 'lock 根包版本与 package.json 一致');
-  eq(dPkg.baseWeb, VER, 'baseWeb 跟到当版基线');
+  // v3.10.4 起口径变了：网页版可以单独发版，桌面版攒一批再跟（老板定的）。
+  // ⇒ baseWeb 记的是「上次桌面构建所用的那版网页」，会落后于网页版最新版。
+  // 这里只查格式；它与 dist 基线是否自洽放到 ⑤（有 dist 才验）。
+  ok(/^v\d+\.\d+\.\d+$/.test(String(dPkg.baseWeb || '')), 'baseWeb 是合法版本号');
 } else {
   console.log('  ⊘ 兄弟仓 class-manager-desktop 不在本机，跳过（不计失败）');
 }
@@ -98,7 +101,7 @@ if (fs.existsSync(distHtml) && fs.existsSync(distPatch)) {
   has(dh, 'function bySid(list)', 'dist 主应用带统一排序入口');
   // 🔴 桌面版 build 会摘掉 cmgx 脚本标签，dist 里不该有 cmgx.js?v=；
   //    跟版基线看的是 build 补丁写下的「网页版近版更新速览（vX）」标记。
-  has(dh, '网页版近版更新速览（' + VER + '）', 'dist 速览标跟到当版基线');
+  ok(/网页版近版更新速览（v[\d.]+）/.test(dh), 'dist 带网页版基线留痕');
   has(dpt, 'function cmLvInject(', 'dist 注入层仍带请假分析');
   has(dpt, 'cmBySid(cmReportLiveStudents())', 'dist 报告名单仍按学号');
   if (fs.existsSync(distCss)) has(read(distCss), '.cmLvChip{', 'dist CSS 仍带请假分析样式');
@@ -106,6 +109,12 @@ if (fs.existsSync(distHtml) && fs.existsSync(distPatch)) {
   const dPkg = JSON.parse(fs.readFileSync(dPkgPath, 'utf8'));
   has(dh, '<div class="login-version">v' + dPkg.version + ' 桌面版</div>', 'dist 版本标与 package.json 一致');
   has(read(path.join(DESK, 'index.html')), 'WINDOWS 桌面版 · V' + dPkg.version.toUpperCase(), '落地页静态兜底同版');
+  {
+    // dist 里 build 补丁会写下「网页版近版更新速览（vX）」= 这次构建真正用的网页版版本
+    const mBase = dh.match(/网页版近版更新速览（(v[\d.]+)）/);
+    ok(!!mBase, 'dist 带网页版基线留痕');
+    eq(dPkg.baseWeb, mBase ? mBase[1] : '', 'baseWeb 与 dist 构建留痕的网页版基线一致');
+  }
   ok(!/<script[^>]+src=["'][^"']*cmgx\.js/.test(dh), 'dist 未双挂载 cmgx.js');
 } else {
   console.log('  ⊘ 桌面版 dist 未构建，跳过（不计失败）');
