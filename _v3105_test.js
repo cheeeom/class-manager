@@ -85,12 +85,22 @@ t('座次：本地戳更新 → 保留本地（不能被云端旧值回灌）', 
   eq(merged.seating.closed.length, 1, '关闭座位也是 seating 的一部分，必须一起保住');
 });
 
-t('座次：两侧都是 0（老数据没戳）→ 保留本地，不许随机对冲', () => {
+t('座次：两侧都是 0（老数据没戳）→ v3.10.6 起以云端为准', () => {
+  // v3.10.5 当初选「留本地」，上线首日就被打回：云端座位是对的、两端戳都是 0，平板永远显示旧座位，
+  // 连「从云端恢复」都拉不动这张表。0/0 只说明这台设备没在带戳版本下改过，本地只是更早的快照。
   const local = { seatingAt: 0, seating: { rows: 7, cols: 9, seats: [{ row: 2, col: 2, studentId: 5 }], closed: [] } };
   const remote = { seatingAt: 0, seating: { rows: 7, cols: 9, seats: [{ row: 3, col: 3, studentId: 6 }], closed: [] } };
   const merged = JSON.parse(JSON.stringify(local));
   MERGE.msSeating(merged, local, remote);
-  eq(seatGrid(merged.seating), '2-2:5', '戳相等时必须留本地（补 now 会让升级瞬间随机覆盖）');
+  eq(seatGrid(merged.seating), '3-3:6', '0/0 应取云端（留本地会让这台设备永远看不到别人的改动）');
+});
+
+t('座次：两侧都是 0 且云端这张表是空的 → 留本地（不能把本地座位「采纳」成空）', () => {
+  const local = { seatingAt: 0, seating: { rows: 7, cols: 9, seats: [{ row: 2, col: 2, studentId: 5 }], closed: [] } };
+  const remote = { seatingAt: 0 };
+  const merged = JSON.parse(JSON.stringify(local));
+  MERGE.msSeating(merged, local, remote);
+  eq(seatGrid(merged.seating), '2-2:5', '云端缺失这张表不等于「排空了」');
 });
 
 t('座次：远端戳更新且座位被清空 → 空座位也要采纳（清空得传播）', () => {

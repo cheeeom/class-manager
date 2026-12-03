@@ -74,11 +74,19 @@ const remoteJson = (data) => data ? { content: b64json(data) } : null;
   t('autoSyncFromCloud / autoPushToCloud / doPushToCloud 均有 wipeInProgress 闸门', () => {
     eq((html.match(/wipeInProgress/g) || []).length >= 6, true);
   });
-  t('clearData 重置完整（v2.20.0 表驱动：全 schema 回默认 + reasonScores 专用默认 + wipeAt 重置戳）', () => {
-    const fn = html.match(/function clearData\([\s\S]*?\n\}/)[0];
-    ['buildDefaultState()', 'defaultReasonScores', 'state.wipeAt = Date.now()', 'pushWipeToCloud()'].forEach(s => {
-      if (!fn.includes(s)) throw new Error('缺少: ' + s);
+  t('清空重置完整（表驱动：全 schema 回默认 + reasonScores 专用默认；彻底重置还带 wipeAt + 强推）', () => {
+    // v3.10.6：清空逻辑拆成 resetLocalState / clearData（仅本机）/ clearDataAllDevices（彻底重置），锚点随之拆开
+    const reset = html.match(/function resetLocalState\([\s\S]*?\n\}/)[0];
+    ['buildDefaultState()', 'defaultReasonScores'].forEach(s => {
+      if (!reset.includes(s)) throw new Error('resetLocalState 缺少: ' + s);
     });
+    const all = html.match(/function clearDataAllDevices\([\s\S]*?\n\}/)[0];
+    ['state.wipeAt = Date.now()', 'pushWipeToCloud()'].forEach(s => {
+      if (!all.includes(s)) throw new Error('clearDataAllDevices 缺少: ' + s);
+    });
+    const main = html.match(/function clearData\(\)\{[\s\S]*?\n\}/)[0];
+    if (/state\.wipeAt/.test(main)) throw new Error('仅清本机不得写重置戳');
+    if (/pushWipeToCloud/.test(main)) throw new Error('仅清本机不得强推空的云端');
   });
   t('v2.18.4：duty 默认值收敛为 defaultDuty() 工厂（轮次制字段随工厂重置，杜绝三处手写漏字段）', () => {
     const dd = html.match(/function defaultDuty\(\)\{[\s\S]*?\n\}/)[0];
@@ -87,8 +95,9 @@ const remoteJson = (data) => data ? { content: b64json(data) } : null;
     });
   });
   t('clearData 保留品牌配置（className/classMotto/classAvatar 不清）', () => {
-    const fn = html.match(/function clearData\([\s\S]*?\n\}/)[0];
+    const fn = html.match(/function resetLocalState\(\)\{[\s\S]*?\n\}/)[0];
     if (/state\.className = '高一班级'/.test(fn)) throw new Error('不应把班级名重置为默认');
+    if (!/className:1/.test(fn)) throw new Error('KEEP_ON_WIPE 必须保留 className');
   });
 
   console.log(`\n结果：${pass} 通过，${fail} 失败`);

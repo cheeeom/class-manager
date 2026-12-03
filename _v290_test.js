@@ -269,10 +269,13 @@ t('本地 5 岗 + 远端 5 岗 → 合并后 8 键齐全', () => {
   eq(merged.committee.wenyi, null);
   eq(merged.committee.xinli, null);
 });
-t('合并后标签仍能正确重算（本地任命不被覆盖）', () => {
+t('合并后标签仍能正确重算（本地更新的任命不被云端旧值覆盖）', () => {
+  // v3.10.6：班委合并改为按 committeeAt 整表取新，0/0 时以云端为准。
+  // 本条测的是「本地刚改的任命 → 合并后标签要跟着重算」，所以要显式给出「本地更新」的戳；
+  // 不写戳会落到 0/0 分支（取云端），那是另一条契约，由 _v3106_test.js 覆盖。
   const merged = smartMergeData(
-    { students: [mkStudent({ id: 1, name: '甲' }), mkStudent({ id: 2, name: '乙' })], committee: { banzhang: 1, fubanzhang: null, xuexi: null, shenghuo: null, tiyu: null } },
-    { students: [], committee: { banzhang: 2, fubanzhang: null, xuexi: null, shenghuo: null, tiyu: null } }
+    { students: [mkStudent({ id: 1, name: '甲' }), mkStudent({ id: 2, name: '乙' })], committeeAt: 500, committee: { banzhang: 1, fubanzhang: null, xuexi: null, shenghuo: null, tiyu: null } },
+    { students: [], committeeAt: 100, committee: { banzhang: 2, fubanzhang: null, xuexi: null, shenghuo: null, tiyu: null } }
   );
   state = merged;
   state.committee = merged.committee;

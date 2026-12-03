@@ -122,8 +122,15 @@ t('smartMergeData 接入 cbMergeBanks 合并（任一侧存在才合并）', () 
   has(sm, 'merged.creditBank = cbMergeBanks(');
 });
 t('clearData 清空数据时重置 creditBank（v2.20.0 表驱动：随 buildDefaultState 回默认）', () => {
-  const cd = html.match(/function clearData\(\)\{[\s\S]*?pushWipeToCloud\(\);[\s\S]*?\n\}/)[0];
+  // v3.10.6：清空逻辑抽成 resetLocalState（clearData「仅清本机」与 clearDataAllDevices「彻底重置」共用），
+  // 锚点同步换到这里；同时确认主入口不再直接强推云端（2026-12-03 三台连云端一起被清的事故整改）
+  const cd = html.match(/function resetLocalState\(\)\{[\s\S]*?\n\}/)[0];
   has(cd, 'buildDefaultState()');
+  const main = html.match(/function clearData\(\)\{[\s\S]*?\n\}/)[0];
+  has(main, 'resetLocalState();');
+  if (main.includes('pushWipeToCloud();')) throw new Error('clearData 只应清本机，不得强推空云端');
+  const all = html.match(/function clearDataAllDevices\(\)\{[\s\S]*?\n\}/)[0];
+  has(all, 'pushWipeToCloud();');
 });
 
 console.log('\n=== 教师专属入口与 UI 接入 ===');

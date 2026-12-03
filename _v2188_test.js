@@ -249,7 +249,7 @@ t('duty/seating 默认值收敛（对象默认值 / loadData / clearData 表驱�
   has(html, "def:function(){ return defaultSeating(); }");
   has(fnBody('loadData'), 'defaultDuty()');
   has(fnBody('loadData'), 'defaultSeating()');
-  has(fnBody('clearData'), 'buildDefaultState()');   // v2.20.0 clearData 表驱动重置
+  has(fnBody('resetLocalState'), 'buildDefaultState()');   // v3.10.6 清空逻辑抽到 resetLocalState（clearData 仅清本机与 clearDataAllDevices 共用）
 });
 t('★ pad2：统一两位补零，三处局部实现收敛', () => {
   const p = oneLine('pad2(v)');
