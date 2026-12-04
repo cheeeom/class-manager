@@ -79,7 +79,7 @@ const TEAM = new Function([
   braceFn('dutyGroupSizes'),
   braceFn('dutyGroupSizesEven'),
   braceFn('dutySyncTeamOrder'),
-  braceFn('dutyTeamPlan'),
+  braceFn('dutyGroupSizesBy'), braceFn('dutyTeamPlan'),
   braceFn('dutyWeekGroupIndex'),
   'return { plan: dutyTeamPlan, sync: dutySyncTeamOrder, weekIdx: dutyWeekGroupIndex, SIZE: DUTY_GROUP_SIZE, MIN: DUTY_GROUP_MIN };'
 ].join('\n'))();
@@ -282,7 +282,7 @@ console.log('\n\u2464 \u6362\u4eba dutySwapOrder\uff08\u53ea\u5bf9\u8c03\u4f4d\u
     braceFn('dutyGroupSizes'),
     braceFn('dutyGroupSizesEven'),
     braceFn('dutySyncTeamOrder'),
-    braceFn('dutyTeamPlan'),
+    braceFn('dutyGroupSizesBy'), braceFn('dutyTeamPlan'),
     braceFn('dutySwapOrder'),
     'return { swap: dutySwapOrder, plan: function(){ return dutyTeamPlan(state.students, state.duty.teamOrder); }, getOrder: function(){ return state.duty.teamOrder.slice(); }, students: state.students };'
   ].join('\n'))();
@@ -493,7 +493,7 @@ console.log('\n\u2469 \u5bfc\u51fa\u56fe\u4e0e\u65b0\u5206\u7ec4\u540c\u6e90');
   has(body, 'dutyScheduleTable(', '本周高亮与逐周内容走同一份 dutyScheduleTable（屏幕与导出同源）');
   has(body, '\u503c\u65e5\u8f6e\u503c\u8868', '标题为「值日轮值表」');
   has(body, 'dutySizeText(plan)', '落款与两张表头共用同一份人数文案（dutySizeText，不是写死的「4 人」）');
-  eq(cnt(body, 'dutySizeText(plan)'), 3, '导出图 3 处人数文案都走 dutySizeText（落款 + 教室表头 + 公卫表头）');
+  eq(cnt(body, 'dutySizeText(plan'), 4, '导出图 4 处人数文案都走 dutySizeText（落款 2 + 两张表头各 1）');
   notHas(body, "4 人一组", '不再写死「4 人一组」（每组 3—4 人时要显示「3—4 人」）');
   has(body, '\u6559\u5ba4\u536b\u751f', '表头「教室卫生」');
   has(body, '\u516c\u5171\u536b\u751f', '表头「公共卫生」');
@@ -533,7 +533,7 @@ has(html, 'function renderDutyProgress(){', 'renderDutyProgress 仍在');
 has(html, 'function dutyShowRoundList(){', 'dutyShowRoundList 仍在');
 has(html, 'function dutyRescheduleAll(){', 'dutyRescheduleAll 仍在（按钮仍叫这个名字）');
 has(html, 'function dutySyncTeamOrder(duty, students){', 'dutySyncTeamOrder 就位');
-has(html, 'function dutyTeamPlan(students, order){', 'dutyTeamPlan 就位');
+has(html, 'function dutyTeamPlan(students, order, size){', 'dutyTeamPlan 就位（v3.11.0 起带岗位人数参数）');
 has(html, 'function dutyWeekGroupIndex(teamCount, week, role){',
   'dutyWeekGroupIndex 就位（v2.28.0 起加 role 参数：0 教室 / 1 公共卫生）');
 has(html, 'function dutySwapOrder(aId, bId){', 'dutySwapOrder 就位');

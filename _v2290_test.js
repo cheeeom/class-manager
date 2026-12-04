@@ -92,7 +92,7 @@ function envSrc() {
     braceFn('dutyGroupSizes'),
     braceFn('dutyGroupSizesEven'),
     braceFn('dutySizeText'),
-    braceFn('dutyTeamPlan'),
+    braceFn('dutyGroupSizesBy'), braceFn('dutyTeamPlan'),
     braceFn('dutySyncTeamOrder'),
     braceFn('dutySwapOrder'),
     braceFn('dutyShuffleIds')
@@ -302,14 +302,15 @@ try {
   eq(S.text(null), '4 人', 'null 也兜住');
 
   /* 屏幕上 3 处 + 导出图 3 处，全都走 dutySizeText(plan)；1 处定义 + 6 处调用。 */
-  eq(cnt(html, 'dutySizeText(plan)'), 7, 'dutySizeText(plan) 出现 7 处 = 1 处定义 + 6 处调用');
-  [['renderDutyToday', '本周值日副标题'],
-   ['renderDuty', '分组提示条'],
-   ['renderDutyProgress', '周进度提示'],
-   ['dutyExportImage', '导出图落款 + 两张表头']].forEach(([fn, label]) => {
-    has(braceFn(fn), 'dutySizeText(plan)', label + '走 dutySizeText（不写死人数）');
+  eq(cnt(html, 'dutySizeText(plan)') + cnt(html, 'dutySizeText(planArea)'), 7, '人数文案 7 处 = 定义 1 + 调用 6（教室 plan 5 + 工区 planArea 2）');
+  /* v3.11.0：两个岗位各自一套划分 ⇒ 教室用 plan、工区用 planArea，四个入口都得走统一来源 */
+  [['renderDutyToday', '本周值日副标题', 'dutySizeText(plan'],
+   ['renderDuty', '分组提示条', '人/组'],
+   ['renderDutyProgress', '周进度提示', 'dutySizeText(plan'],
+   ['dutyExportImage', '导出图落款 + 两张表头', 'dutySizeText(plan']].forEach(([fn, label, needle]) => {
+    has(braceFn(fn), needle, label + '人数文案走统一来源（不写死数字）');
   });
-  eq(cnt(braceFn('dutyExportImage'), 'dutySizeText(plan)'), 3, '导出图里 3 处人数文案（落款 + 教室表头 + 公卫表头）');
+  eq(cnt(braceFn('dutyExportImage'), 'dutySizeText(plan'), 4, '导出图 4 处人数文案（落款 2 + 两张表头各 1）');
   notHas(html, '4 人一组', '不再写死「4 人一组」（表头要显示「3—4 人」）');
   eq(cnt(html, "DUTY_GROUP_SIZE + ' 人'"), 1, '「4 人」字面只剩 dutySizeText 里的兜底一处');
 } catch (e) { log(false, '…⑦段执行中止：' + e.message); }
@@ -318,7 +319,7 @@ try {
 console.log('\n⑧ 契约保全（旧引擎 / 页面锚点 / 签名与返回形状）');
 // ============================================================
 try {
-  has(html, 'function dutyTeamPlan(students, order){', 'dutyTeamPlan 签名未改（_v2240_test.js 钉着）');
+  has(html, 'function dutyTeamPlan(students, order, size){', 'dutyTeamPlan 签名带岗位人数参数（v3.11.0）');
   has(html, 'function dutyGroupSizes(n){', 'dutyGroupSizes 就位');
   has(html, 'function dutyGroupSizesEven(n){', 'dutyGroupSizesEven 兜底就位');
   has(html, 'function dutySizeText(plan){', 'dutySizeText 就位');
@@ -347,7 +348,7 @@ try {
 
   /* 切组不得改写 teamOrder（换人 = 对调位置，不是重排） */
   notHas(stripCss(braceFn('dutyTeamPlan')), 'teamOrder =', 'dutyTeamPlan 不写 teamOrder');
-  notHas(braceFn('dutyTeamPlan'), 'splice(', 'dutyTeamPlan 不就地改数组');
+  notHas(braceFn('dutyGroupSizesBy'), braceFn('dutyTeamPlan'), 'splice(', 'dutyTeamPlan 不就地改数组');
   notHas(braceFn('dutyGroupSizes'), 'DUTY_GROUP_SIZE =', 'dutyGroupSizes 不改常量');
 
   /* 页面锚点（v2.21.0 起就是切片锚点，改名会静默崩测试） */
@@ -369,9 +370,9 @@ try {
   has(braceFn('dutyGroupSizes'), 'var b = [0, 3, 2, 1][n % 4];', 'b 的推导表是 [0,3,2,1]（按 n % 4 取最小非负解）');
   has(braceFn('dutyGroupSizes'), 'return dutyGroupSizesEven(n);', '无解时走均分兜底（不返回空、不崩）');
   has(braceFn('dutyGroupSizes'), 'a !== Math.floor(a)', '整除校验在位（防浮点误差做出半人组）');
-  ok(braceFn('dutyTeamPlan').indexOf('dutyGroupSizes(ids.length)') > 0,
+  ok(braceFn('dutyTeamPlan').indexOf('dutyGroupSizesBy(ids.length') > 0,
     'dutyTeamPlan 用 dutyGroupSizes 算人数分配（不是写死 4 的 for 步长）');
-  notHas(braceFn('dutyTeamPlan'), 'i += DUTY_GROUP_SIZE', '旧的「每 4 人一段」步长切法已删除');
+  notHas(braceFn('dutyGroupSizesBy'), braceFn('dutyTeamPlan'), 'i += DUTY_GROUP_SIZE', '旧的「每 4 人一段」步长切法已删除');
 
   // 内联 <script> 语法闸：坏掉时这里先红
   const blocks = html.split('<script');

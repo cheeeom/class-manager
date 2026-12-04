@@ -173,7 +173,7 @@ function mkDuty(students, confirmRet, dirty) {
     braceFn('dutyShuffleIds'),
     braceFn('dutyEnsureQueue'),
     braceFn('dutySyncTeamOrder'),
-    braceFn('dutyTeamPlan'),
+    braceFn('dutyGroupSizesBy'), braceFn('dutyTeamPlan'),
     braceFn('dutyReschedule'),
     braceFn('dutyRescheduleAll'),
     braceFn('dutyRescheduleShuffle'),
@@ -394,7 +394,7 @@ try {
   const byEmpty = m2.plan();
   const direct = new Function([
     constDecl('DUTY_GROUP_SIZE'), constDecl('DUTY_GROUP_MIN'),
-    braceFn('dutyGroupSizes'), braceFn('dutyGroupSizesEven'), braceFn('dutyTeamPlan'),
+    braceFn('dutyGroupSizes'), braceFn('dutyGroupSizesEven'), braceFn('dutyGroupSizesBy'), braceFn('dutyTeamPlan'),
     'return dutyTeamPlan;'
   ].join('\n'))();
   const byFull = direct(students, students.map(s => s.id));

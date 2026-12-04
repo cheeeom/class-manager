@@ -84,7 +84,7 @@ function envSrc() {
     braceFn('dutyGroupWeeksOf'),
     braceFn('dutyAnchorBase'),
     braceFn('dutySyncTeamOrder'),
-    braceFn('dutyTeamPlan'),
+    braceFn('dutyGroupSizesBy'), braceFn('dutyTeamPlan'),
     braceFn('dutyInsertAdd'),
     braceFn('dutyPenalize'),
     braceFn('dutyDelay'),
