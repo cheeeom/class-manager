@@ -124,7 +124,7 @@ t('★ .grade-table tr:hover（成绩表悬停）', () => {
   has(html, '.grade-table tr:hover{background:var(--row-bg)}', '成绩表悬停没走变量');
   notHas(html, `.grade-table tr:hover{background:${OLD_LIGHT}}`, '成绩表悬停仍是硬编码');
 });
-t('恰好 23 处使用 var(--row-bg)（新增第 24 处时提醒你回来更新本测试）', () => {
+t('恰好 24 处使用 var(--row-bg)（新增第 25 处时提醒你回来更新本测试）', () => {
   /* v3.7.0 +1：学生查询面板的状态区 */
   /* v3.7.1 +1：兑换核销弹窗的结果卡 */
   /* v3.7.5 +1：批量配学号预览框 */
@@ -134,7 +134,7 @@ t('恰好 23 处使用 var(--row-bg)（新增第 24 处时提醒你回来更新�
   /* v3.10.2 +4：评语助手工作台改走 class（筛选 chip / 名单悬停 / 素材池表头 / 素材悬停），
      同时退役 2 处旧的素材 chip 行内底色 ⇒ 净增 2 */
   const n = html.split('background:var(--row-bg)').length - 1;
-  eq(n, 23, 'var(--row-bg) 使用处数：');
+  eq(n, 24, 'var(--row-bg) 使用处数：');
 });
 
 /* ============================================================ */

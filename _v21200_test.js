@@ -49,6 +49,7 @@ const smartMergeData = extractFn('smartMergeData');
 const cbDefaultBank = extractFn('cbDefaultBank');
 const defaultSeating = extractFn('defaultSeating');
 const defaultDuty = extractFn('defaultDuty');
+const defaultGroups = extractFn('defaultGroups');   // v3.12.0 学习小组
 const defaultReasonCatalog = extractFn('defaultReasonCatalog');
 const defaultReasons = eval('(' + html.match(/const defaultReasons = (\[[\s\S]*?\]);\n/)[1] + ')');
 const REASON_CATALOG = eval('(' + html.match(/const REASON_CATALOG = (\{[\s\S]*?\n\});\n/)[1] + ')');
@@ -90,9 +91,9 @@ t('index.html 主 <script> 块可被完整编译（无语法错误）', () => {
 
 console.log('=== ① Schema 元完整性 ===');
 t('STATE_SCHEMA 51 键、无重复、顺序与旧 state 字面量一致（抽样锚点）', () => {
-  eq(STATE_SCHEMA.length, 58, '字段数');            // v3.10.5 +4（committeeAt/committeePosAt/seatingAt/dutyAt 结构性数据版本戳）
+  eq(STATE_SCHEMA.length, 60, '字段数');            // v3.10.5 +4（结构性数据版本戳）/ v3.12.0 +2（groups / groupsAt 学习小组）
   const keys = STATE_SCHEMA.map(f => f.key);
-  eq(new Set(keys).size, 58, '无重复');
+  eq(new Set(keys).size, 60, '无重复');
   const idx = k => keys.indexOf(k);
   if(!(idx('selectedStudents') < idx('nextId'))) throw new Error('selectedStudents 应在 nextId 前（旧字面量顺序）');
   if(!(idx('creditBank') < idx('semester') && idx('semester') < idx('punishments'))) throw new Error('creditBank < semester < punishments（v3.5.0 学期字段插在 creditBank 后）');
@@ -109,12 +110,12 @@ t('CLOUD_SYNC_FIELDS 派生 = v2.18.15 手写白名单逐键一致（唯一事�
     'scheduleImage','schedule','classAvatar','wipeAt','schemaVer',
     'portalCodes','portalPublish',
     'comments','commentSnippets',
-    'committeeAt','committeePosAt','seatingAt','dutyAt'];   // v3.9.12 学期评语助手 / v3.10.5 结构性数据版本戳（+4）
+    'committeeAt','committeePosAt','seatingAt','dutyAt','groups','groupsAt'];   // v3.9.12 学期评语助手 / v3.10.5 结构性数据版本戳（+4）/ v3.12.0 学习小组（+2）
   const DERIVED = STATE_SCHEMA.filter(f => f.cfs).map(f => f.key);
   const onlyOld = OLD.filter(k => !DERIVED.includes(k));
   const onlyNew = DERIVED.filter(k => !OLD.includes(k));
   if(onlyOld.length || onlyNew.length) throw new Error('CFS 漂移！仅旧有:' + onlyOld + ' 仅新有:' + onlyNew);
-  eq(DERIVED.length, 56, 'CFS 数量');   // v3.10.5 +4（结构性数据版本戳）
+  eq(DERIVED.length, 58, 'CFS 数量');   // v3.10.5 +4（结构性数据版本戳）/ v3.12.0 +2（学习小组）
 });
 t('tomb 墓碑集合恰为 6 个历史墓碑字段；wipeAt nosv 仅上云不落盘', () => {
   eq(STATE_SCHEMA.filter(f => f.tomb).map(f => f.key).sort().join(','),
@@ -129,11 +130,11 @@ t('每个 cfs 字段有 def；每个 ms 名都在 MERGE_ST 表中注册', () => 
     if(f.cfs && f.def === undefined) throw new Error(f.key + ' 缺 def');
     if(f.ms && !MERGE_ST[f.ms]) throw new Error(f.key + ' 的 ms="' + f.ms + '" 未注册到 MERGE_ST');
   });
-  eq(Object.keys(MERGE_ST).length, 32, '策略数');
+  eq(Object.keys(MERGE_ST).length, 33, '策略数');
 });
 t('saveData 落盘清单 = CFS − wipeAt（遍历生成的键集合）', () => {
   const expect = STATE_SCHEMA.filter(f => f.cfs && !f.nosv).map(f => f.key);
-  eq(expect.length, 55, '落盘键数');   // v3.10.5 +4 版本戳
+  eq(expect.length, 57, '落盘键数');   // v3.10.5 +4 版本戳 / v3.12.0 +2（groups / groupsAt）
   has(html, 'if(!f.cfs || f.nosv) return;', 'saveData 遍历守卫');
   has(html, 'localStorage.setItem(STORE_KEY, JSON.stringify(_snap)); }', 'saveData 快照写盘');
 });
@@ -151,7 +152,7 @@ t('buildDefaultState 51 键全就位；惰性工厂求值；Set / 嵌套结构 /
   const code = html.slice(bs, html.indexOf('\n}', bs) + 2);
   const build = eval('(' + code + ')');
   const st = build();
-  eq(Object.keys(st).length, 58, 'state 键数');
+  eq(Object.keys(st).length, 60, 'state 键数');
   eq(st.semester.name === '' && st.semester.startAt === 0, true, 'semester 默认值');
   eq(Array.isArray(st.semesterHistory), true, 'semesterHistory 默认值');
   eq(st.selectedStudents instanceof Set, true, 'selectedStudents 为 Set');
@@ -200,13 +201,14 @@ t('saveData 落盘快照键 = CFS−wipeAt（42 键），sv 兜底（null → {}
     honors: [], nextHonorId: 1, honorDeleted: null, studentDeleted: null, customDorms: null,
     notices: { templates: [], history: [], draft: '', updatedAt: 0 }, creditBank: cbDefaultBank(),
     punishments: [], nextPunishId: 1, wipeAt: 999, schemaVer: null,
-    committeeAt: 0, committeePosAt: 0, seatingAt: 0, dutyAt: 0   // v3.10.5 结构性数据版本戳（真实 state 由 buildDefaultState 保底，这里必须显式给，否则 JSON.stringify 会吞掉 undefined 键）
+    committeeAt: 0, committeePosAt: 0, seatingAt: 0, dutyAt: 0,   // v3.10.5 结构性数据版本戳（真实 state 由 buildDefaultState 保底，这里必须显式给，否则 JSON.stringify 会吞掉 undefined 键）
+    groups: { size: 4, list: [] }, groupsAt: 0   // v3.12.0 学习小组
   };
   store['classManagerData'] = null;
   saveData();
   const saved = JSON.parse(store['classManagerData']);
   const expectKeys = STATE_SCHEMA.filter(f => f.cfs && !f.nosv).map(f => f.key);
-  eq(Object.keys(saved).length, 55, '快照键数');
+  eq(Object.keys(saved).length, 57, '快照键数');
   expectKeys.forEach(k => { if(!(k in saved)) throw new Error('快照缺键: ' + k); });
   if('wipeAt' in saved) throw new Error('wipeAt 不应进本地快照（历史行为）');
   eq(saved.reasonScores && Object.keys(saved.reasonScores).length, 0, 'reasonScores sv 兜底（null → {}）');
