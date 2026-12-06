@@ -4,7 +4,7 @@
  * 本套件护栏：
  * ① schema 元完整性：45 键无重复 / CFS 派生与 v2.18.15 手写白名单逐键一致 / tomb 集合 / ms 策略全覆盖
  * ② buildDefaultState 行为：45 键、惰性工厂求值、Set/嵌套结构就位、两次构建不共享引用
- * ③ saveData 行为级：快照键集合恰为 CFS−wipeAt（42 键），sv 兜底生效
+ * ③ saveData 行为级：快照键集合 = CFS（58 键，v3.12.1 起含 wipeAt），sv 兜底生效
  * ④ 新引擎行为回归：学生/荣誉墓碑复活、catDeleted 三方仲裁、creditBank、nextId 取大
  * 用法：node _v21200_test.js
  */
@@ -117,13 +117,15 @@ t('CLOUD_SYNC_FIELDS 派生 = v2.18.15 手写白名单逐键一致（唯一事�
   if(onlyOld.length || onlyNew.length) throw new Error('CFS 漂移！仅旧有:' + onlyOld + ' 仅新有:' + onlyNew);
   eq(DERIVED.length, 58, 'CFS 数量');   // v3.10.5 +4（结构性数据版本戳）/ v3.12.0 +2（学习小组）
 });
-t('tomb 墓碑集合恰为 6 个历史墓碑字段；wipeAt nosv 仅上云不落盘', () => {
+t('tomb 墓碑集合恰为 6 个历史墓碑字段；wipeAt 已落本地盘（v3.12.1 取消 nosv）', () => {
   eq(STATE_SCHEMA.filter(f => f.tomb).map(f => f.key).sort().join(','),
      'catDeleted,catDeletedAt,catRevived,examDeleted,honorDeleted,leaveDeleted,studentDeleted', 'tomb 集合');
   const w = STATE_SCHEMA.find(f => f.key === 'wipeAt');
   eq(w.cfs, 1, 'wipeAt cfs');
-  eq(w.nosv, 1, 'wipeAt nosv');
-  eq(STATE_SCHEMA.filter(f => f.nosv).length, 1, 'nosv 唯一');
+  /* v3.12.1：wipeAt 不再 nosv。它是「本机已对齐到哪个重置戳」的水位线，不落盘 ⇒ 每次启动归零
+     ⇒ 云端历史重置戳永远比本机新 ⇒ 每次重启都重放一次清空对齐（弹窗 + 丢掉未推送改动）。 */
+  if(w.nosv) throw new Error('wipeAt 不得再标 nosv（否则对齐分支每次启动重放）');
+  eq(STATE_SCHEMA.filter(f => f.nosv).length, 0, 'nosv 机制保留但当前无字段使用');
 });
 t('每个 cfs 字段有 def；每个 ms 名都在 MERGE_ST 表中注册', () => {
   STATE_SCHEMA.forEach(f => {
@@ -132,9 +134,9 @@ t('每个 cfs 字段有 def；每个 ms 名都在 MERGE_ST 表中注册', () => 
   });
   eq(Object.keys(MERGE_ST).length, 33, '策略数');
 });
-t('saveData 落盘清单 = CFS − wipeAt（遍历生成的键集合）', () => {
+t('saveData 落盘清单 = CFS（v3.12.1 起含 wipeAt）', () => {
   const expect = STATE_SCHEMA.filter(f => f.cfs && !f.nosv).map(f => f.key);
-  eq(expect.length, 57, '落盘键数');   // v3.10.5 +4 版本戳 / v3.12.0 +2（groups / groupsAt）
+  eq(expect.length, 58, '落盘键数');   // v3.12.1 +1（wipeAt 落盘，与 CFS 等数：58）
   has(html, 'if(!f.cfs || f.nosv) return;', 'saveData 遍历守卫');
   has(html, 'localStorage.setItem(STORE_KEY, JSON.stringify(_snap)); }', 'saveData 快照写盘');
 });
@@ -190,7 +192,7 @@ const saveData = eval('(' + (function(){
   }
   return out.join('\n');
 })() + ')');
-t('saveData 落盘快照键 = CFS−wipeAt（42 键），sv 兜底（null → {} / [] / 0）', () => {
+t('saveData 落盘快照键 = CFS（58 键，含 wipeAt），sv 兜底（null → {} / [] / 0）', () => {
   state = {
     className: '测试班', classNameFull: '', students: [{ id: 1 }], operations: [], reasons: ['其他'],
     reasonScores: null, reasonCatalog: null, catDeleted: null, catDeletedAt: null, catRevived: null,
@@ -208,9 +210,11 @@ t('saveData 落盘快照键 = CFS−wipeAt（42 键），sv 兜底（null → {}
   saveData();
   const saved = JSON.parse(store['classManagerData']);
   const expectKeys = STATE_SCHEMA.filter(f => f.cfs && !f.nosv).map(f => f.key);
-  eq(Object.keys(saved).length, 57, '快照键数');
+  eq(Object.keys(saved).length, 58, '快照键数');
   expectKeys.forEach(k => { if(!(k in saved)) throw new Error('快照缺键: ' + k); });
-  if('wipeAt' in saved) throw new Error('wipeAt 不应进本地快照（历史行为）');
+  /* v3.12.1：wipeAt 必须进本地快照（水位线），否则每次启动都重放「云端已重置→本机清空对齐」 */
+  if(!('wipeAt' in saved)) throw new Error('wipeAt 必须进本地快照（对齐水位线）');
+  eq(saved.wipeAt, 999, 'wipeAt 落盘值');
   eq(saved.reasonScores && Object.keys(saved.reasonScores).length, 0, 'reasonScores sv 兜底（null → {}）');
   eq(saved.reasonCatalog && Object.keys(saved.reasonCatalog).length, 0, 'reasonCatalog sv 兜底');
   eq(saved.catDeleted && Array.isArray(saved.catDeleted.dirs), true, 'catDeleted sv 兜底');
