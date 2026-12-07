@@ -89,6 +89,10 @@ const cbMonthNetOf = extractFn('cbMonthNetOf');
 const cbStoreItemCost = extractFn('cbStoreItemCost');
 const cbStoreUsedCount = extractFn('cbStoreUsedCount');
 const cbRewardEligible = extractFn('cbRewardEligible');
+/* v3.12.2 兑换门禁与奖励线解耦：cbRedeem 的守卫改成 cbRedeemBlocked ⇒ 沙箱必须补这三个依赖 */
+const cbAllowBelowMin = extractFn('cbAllowBelowMin');
+const cbRedeemAllowed = extractFn('cbRedeemAllowed');
+const cbRedeemBlocked = extractFn('cbRedeemBlocked');
 const cbCoinOfAmount = extractFn('cbCoinOfAmount');
 const cbCoinOfOp = extractFn('cbCoinOfOp');
 const cbFmtCoin = extractFn('cbFmtCoin');
@@ -336,6 +340,21 @@ t('门禁先于「币不足」判定（低分且币不足时提示的是资格�
   ok(toastLog.some(m => m.indexOf('不可兑换') >= 0), '应优先提示资格线：' + JSON.stringify(toastLog));
   ok(!toastLog.some(m => m.indexOf('币余额不足') >= 0), '不应提示币不足');
 });
+/* v3.12.2 兑换门禁可放宽：银行设置打开后，低于奖励线也能花自己攒的币（奖励线另两件事不动） */
+t('★ 开关打开后：总分 <100 也可兑换、照常扣币发券', () => {
+  freshState([mkStudent('lo4', '低分庚', 88)], [mkOp('lo4', 20, 10)]);
+  state.creditBank.settings.allowBelowMinRedeem = true;
+  const r = cbRedeem('lo4', 'lateFree');
+  ok(r, '开关打开后应允许兑换');
+  eq(cbVouchers('lo4').length, 1, '应发券');
+  eq(state.creditBank.ledger.reduce((a, e) => a + e.delta, 0), -10, '应照常扣 10 币');
+});
+t('开关只放宽兑换：加分发币仍是 5 折、奖励线判定不变', () => {
+  freshState([mkStudent('lo5', '低分辛', 88)], []);
+  state.creditBank.settings.allowBelowMinRedeem = true;
+  eq(cbCoinOfAmount(10, 88), 5, '低于奖励线仍 5 折发币（开关不影响发币系数）');
+  eq(cbRewardEligible(88), false, '奖励线判定本身不变');
+});
 
 console.log('\n=== ⑧ 静态断言：接线是否到位 ===');
 t('新增 4 个纯函数各定义恰 1 处', () => {
@@ -373,14 +392,18 @@ t('★ cbDoSettle 门禁：先算净增，再按资格线拦下并计入 blocked
   has(src, 'if(net >= CB_NET_TIERS[0].min) stat.blocked++;', '缺 blocked 计数');
   has(src, 'vouchers: 0, blocked: 0 };', 'snapshot 缺 blocked 字段');
 });
-t('cbRedeem 核心层与 cbRedeemUI 双层门禁都在', () => {
-  has(extractFn('cbRedeem').toString(), 'if(!cbRewardEligible(s.credit)){', '核心层缺门禁');
-  has(extractFn('cbRedeemUI').toString(), 'if(s && !cbRewardEligible(s.credit)){', 'UI 层缺门禁');
+t('cbRedeem 核心层与 cbRedeemUI 双层门禁都在（v3.12.2 起走可放宽的 cbRedeemBlocked）', () => {
+  const core = extractFn('cbRedeem').toString();
+  const ui = extractFn('cbRedeemUI').toString();
+  has(core, 'if(cbRedeemBlocked(s.credit)){', '核心层缺门禁');
+  has(ui, 'if(s && cbRedeemBlocked(s.credit)){', 'UI 层缺门禁');
+  /* 门禁强度不变，但不得再直接绑死奖励线 —— 否则「允许低于 100 分兑换」的开关对它无效 */
+  if(core.indexOf('cbRewardEligible(s.credit)') >= 0) throw new Error('核心层绕过了放宽开关（直接判奖励线）');
 });
-t('商店卡片与详情弹窗的「可兑换」判定都并入资格', () => {
-  has(html, 'var selElig = !!selS && cbRewardEligible(selS.credit);', '商店缺 selElig');
+t('商店卡片与详情弹窗的「可兑换」判定都并入资格（v3.12.2 走 cbRedeemAllowed）', () => {
+  has(html, 'var selElig = !!selS && cbRedeemAllowed(selS.credit);', '商店缺 selElig');
   has(html, 'var can = !!selS && selElig && selCoin >= cost && remain > 0;', '商店卡片判定未并入资格');
-  has(html, 'var elig = !!s && cbRewardEligible(s.credit);', '详情弹窗缺 elig');
+  has(html, 'var elig = !!s && cbRedeemAllowed(s.credit);', '详情弹窗缺 elig');
   has(html, 'var can = !!s && elig && coin >= cost && remain > 0;', '详情弹窗判定未并入资格');
 });
 t('结算确认弹窗与实际发放对「被挡下的人」口径一致', () => {
