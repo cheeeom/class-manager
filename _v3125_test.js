@@ -51,6 +51,8 @@ const SRC = [
   grabFn('ds2'), grabFn('dsDayOf'), grabFn('dsAddMonths'), grabFn('dsTermEndOf'),
   grabFn('dsStateOf'), grabFn('dsActiveListOf'), grabFn('dsWorstOf'), grabFn('dsRestricted'),
   grabFn('dsRemainDays'), grabFn('dsEscalateHit'), grabFn('dsStats'),
+  /* v3.12.6 事由助手（dsSemesterStartDay 内的 gradeTermStartTs 走 typeof 守卫，沙箱里缺失即不按学期筛） */
+  grabFn('dsSemesterStartDay'), grabFn('dsSevereOpsOf'), grabFn('dsHitLine'), grabFn('dsEscalatedOpIds'),
   'return { DS_LEVELS, defaultDisciplineSetting, dsLevelOf, dsRank, dsLevelName, dsNextLevel, dsCanEscalateTo,',
   '         ds2, dsDayOf, dsAddMonths, dsTermEndOf, dsStateOf, dsActiveListOf, dsWorstOf,',
   '         dsRestricted, dsRemainDays, dsEscalateHit, dsStats };'
@@ -371,6 +373,120 @@ t('列表排序：期满待办必须排最前（权重表 expired=0，`|| 9` 会
   has(html, 'var oa = (order[sa] == null) ? 9 : order[sa];', '权重取值只用 == null 兜底');
   ok(html.indexOf('order[dsStateOf(a, today)] || 9') < 0, '旧的 || 写法已清除');
   has(html, 'var order = { expired:0, active:1, released:2, revoked:3, escalated:4 };', '权重表');
+});
+
+console.log('\n=== ⑩ 事由助手：自动列举本学期严重违纪（v3.12.6） ===');
+/* 换一个能注入 gradeTermStartTs 的沙箱：dsSemesterStartDay 用 typeof 守卫，
+   沙箱里没这个符号时它返回空串（= 不按学期筛），有就按学期筛。 */
+const SRC2 = (function(){
+  /* 只改结尾那一处 return {，前面函数体里的 return { kind:... } 不能动 */
+  const k = SRC.lastIndexOf('return {');
+  return SRC.slice(0, k) + 'return { dsSemesterStartDay, dsSevereOpsOf, dsHitLine, dsEscalatedOpIds,' + SRC.slice(k + 'return {'.length);
+})();
+function makeSandbox2(st, gts){
+  const liveOps = ops => (ops || []).filter(o => !(o && o.state === 'revoked'));
+  const todayStr = () => TODAY;
+  return new Function('state', 'liveOps', 'todayStr', 'gradeTermStartTs', SRC2)(st, liveOps, todayStr, () => gts);
+}
+const SOP = (id, sid, amount, day, reason, extra) => Object.assign({
+  id, studentId: sid, studentName: '张三', amount, reason,
+  time: new Date(day + 'T09:00:00').getTime()
+}, extra || {});
+const SOPS = [
+  SOP(1, 1, -10, '2026-11-20', '违禁品烟酒手机'),          // 严重，本学期
+  SOP(2, 1, -9,  '2026-11-25', '课堂顶撞教师'),            // 差一分，不列
+  SOP(3, 1, -3,  '2026-12-01', '迟到'),                    // 非严重
+  SOP(4, 1,  5,  '2026-12-02', '主动帮同学补习'),          // 加分不是违纪
+  SOP(5, 1, -12, '2026-12-05', '翻越校园围墙', { state:'revoked' }),  // 已撤销不列
+  SOP(6, 1, -15, '2026-06-10', '考试作弊'),                // 上学期，学期起点后不列
+  SOP(7, 2, -20, '2026-12-06', '打架'),                    // 别人家的
+  SOP(8, 1, -10, '2026-12-08', '无故旷课半天')             // 严重，本学期，最晚
+];
+
+const SEM = new Date('2026-09-01T00:00:00').getTime();
+t('只列单次扣分 ≥ 阈值（含等于），非严重 / 加分 / 已撤销 / 别人 一律不列', () => {
+  const S = makeSandbox2(Object.assign(baseState(), { operations: SOPS }), SEM);
+  const list = S.dsSevereOpsOf(1);
+  eq(list.map(x => x.id).join(','), '1,8', '命中集合');
+  ok(!list.some(x => x.id === 2), '差一分不算严重违纪');
+  ok(!list.some(x => x.id === 4), '加分不是违纪');
+  ok(!list.some(x => x.id === 5), '已撤销的不算');
+  ok(!list.some(x => x.id === 7), '别的学生的流水不能混进来');
+});
+
+t('按本学期筛：学期起点之前的旧账不列（起点 2026-09-01 时 id=6 被排除）', () => {
+  const S = makeSandbox2(Object.assign(baseState(), { operations: SOPS }), SEM);
+  const list = S.dsSevereOpsOf(1);
+  eq(list.map(x => x.id).join(','), '1,8', '本学期严重违纪');
+  ok(!list.some(x => x.id === 6), '上学期的作弊不该出现在本学期处分事由里');
+});
+
+t('阈值跟随设置：singleThreshold 改成 5，-9 的课堂顶撞也要列出来', () => {
+  const st = Object.assign(baseState(), {
+    operations: SOPS,
+    disciplineSetting: { singleThreshold: 5, cumulativeOn: true, cumulativeThreshold: 15 }
+  });
+  const S = makeSandbox2(st, SEM);
+  const list = S.dsSevereOpsOf(1);
+  ok(list.some(x => x.id === 2), '阈值 5 时 -9 算严重');
+  ok(!list.some(x => x.id === 3), '阈值 5 时 -3 仍不算');
+  eq(list.length, 3, '命中 1 / 2 / 8 三条');
+});
+
+t('学期起点未知（0）时不按学期筛：宁可多列让人删，不能悄悄滤掉真违纪', () => {
+  const S = makeSandbox2(Object.assign(baseState(), { operations: SOPS }), 0);
+  ok(S.dsSemesterStartDay() === '', '无开学日期时起点为空串');
+  eq(S.dsSevereOpsOf(1).map(x => x.id).join(','), '6,1,8', '三条全列');
+});
+
+t('时间正序：老师从上往下点，事由读起来就是时间线', () => {
+  const S = makeSandbox2(Object.assign(baseState(), { operations: SOPS }), SEM);
+  const days = S.dsSevereOpsOf(1).map(x => x.day);
+  eq(days.join(','), '2026-11-20,2026-12-08');
+  ok(days[0] <= days[days.length - 1], '升序');
+});
+
+t('写进事由的文字不带分值（处分决定书不写扣几分）', () => {
+  const S = makeSandbox2(baseState(), 0);
+  const line = S.dsHitLine({ day: '2026-12-08', why: '无故旷课半天', amount: 10 });
+  eq(line, '2026-12-08 无故旷课半天。');
+  ok(line.indexOf('10') < 0 && line.indexOf('分') < 0, '不得出现分值');
+});
+
+t('没有日期也不崩：退化成「事由。」，不留空日期前缀', () => {
+  const S = makeSandbox2(baseState(), 0);
+  eq(S.dsHitLine({ day: '', why: '翻越围墙', amount: 12 }), '翻越围墙。');
+});
+
+t('已被升格消化过的流水能查出来（同一违纪别罚两次）', () => {
+  const st = Object.assign(baseState(), {
+    disciplines: [
+      { id: 1, studentId: 1, hitOpIds: [1] },
+      { id: 2, studentId: 1, hitOpIds: [] },
+      { id: 3, studentId: 2, hitOpIds: [8, 99] }
+    ]
+  });
+  const S = makeSandbox2(st, 0);
+  const used = S.dsEscalatedOpIds();
+  ok(used[1] && used[8] && used[99], '三个都记在案');
+  ok(!used[2], '没用过的不打标');
+});
+
+t('弹窗里真的有这块：容器 + 换学生即刷新 + 点一条/全填 两个入口', () => {
+  has(html, '<div id="dsHitWrap"></div>', '事由助手容器');
+  has(html, '<select id="dsSid" onchange="dsRenderHitPanel()">', '换学生即重算');
+  has(html, 'onclick="dsFillHit(\' + i + \')"', '逐条写入');
+  has(html, 'onclick="dsFillAllHits()"', '一键全填');
+  has(html, 'dsRenderHitPanel();', '打开弹窗时先渲染一次');
+});
+
+t('事由助手只读不写：不产生任何 saveData / 流水写入', () => {
+  ['dsRenderHitPanel', 'dsFillHit', 'dsFillAllHits'].forEach(fn => {
+    const src = grabFn(fn);
+    ok(src.indexOf('saveData') < 0, fn + ' 不许落盘');
+    ok(src.indexOf('applyCreditDelta') < 0, fn + ' 不许写流水');
+    ok(src.indexOf('.push(') < 0, fn + ' 不许改 state 数组');
+  });
 });
 
 console.log('\n----------------------------------------');
