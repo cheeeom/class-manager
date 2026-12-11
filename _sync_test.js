@@ -110,7 +110,8 @@ global.fetch = (url, opts) => {
 };
 
 eval(stripFn + '\n' + code + '\n' + mergeCode +
-     '\nglobal.__api={encryptForCloud,decryptFromCloud,setSyncPwd,hasSyncPwd,checkPushSafety,buildCloudPayload,smartMergeData,sortOpsNewestFirst,getSyncPwd};' +
+     '\nvar defaultDisciplineSetting=function(){return {months:{warn:2,serious:3,demerit:6,probation:12},singleThreshold:10,cumulativeOn:false,cumulativeThreshold:15,autoMaxLevel:\'probation\',freezeExchange:true,freezeHonor:true,freezeRewardTier:true,freezeCoin:false,freezeSeating:false,earlyDays:30,at:0};};'   // v3.12.5 处分依赖（msDisciplineSetting 会调它）
+     + '\nglobal.__api={encryptForCloud,decryptFromCloud,setSyncPwd,hasSyncPwd,checkPushSafety,buildCloudPayload,smartMergeData,sortOpsNewestFirst,getSyncPwd};' +
      '\nglobal.__setResponder=f=>{responder=f}; global.__reqLog=()=>reqLog; global.__resetLog=()=>{reqLog=[]};');
 
 const api = global.__api;

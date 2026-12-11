@@ -73,7 +73,7 @@ function mkSandbox(students) {
   const f = new Function(
     'document', 'escapeHtml', 'showToast', 'state', 'bySid',
     'matchStudentsByName', 'studentSuggestDropdown', 'saveData',
-    'closeModal', 'renderHonors', 'todayStr', 'toasts', src
+    'closeModal', 'renderHonors', 'todayStr', 'toasts', 'dsRestrictedHonorAny', 'confirm', src
   );
   const toasts = [];
   const api = f(
@@ -85,7 +85,9 @@ function mkSandbox(students) {
     matchStudentsByName,
     () => {},                            /* 下拉组件：此处只测登记逻辑，不测渲染 */
     () => {}, () => {}, () => {}, () => '2026-12-01',
-    toasts
+    toasts,
+    () => [],                           /* v3.12.5 dsRestrictedHonorAny：本套件不测处分，等价桩 */
+    () => true                          /* v3.12.5 confirm：saveHonor 新增处分期软提示，宿主要给全局（Node 没有） */
   );
   api._doc = doc; api._state = state; api._toasts = toasts; api._els = els;
   return api;
@@ -98,6 +100,7 @@ const STU = [
 ];
 
 console.log('\n=== ① 结构：搜索框 + 浮层 + 已选标签区 ===');
+
 t('三项 DOM 齐备', () => {
   ['honorPersonInput', 'honorPersonDropdown', 'honorPersonChips'].forEach(id => {
     has(html, 'id="' + id + '"', '缺 ' + id + '：');

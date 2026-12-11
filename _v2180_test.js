@@ -81,6 +81,17 @@ function freshState(students, ops) {
 }
 
 console.log('=== 语法与版本 ===');
+/* ===== v3.12.5 纪律处分新增依赖（本套件不覆盖处分逻辑，正主在 _v3125_test.js） =====
+   被测函数体内新引用了下列符号；不给桩会落回 Node 全局、报 "xxx is not defined"，
+   看起来像产品码坏了，实际只是沙箱缺符号。 */
+var defaultDisciplineSetting = function(){
+  return { months:{ warn:2, serious:3, demerit:6, probation:12 }, singleThreshold:10,
+           cumulativeOn:false, cumulativeThreshold:15, autoMaxLevel:'probation',
+           freezeExchange:true, freezeHonor:true, freezeRewardTier:true,
+           freezeCoin:false, freezeSeating:false, earlyDays:30, at:0 };
+};
+var dsRestricted = function(){ return false; };        // 本套件场景：无处分在期
+
 t('index.html 主 <script> 块可被完整编译', () => {
   [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].forEach(m => new Function(m[1]));
 });

@@ -35,6 +35,8 @@ const scope = {
   confirm: () => true,
   // v2.18.0 学分列改走 cbCreditBadge 徽章；本套件只断言排序与名单，徽章语义由 _v2184 专测
   cbCreditBadge: c => (Math.round(Number(c) || 0)) + ' 分',
+  // v3.12.5 处分徽章：本套件只断言排序，徽章给空串等价桩
+  dsMiniBadgeOf: () => '',
 };
 scope.renderTable = function (...a) { return run('renderTable', ...a); };
 scope.updateSortUi = function (...a) { return run('updateSortUi', ...a); };

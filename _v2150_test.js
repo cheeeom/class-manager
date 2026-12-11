@@ -40,6 +40,13 @@ function t(name, fn) {
 function eq(a, b) { if (a !== b) throw new Error(`期望 ${JSON.stringify(b)}，实际 ${JSON.stringify(a)}`); }
 
 console.log('=== 语法检查 ===');
+/* v3.12.5 纪律处分新增依赖：本套件不覆盖处分逻辑（正主 _v3125_test.js），只补沙箱符号 */
+var defaultDisciplineSetting = function(){
+  return { months:{ warn:2, serious:3, demerit:6, probation:12 }, singleThreshold:10,
+           cumulativeOn:false, cumulativeThreshold:15, autoMaxLevel:'probation',
+           freezeExchange:true, freezeHonor:true, freezeRewardTier:true,
+           freezeCoin:false, freezeSeating:false, earlyDays:30, at:0 };
+};
 t('index.html 主 <script> 块可被完整编译（无语法错误）', () => {
   [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].forEach(m => new Function(m[1]));
 });

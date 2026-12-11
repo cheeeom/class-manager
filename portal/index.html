@@ -35,11 +35,22 @@
     --bg:#F6F2E9; --card:#FFFDF7; --ink:#2B2B33; --ink2:#5F5E5A; --ink3:#8C8577;
     --border:#E6DECD; --primary:#A63A2B; --up:#2F7D5B; --down:#B42318; --gold:#C08A2D;
     --radius:16px;
+    /* v3.12.5 处分五档配色（学生端只用于档位小胶囊；语义＝越往后越重） */
+    --dsx-warn-bg:rgba(214,158,46,.16);      --dsx-warn-fg:#8A6212;
+    --dsx-serious-bg:rgba(207,120,42,.17);   --dsx-serious-fg:#8A4A12;
+    --dsx-demerit-bg:rgba(191,72,58,.14);    --dsx-demerit-fg:#9B2C1E;
+    --dsx-probation-bg:rgba(160,40,40,.15);  --dsx-probation-fg:#8C1B1B;
+    --dsx-expel-bg:rgba(120,20,20,.20);      --dsx-expel-fg:#6E1010;
   }
   @media (prefers-color-scheme: dark){
     :root{
       --bg:#191714; --card:#232019; --ink:#EDE8DD; --ink2:#B8B2A5; --ink3:#8C8577;
       --border:#3A352C; --primary:#D9705E; --up:#5FBF8E; --down:#E57373; --gold:#D9A94E;
+      --dsx-warn-bg:rgba(217,169,78,.22);      --dsx-warn-fg:#E8C57A;
+      --dsx-serious-bg:rgba(224,140,60,.22);   --dsx-serious-fg:#F0AE72;
+      --dsx-demerit-bg:rgba(229,115,115,.20);  --dsx-demerit-fg:#F0A0A0;
+      --dsx-probation-bg:rgba(229,90,90,.22);  --dsx-probation-fg:#F5A5A5;
+      --dsx-expel-bg:rgba(229,80,80,.26);      --dsx-expel-fg:#FFC6C6;
     }
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -228,6 +239,28 @@
 .pni.on{color:var(--primary)}
 .pni.on svg{opacity:1;transform:translateY(-1px)}
 body{padding-bottom:76px}
+/* v3.12.5 「我的」页签红点：有新处分未读时提示。定位相对 .pni，落在图标右上角 */
+.pni{position:relative}
+.pni.dot::after{content:'';position:absolute;top:1px;right:calc(50% - 19px);width:7px;height:7px;
+  border-radius:50%;background:var(--down);box-shadow:0 0 0 2px var(--card)}
+/* v3.12.5 我的处分：档位胶囊 + 期限行 + 事由块 */
+.dsx-row{padding:12px 16px;border-bottom:1px dashed var(--border)}
+.dsx-row:last-child{border-bottom:0}
+.dsx-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dsx-chip{font-size:11.5px;font-weight:700;padding:2px 10px;border-radius:999px;letter-spacing:.3px;white-space:nowrap}
+.dsx-chip.dsx-warn{background:var(--dsx-warn-bg);color:var(--dsx-warn-fg)}
+.dsx-chip.dsx-serious{background:var(--dsx-serious-bg);color:var(--dsx-serious-fg)}
+.dsx-chip.dsx-demerit{background:var(--dsx-demerit-bg);color:var(--dsx-demerit-fg)}
+.dsx-chip.dsx-probation{background:var(--dsx-probation-bg);color:var(--dsx-probation-fg)}
+.dsx-chip.dsx-expel{background:var(--dsx-expel-bg);color:var(--dsx-expel-fg)}
+.dsx-st{font-size:11.5px;color:var(--ink3)}
+.dsx-st.on{color:var(--down);font-weight:600}
+.dsx-st.ok{color:var(--up);font-weight:600}
+.dsx-kv{font-size:12.5px;color:var(--ink2);line-height:1.8;margin-top:5px}
+.dsx-kv b{color:var(--ink);font-weight:600}
+.dsx-why{margin-top:7px;padding:8px 11px;border-radius:10px;background:rgba(127,127,127,.08);
+  font-size:12.5px;color:var(--ink2);line-height:1.75;word-break:break-word}
+.dsx-tip{font-size:11.5px;color:var(--ink3);line-height:1.75;margin:-4px 0 4px;padding:0 2px}
 /* ===== v4.0 成绩页 ===== */
 .gtitle{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:8px}
 .gdate{font-size:11.5px;color:var(--ink3);font-weight:400;margin-left:6px}
@@ -303,6 +336,7 @@ body{padding-bottom:76px}
   <symbol id="pn-door" viewBox="0 0 24 24"><path d="M14.2 4H18a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3.8"/><path d="M9.8 8.4 6.2 12l3.6 3.6"/><path d="M6.4 12H15"/></symbol>
   <symbol id="pn-phone" viewBox="0 0 24 24"><rect x="7" y="2.8" width="10" height="18.4" rx="2.2"/><path d="M10.8 18.3h2.4"/></symbol>
   <symbol id="pn-check" viewBox="0 0 24 24"><path d="M4.6 12.6 9.6 17.4 19.6 6.8"/></symbol>
+  <symbol id="pn-shield" viewBox="0 0 24 24"><path d="M12 3.2 19.4 6v6.1c0 4.4-3 7.4-7.4 8.7C7.6 19.5 4.6 16.5 4.6 12.1V6z"/><path d="M9.4 12.2 11.4 14.2 15 10.4"/></symbol>
 </svg>
 <div class="wrap">
   <div class="brand">
@@ -1242,6 +1276,82 @@ body{padding-bottom:76px}
     return new Date(d.getFullYear(), d.getMonth(), d.getDate() - back).getTime();
   }
 
+  /* ---------- v3.12.5 处分（只读展示 + 「我的」页签红点） ----------
+     数据来自老师端发布包的 disc 字段：档位 lv / 派生态 st / 决定日 at /
+     考察期起止 ts·te / 事由可见开关 rv（rv 为真才有 why 原文）。
+     老发布包没有 disc 字段 ⇒ 整块自动隐藏，不报错。 */
+  var DSX_LV = { warn:'警告', serious:'严重警告', demerit:'记过', probation:'留校察看', expel:'开除学籍' };
+  var DSX_ST = { active:'生效中', expired:'考察期满', released:'已解除', escalated:'已升格', revoked:'已撤销' };
+  var DSX_SEEN_KEY = 'cm_p_disc_seen';
+  function dsxList(){
+    var arr = (_data && _data.disc) || [];
+    return arr.slice().sort(function(a, b){
+      return String(a.at || '').localeCompare(String(b.at || ''));
+    });
+  }
+  /* 「新」的判据用决定日期（同一天录多条只算一次），不用 updatedAt —— 老师改个错别字不该再弹红点 */
+  function dsxStampOf(x){
+    var s = String((x && x.at) || '');
+    if(!s) return 0;
+    var t = Date.parse(s + 'T00:00:00');
+    return isNaN(t) ? 0 : t;
+  }
+  function dsxMaxStamp(){
+    var m = 0;
+    dsxList().forEach(function(x){ var t = dsxStampOf(x); if(t > m) m = t; });
+    return m;
+  }
+  function dsxSeenTs(){
+    try{ return Number(localStorage.getItem(DSX_SEEN_KEY)) || 0; }catch(e){ return 0; }
+  }
+  function dsxDotOn(){
+    var m = dsxMaxStamp();
+    return m > 0 && m > dsxSeenTs();
+  }
+  function dsxRenderDot(){
+    var btns = document.querySelectorAll('#pnav .pni');
+    var on = dsxDotOn();
+    for(var i = 0; i < btns.length; i++){
+      if(btns[i].dataset.v !== 'me') continue;
+      btns[i].classList.toggle('dot', on);
+    }
+  }
+  /* 进「我的」页即算已读（红点只是提示去看，不承担「已阅回执」的功能） */
+  function dsxMarkSeen(){
+    var m = dsxMaxStamp();
+    if(m > 0){ try{ localStorage.setItem(DSX_SEEN_KEY, String(m)); }catch(e){} }
+    dsxRenderDot();
+  }
+  function dsxRowHtml(x){
+    var st = String(x.st || 'active');
+    var lvKey = DSX_LV[x.lv] ? String(x.lv) : 'warn';
+    var stCls = (st === 'active') ? ' on' : ((st === 'released') ? ' ok' : '');
+    var h = '<div class="dsx-row">';
+    h += '<div class="dsx-h"><span class="dsx-chip dsx-' + lvKey + '">' +
+         esc(DSX_LV[x.lv] || '处分') + '</span>' +
+         '<span class="dsx-st' + stCls + '">' + esc(DSX_ST[st] || st) + '</span></div>';
+    h += '<div class="dsx-kv">决定日期 <b>' + esc(x.at || '—') + '</b>';
+    if(lvKey !== 'expel'){
+      h += '　·　考察期 <b>' + esc(x.ts || '—') + '</b> 至 <b>' + esc(x.te || '—') + '</b>';
+    } else {
+      h += '　·　本处分无考察期';
+    }
+    h += '</div>';
+    if(x.rv && x.why){
+      h += '<div class="dsx-why">事由：' + esc(x.why) + '</div>';
+    } else {
+      h += '<div class="dsx-why" style="color:var(--ink3)">事由未公开，想了解具体缘由请当面找班主任</div>';
+    }
+    if(st === 'released'){
+      h += '<div class="dsx-kv" style="color:var(--up)">' +
+           (x.rl === 'early' ? '已于 ' : '考察期满，已于 ') + '<b>' + esc(x.rd || '') + '</b> 解除</div>';
+    } else if(st === 'expired'){
+      h += '<div class="dsx-kv">考察期已满，可向班主任申请办理解除手续</div>';
+    }
+    h += '</div>';
+    return h;
+  }
+
   window.pview = function(v){
     _view = v;
     renderResult();
@@ -1256,6 +1366,8 @@ body{padding-bottom:76px}
     else if(_view === 'shop') renderShop();
     else if(_view === 'me') renderMe();
     else renderHome();
+    /* v3.12.5 「我的」页签红点：进页即消，其余页签保持提示 */
+    if(_view === 'me') dsxMarkSeen(); else dsxRenderDot();
     renderCartBar();
     renderCartWarn();
     try{ window.scrollTo(0, 0); }catch(e){}
@@ -1448,6 +1560,20 @@ body{padding-bottom:76px}
     if(pf.pos) h += '<span class="mebadge">' + pi('medal') + esc(pf.pos) + '</span>';
     if(!pf.dorm && !pf.pos) h += '<div style="font-size:12px;color:var(--ink3)">暂无寝室 / 职位信息</div>';
     h += '</div>';
+
+    /* ===== v3.12.5 我的处分：放在档案卡正下方（有问题先看问题，别埋在最底下） ===== */
+    var dl = dsxList();
+    if(dl.length){
+      var actN = 0;
+      dl.forEach(function(x){ if(String(x.st || '') === 'active') actN++; });
+      h += '<div class="sec-title">' + pi('shield') + ' 我的处分<span>' +
+           (actN ? actN + ' 条生效中' : '共 ' + dl.length + ' 条') + '</span></div>';
+      h += '<div class="card" style="padding:0">';
+      dl.slice().reverse().forEach(function(x){ h += dsxRowHtml(x); });
+      h += '</div>';
+      h += '<div class="dsx-tip">处分记录已计入学生档案并告知家长。对处分有异议，请当面找班主任沟通；' +
+           '考察期内表现良好、无新的严重违纪，可向班主任申请提前解除。此页仅供参考，一切以学校书面处分文件为准。</div>';
+    }
 
     /* ===== v4.0 P3 学期报告卡：近8周学分曲线 + 名次/最新成绩 + 出勤（老包无字段自动隐藏） ===== */
     var repData = (data.ops && data.ops.length) || (data.grades && data.grades.length) || data.attend;

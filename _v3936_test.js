@@ -62,6 +62,7 @@ const S = {};
 const ctx = [
   'var _gradeRange = "all";',
   'var _gradeCollapsed = {};',
+  'var _gradeSortKey = {};',   // v3.12.4 renderGrades 新增依赖：点表头排序的内存态
   grab('escapeHtml'),
   grab('defaultFullOf'),
   grab('examMaxOf'),
@@ -73,6 +74,11 @@ const ctx = [
   grab('gradeTermStartTs'),
   grab('gradeYearStartTs'),
   grab('filterExamsByRange'),
+  grab('sidCmp'),
+  'function dsMiniBadgeOf(){ return ""; }',   // v3.12.5 处分徽章：本套件不测徽章，等价桩（正主在 _v3125_test.js）           // v3.12.4 排序末键
+  grab('gradeSortKeyOf'),
+  grab('gradeSortVal'),
+  grab('gradeSortBy'),
   grab('gsFmtEditAt'),
   grab('gsParseScore'),
   grab('gsWriteScore'),
@@ -121,6 +127,7 @@ function seed() {
 }
 
 /* ==================== 一、版本同源 ==================== */
+
 t('① 版本四处同源（CACHE_NAME / cmgx 引用 / manifest / cmgx 头注释）', function () {
   has(sw, 'class-manager-' + VER, 'sw CACHE_NAME 不符');
   has(html, './cmgx.js?v=' + NUM, 'index 里 cmgx 引用未跟版');

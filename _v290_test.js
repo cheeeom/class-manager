@@ -94,6 +94,16 @@ function mkStudent(o) {
 }
 
 console.log('=== 1. 制度对齐：8 个班委岗位 ===');
+/* ===== v3.12.5 纪律处分新增依赖（本套件不覆盖处分逻辑，正主在 _v3125_test.js） =====
+   被测函数体内新引用了下列符号；不给桩会落回 Node 全局、报 "xxx is not defined"，
+   看起来像产品码坏了，实际只是沙箱缺符号。 */
+var defaultDisciplineSetting = function(){
+  return { months:{ warn:2, serious:3, demerit:6, probation:12 }, singleThreshold:10,
+           cumulativeOn:false, cumulativeThreshold:15, autoMaxLevel:'probation',
+           freezeExchange:true, freezeHonor:true, freezeRewardTier:true,
+           freezeCoin:false, freezeSeating:false, earlyDays:30, at:0 };
+};
+
 t('常设岗位数量为 8（制度第二章）', () => eq(committeeConfig.length, 8));
 t('岗位齐全且与制度一致', () => {
   deepeq(committeeConfig.map(c => c.title), ['班长', '副班长兼团支书', '纪律委员', '学习委员', '体育委员', '生活委员', '文艺委员', '心理委员']);

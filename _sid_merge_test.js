@@ -9,6 +9,13 @@
 const fs = require('fs');
 const path = require('path');
 
+/* v3.12.5 纪律处分新增依赖：本套件不覆盖处分逻辑（正主 _v3125_test.js），只补沙箱符号 */
+var defaultDisciplineSetting = function(){
+  return { months:{ warn:2, serious:3, demerit:6, probation:12 }, singleThreshold:10,
+           cumulativeOn:false, cumulativeThreshold:15, autoMaxLevel:'probation',
+           freezeExchange:true, freezeHonor:true, freezeRewardTier:true,
+           freezeCoin:false, freezeSeating:false, earlyDays:30, at:0 };
+};
 const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
 
 function grab(sig) {

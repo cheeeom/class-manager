@@ -6,6 +6,16 @@
      修复 = buildCloudPayload 显式带上 state.wipeAt。
    运行：node _v2191fix_test.js */
 const fs = require('fs');
+/* ===== v3.12.5 纪律处分新增依赖（本套件不覆盖处分逻辑，正主在 _v3125_test.js） =====
+   被测函数体内新引用了下列符号；不给桩会落回 Node 全局、报 "xxx is not defined"，
+   看起来像产品码坏了，实际只是沙箱缺符号。 */
+var defaultDisciplineSetting = function(){
+  return { months:{ warn:2, serious:3, demerit:6, probation:12 }, singleThreshold:10,
+           cumulativeOn:false, cumulativeThreshold:15, autoMaxLevel:'probation',
+           freezeExchange:true, freezeHonor:true, freezeRewardTier:true,
+           freezeCoin:false, freezeSeating:false, earlyDays:30, at:0 };
+};
+
 const html = fs.readFileSync(__dirname + '/index.html', 'utf8').replace(/\r\n/g, '\n');
 
 /* v2.27.0 补宿主全局：schema 新增 { key:'schedule', ms:'schedule' }，其策略 msSchedule 会调
