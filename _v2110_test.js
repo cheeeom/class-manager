@@ -37,6 +37,9 @@ const scope = {
   cbCreditBadge: c => (Math.round(Number(c) || 0)) + ' 分',
   // v3.12.5 处分徽章：本套件只断言排序，徽章给空串等价桩
   dsMiniBadgeOf: () => '',
+  // v3.13.0 renderTable 末尾新增 syncSelectAllState()（表头三态同步）。本套件只断言排序与名单，
+  // 且沙箱里没有 querySelectorAll，故给空桩 —— 是宿主桩缺失，不是源码 bug。
+  syncSelectAllState() {},
 };
 scope.renderTable = function (...a) { return run('renderTable', ...a); };
 scope.updateSortUi = function (...a) { return run('updateSortUi', ...a); };
