@@ -9,7 +9,7 @@
    不只看源码字符串（改个变量名就假绿的测试等于没写）。
    ⚠️ 沙箱宿主清单（漏一个就 ReferenceError，症状像产品 bug）：
       state / document / window / countUp / renderDashPresence /
-      escapeHtml / calcLeaveDuration / lvShortDate / lvDurNum / localDateStr */
+      escapeHtml / calcLeaveDuration / lvShortDate / lvDurNum / lvPeriodName / localDateStr */
 
 const fs = require('fs');
 const html = fs.readFileSync(__dirname + '/index.html', 'utf8').replace(/\r\n/g, '\n');
@@ -40,9 +40,16 @@ const LV_MAPS = sliceFrom('var LV_FILTER_TIP = {', '/* 单张请假卡');
 const LV_CARD = sliceFrom('function lvCardHtml(', '/* ==================== v2.21.0 课堂点名');
 const LV_AGG = sliceFrom('function lvYmd(', '/* ==================== v2.21.0 课堂点名');   // 注：取到 lvAggregate 结束
 
+const LV_PERIOD_NAME_SRC = (function(){
+  const i = html.indexOf('var LV_PERIOD_NAME =');
+  if(i < 0) throw new Error('找不到 LV_PERIOD_NAME');
+  return html.slice(i, html.indexOf('\n', i));
+})();
 const DEPS = [
-  'localDateStr', 'escapeHtml', 'calcLeaveDuration', 'lvShortDate', 'lvDurNum'
-].map(fnBody).join('\n');
+  LV_PERIOD_NAME_SRC,   /* v3.12.7 时段名唯一来源表（lvPeriodName 依赖它） */
+  'localDateStr', 'escapeHtml', 'calcLeaveDuration', 'lvShortDate', 'lvDurNum',
+  'lvPeriodName'        /* v3.12.7 卡片/时长框/续假历史统一读它 */
+].map(x => x.indexOf('var ') === 0 ? x : fnBody(x)).join('\n');
 
 /* 聚合函数单独切（它排在 renderAttendance 之后、课堂点名之前） */
 const AGG_ONLY = LV_AGG.slice(LV_AGG.indexOf('function lvYmd('));
@@ -353,11 +360,23 @@ t('时长分档：半天 / 1 天 / 2-3 天 / 4-7 天 / 7 天以上', () => {
   eq(a.byDur[3].count, 1);   // 4 天
   eq(a.byDur[4].count, 0);
 });
-t('起始时段：上午/下午/全天三桶', () => {
+t('起始时段：早自习/上午/下午/晚自习/全天五桶（v3.12.7 扩档）', () => {
   const a = aggSandbox().lvAggregate(aggLeaves(), []);
-  eq(a.byPeriod[0].count, 1);
-  eq(a.byPeriod[1].count, 1);
-  eq(a.byPeriod[2].count, 3);
+  eq(a.byPeriod.map(x => x.key).join(','), 'morning,am,pm,evening,day', '五桶顺序');
+  eq(a.byPeriod.map(x => x.label).join(','), '早自习起,上午起,下午起,晚自习起,全天起');
+  eq(a.byPeriod[1].count, 1, '上午起 1 条');
+  eq(a.byPeriod[2].count, 1, '下午起 1 条');
+  eq(a.byPeriod[4].count, 3, '全天起 3 条');
+  eq(a.byPeriod[0].count + a.byPeriod[3].count, 0, '老数据里没有早晚自习，两桶都为 0');
+});
+t('早晚自习单独计桶：各 1 条进对应桶，不并进全天', () => {
+  const mk = (id, sp, ep, st) => ({ id, studentId: 1, type: 'sick', startDate: '2026-05-0' + id,
+    startPeriod: sp, endDate: '2026-05-0' + id, endPeriod: ep, duration: 0.5, status: st || 'pending' });
+  const list = [mk(1, 'morning', 'morning'), mk(2, 'evening', 'evening'), mk(3, 'day', 'day')];
+  const a = aggSandbox().lvAggregate(list, [{ id: 1, name: '陈一' }]);
+  eq(a.byPeriod[0].count, 1, '早自习起');
+  eq(a.byPeriod[3].count, 1, '晚自习起');
+  eq(a.byPeriod[4].count, 1, '全天起');
 });
 t('超时名单 + 次数排行 + 最长 5 次', () => {
   const stus = [{ id: 1, name: '陈一' }, { id: 2, name: '李二' }, { id: 3, name: '王三' }];
