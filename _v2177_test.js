@@ -133,9 +133,9 @@ t('renderProfileDetail 头部概要 + 备注卡 + 三段折叠卡结构', () => 
   if (!fn.includes('pf-credit')) throw new Error('缺学分大字号');
   if (!fn.includes('pf-chip')) throw new Error('缺性别芯片');
   if (!fn.includes('pf-notes')) throw new Error('缺备注卡');
-  if (!fn.includes('📊 德育记录')) throw new Error('缺德育卡');
-  if (!fn.includes('🌱 成长记录')) throw new Error('缺成长记录卡');
-  if (!fn.includes('🏅 学生荣誉')) throw new Error('缺学生荣誉卡');
+  if (!fn.includes('<svg class="ic"><use href="#i-chart-bars"/></svg> 德育记录')) throw new Error('缺德育卡');
+  if (!fn.includes('<svg class="ic"><use href="#i-sprout"/></svg> 成长记录')) throw new Error('缺成长记录卡');
+  if (!fn.includes('<svg class="ic"><use href="#i-award"/></svg> 学生荣誉')) throw new Error('缺学生荣誉卡');
   if (!fn.includes('exportHonorCert(')) throw new Error('学生荣誉卡未接证书导出');
   if (!html.includes('function pfSemesterStartTs')) throw new Error('德育卡未启用学期过滤');
 });
@@ -154,7 +154,7 @@ t('renderHonors 列表过滤包含类型（_honorScope）', () => {
   const fn = html.match(/function renderHonors\(\)\{[\s\S]*?\n\}/)[0];
   if (!fn.includes('_honorScope')) throw new Error('renderHonors 未按类型筛选');
 });
-t('每张荣誉卡含「📄 证书」按钮（点导出证书图片）', () => {
+t('每张荣誉卡含「<svg class="ic"><use href="#i-chart-doc"/></svg> 证书」按钮（点导出证书图片）', () => {
   if (!html.includes('exportHonorCert(${h.id})')) throw new Error('缺证书按钮');
 });
 t('证书画布生成函数 + 导出函数就位', () => {

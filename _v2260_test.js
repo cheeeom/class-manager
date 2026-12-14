@@ -67,7 +67,7 @@ function blockOf(txt, anchor) {
 }
 
 const CSS = sliceFrom('.rc-toolbar{', '</style>');
-const RC_SLICE = sliceFrom('var RC_SESSION_KEY', '/* ==================== \u6210\u7ee9\u7ba1\u7406');
+const RC_SLICE = sliceFrom('var RC_SESSION_KEY', '/* ==================== 成绩管理');
 const LOCALDATE = (function () {
   const i = html.indexOf('function localDateStr(');
   const j = html.indexOf('\n}', i);
@@ -322,7 +322,7 @@ t('洗牌会落盘 + 给一次提示', () => {
   ok(s3.toasts.length === 1, '应提示一次，实际 ' + s3.toasts.length);
 });
 
-/* 🔴 绝不能写死日期（v2.27.4 当场撞上）：
+/* <svg class="ic"><use href="#i-alert"/></svg> 绝不能写死日期（v2.27.4 当场撞上）：
    rcLoad 有一道「跨天自动失效」闸 —— `if(!o || o.date !== localDateStr()) return;`。
    本文件原先把会话日期写死成 '2026-10-01'，于是 2026-10-02 一到，凡是「当天会话」的用例
    全部静默变红（顺序读不回来）。更阴的是其中两条「老会话缺字段 / 字段类型不对」的用例
@@ -505,7 +505,7 @@ console.log('\n=== ⑨ 预览栏向左侧拓展（数值由实测拐点决定）
 const PANEL = blockOf(CSS, '.rc-picked-panel{');
 const CTRL = blockOf(CSS, '.rc-controls{');
 t('★ 主规则一字不改：控制组 basis 430px / 预览栏 330px（沿用线上原值）', () => {
-  /* 🔴 这不是「懒得改」：flex-wrap:wrap 的换行判定看 flex-basis（hypothetical main size），
+  /* <svg class="ic"><use href="#i-alert"/></svg> 这不是「懒得改」：flex-wrap:wrap 的换行判定看 flex-basis（hypothetical main size），
      不是收缩之后的实际宽度。抬任一边的 basis 都会把「并排门槛」顶上去，
      结果更宽的屏反而整块掉到第二行 —— 本轮为此踩了两次（scripts/_patch_v2260b.log）。 */
   has(CTRL, 'flex:1 1 430px');
@@ -534,7 +534,7 @@ t('★ 断点内：预览栏只把 grow 由 0 改成 1，基准宽与下限一�
   const m = blk.match(/\.rc-picked-panel\{flex:(\d+) (\d+) (\d+)px\}/);
   ok(m, '解析不出断点内的预览栏规则：' + blk);
   ok(parseInt(m[1], 10) >= 1, 'grow 必须 ≥ 1，否则余量又变回留白');
-  eq(parseInt(m[3], 10), 330, '🔴 基准宽必须保持 330：抬它会把并排门槛顶上去');
+  eq(parseInt(m[3], 10), 330, '<svg class="ic"><use href="#i-alert"/></svg> 基准宽必须保持 330：抬它会把并排门槛顶上去');
   has(CSS, '.rc-picked-panel{flex:0 1 330px;min-width:330px;');
 });
 t('★★ 断点内：控制组用 max-width 封顶，flex-basis 仍是 430', () => {
@@ -544,7 +544,7 @@ t('★★ 断点内：控制组用 max-width 封顶，flex-basis 仍是 430', ()
   const blk = sliceFrom('@media(min-width:1280px){', '\n}', CSS);
   const m = blk.match(/\.rc-controls\{flex:(\d+) (\d+) (\d+)px;max-width:(\d+)px\}/);
   ok(m, '解析不出断点内的控制组规则：' + blk);
-  eq(parseInt(m[3], 10), 430, '🔴 basis 必须是 430，抬它会顶高并排门槛');
+  eq(parseInt(m[3], 10), 430, '<svg class="ic"><use href="#i-alert"/></svg> basis 必须是 430，抬它会顶高并排门槛');
   ok(parseInt(m[1], 10) >= 2,
      'grow 必须 ≥ 2：临界容器 992 下按 1:1 等分会让控制组只拿 540px 而内部换行');
   const mx = parseInt(m[4], 10);
@@ -581,7 +581,7 @@ for (const lit of [
   'class="rc-picked-chip"', '.rc-badge{', '.rc-card.rc-pick{', '.rc-wall{',
   'id="rcWall"', 'class="page" id="page-rollcall"', 'id="rcStartBtn"',
   'class="btn btn-success" id="rcResetBtn"', 'onclick="rcReset()"',
-  '<use href="#i-refresh"/>', '<span class="rc-toolbar-label">\u62bd\u53d6\u4eba\u6570</span>',
+  '<use href="#i-refresh"/>', '<span class="rc-toolbar-label">抽取人数</span>',
   'id="rcCount" type="number"', "if(page==='rollcall') renderRollCall();"
 ]) {
   t('保留 ' + lit.slice(0, 40), () => has(html, lit));
@@ -612,8 +612,8 @@ t('VER 取到了', () => ok(/^v\d+\.\d+\.\d+$/.test(VER), 'CACHE_NAME 里的版�
 t('四处活动标记与 CACHE_NAME 一致', () => {
   has(html, `<div class="login-version">${VER}</div>`);
   has(html, `<div class="sidebar-footer">${VER} · 班主任工作台</div>`);
-  has(html, `🏷️ ${VER}</span>`);
-  has(html, `📝 近版更新速览（${VER}）`);
+  has(html, `<svg class="ic"><use href="#i-tag"/></svg> ${VER}</span>`);
+  has(html, `<svg class="ic"><use href="#i-pen"/></svg> 近版更新速览（${VER}）`);
 });
 t('速览正文至少 1 条（本版新增音序/洗牌/预览栏三条）', () => {
   const i = html.indexOf('id="settingsReleaseNotes"');

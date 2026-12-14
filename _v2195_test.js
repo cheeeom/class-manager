@@ -7,7 +7,7 @@ const V = (function () {
 })();
 if (!V) throw new Error('[版本无关化] 未能从 sw.js 反推版本号（CACHE_NAME 缺失或路径不对）');
 const VR = V.replace(/\./g, '\\.');
-/* v2.18.13 回归测试：设置页「📴 纯本地模式」开关 ——
+/* v2.18.13 回归测试：设置页「<svg class="ic"><use href="#i-cloud-off"/></svg> 纯本地模式」开关 ——
  * 需求：一键停用自动云同步与全部同步弹窗；本地数据照常落 localStorage（关机重启不丢）；
  *       手动推送/拉取/恢复与推送安全检查（checkPushSafety 内部 autoSyncFromCloud）不受影响。
  * 实现：设备级偏好 cm_local_mode（localStorage，不参与云同步字段）；
@@ -66,12 +66,13 @@ t('手动通路不受影响：pullFromCloud / checkPushSafety / 推送按钮原�
 t('设置页 UI：开关按钮 + 状态位 + 说明文案', () => {
   has(html, 'id="localModeBtn" onclick="toggleLocalMode()"', '缺开关按钮');
   has(html, 'id="localModeStatus"', '缺状态位');
-  has(html, '停用自动云同步与全部同步弹窗，数据只保存在本机浏览器（关机/重启后照常使用、不丢失）', '缺说明文案');
+  has(html, '停用自动云同步与同步弹窗，数据仅保存在本机（重启不丢）；手动推送/拉取仍可用', '缺说明文案');
 });
 
 t('updateCloudSyncUI 本地模式分支 + 按钮状态回填', () => {
-  has(html, '📴 纯本地模式已开启', '缺状态行');
-  has(html, "if(lb) lb.textContent = isLocalMode() ? '3️⃣ 纯本地模式：开（点击关闭）' : '3️⃣ 纯本地模式：关（点击开启）';", '缺按钮回填');
+  has(html, '<svg class="ic"><use href="#i-cloud-off"/></svg> 纯本地模式已开启', '缺状态行');
+  /* v3.15.1 老板要求：按钮文字去掉 emoji 与括号，只跟 开 / 关 变 */
+  has(html, "if(btnEl) btnEl.textContent = isLocalMode() ? '纯本地模式：开' : '纯本地模式：关';", '缺按钮回填');
   has(html, "renderSettings", '设置页渲染函数丢失');
 });
 
@@ -130,7 +131,7 @@ t('本地保存链未受影响：saveData 仍写 localStorage 并触发（已拦
 t('版本标记统一 v2.18.13', () => {
   has(html, '<div class="login-version">' + V + '</div>', '登录页');
   has(html, '<div class="sidebar-footer">' + V + ' · 班主任工作台</div>', '侧栏');
-  has(html, '🏷️ ' + V + '</span>', '设置徽标');
+  has(html, '<svg class="ic"><use href="#i-tag"/></svg> ' + V + '</span>', '设置徽标');
   has(sw, "CACHE_NAME = 'class-manager-" + V + "'", 'SW');
 });
 

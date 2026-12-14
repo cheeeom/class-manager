@@ -292,7 +292,7 @@ t('loadData 逐字段读取（漏读 = 刷新即静默清空，v3.7.5 血案）'
 
 console.log('\n=== ⑧ 展示与导出 ===');
 t('学生档案有处分折叠区，且标题带徽章', () => {
-  has(html, '⚖️ 处分记录（', '档案分区');
+  has(html, '<svg class="ic"><use href="#i-shield"/></svg> 处分记录（', '档案分区');
   has(html, 'id="pfDsBody"', '折叠体');
   has(html, '${dsMiniBadgeOf(s.id)}', '档案标题徽章');
 });
@@ -311,13 +311,15 @@ t('导出表格不带扣分流水明细（与书面处分文件同口径）', ()
 });
 t('设置页有处分制度卡，六项参数 + 六个开关', () => {
   has(html, 'id="dsSettingBody"', '设置卡容器');
-  has(html, 'id="dsSingleThr"', '单次阈值');
-  has(html, 'id="dsCumThr"', '累计阈值');
-  has(html, 'id="dsEarlyDays"', '提前解除天数');
+  has(html, "dssSel('dsSingleThr'", '单次阈值（v3.12.6 起由 dssSel 工厂生成 id）');
+  has(html, "dssSel('dsCumThr'", '累计阈值（v3.12.6 起由 dssSel 工厂生成 id）');
+  has(html, "dssSel('dsEarlyDays'", '提前解除天数（dssSel 工厂生成）');
   has(html, 'id="dsAutoMax"', '升格上限');
-  // 复选框 id 是 cb() 里拼出来的，源码不存在 id="dsXxx" 字面量 ⇒ 断言调用参数
-  ['CumOn','FreezeExchange','FreezeHonor','FreezeRewardTier','FreezeCoin','FreezeSeating'].forEach(k => {
-    has(html, "cb('ds" + k + "'", '开关 ' + k);
+  /* v3.12.6 重排后：累计开关是内联 <input id="dsCumOn">，其余五个由 dssSw() 工厂生成。
+     两种写法都要认（同一张卡，别让工厂化把守卫蒙住）。 */
+  has(html, 'id="dsCumOn"', '开关 CumOn');
+  ['FreezeExchange','FreezeHonor','FreezeRewardTier','FreezeCoin','FreezeSeating'].forEach(k => {
+    has(html, "dssSw('ds" + k + "'", '开关 ' + k);
   });
 });
 t('设置保存的 id→字段映射是显式的（CumOn 硬转小写会变 cumOn，静默丢设置）', () => {

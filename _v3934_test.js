@@ -74,10 +74,11 @@ function makeSandbox(opts) {
     + '\n;return {toggle: cmCreditTlToggle, render: renderCreditsTimeline, isExpand: function(){return _cmTlExpand;}};';
   const api = new Function(
     'state', 'document', 'window',
-    'liveOps', 'cmOwnSessionOp', 'renderOpItem', 'renderRevokedDrawer',
+    'liveOps', 'cmOwnSessionOp', 'renderOpItem', 'renderRevokedDrawer', 'cmCanViewAll',
     src
   )(sb.state, sb.document, sb.window, sb.liveOps, sb.cmOwnSessionOp,
-    sb.renderOpItem, sb.renderRevokedDrawer);
+    sb.renderOpItem, sb.renderRevokedDrawer,
+    () => o.viewAll === true);   /* 默认关：班委只看本次会话（与 settings 默认一致） */
   return { api, tl, sb };
 }
 function mkOps(n, extra) {
@@ -134,9 +135,9 @@ t('⑧ 版本落点：活动标记已升到当版，历史注释保留', () => {
   ok(sw.indexOf('cmgx.js?v=' + v) >= 0, 'sw.js cmgx 预缓存参数不是当版');
   ok(html.indexOf('<div class="login-version">' + VER + '</div>') >= 0, '登录页版本标记不是当版');
   ok(html.indexOf('<div class="sidebar-footer">' + VER + ' · 班主任工作台</div>') >= 0, '侧边栏版本标记不是当版');
-  ok(html.indexOf('🏷️ ' + VER + '</span>') >= 0, '设置页徽标不是当版');
+  ok(html.indexOf('<svg class="ic"><use href="#i-tag"/></svg> ' + VER + '</span>') >= 0, '设置页徽标不是当版');
   ok(html.indexOf('近版更新速览（' + VER + '）') >= 0, '速览标题不是当版');
-  // v3.9.35 起改成「速览块内必须有当版标记」：原断言写死了 v3.9.34 的条目文案（🧾 学分流水…），
+  // v3.9.35 起改成「速览块内必须有当版标记」：原断言写死了 v3.9.34 的条目文案（<svg class="ic"><use href="#i-receipt"/></svg> 学分流水…），
   // 每版都得跟着改，等于把历史内容钉成契约。改成只认当版号，强度更高且与文案无关（速览按规矩只留当版）。
   const rnStart = html.indexOf('id="settingsReleaseNotes"');
   ok(rnStart >= 0, '找不到速览容器');

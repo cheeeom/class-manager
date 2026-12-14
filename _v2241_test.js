@@ -121,7 +121,7 @@ t('锁包装：在飞时复用同一笔并登记补推', () => {
 });
 t('锁包装：成功与失败都释放锁（否则一次失败会永久堵死后续推送）', () => {
   const fn = extractFn('doPushToCloud');
-  // 🔴 必须就地双侧注册 —— 写成 inflight.then(noop,noop).then(settle) 会晚一个微任务，
+  // <svg class="ic"><use href="#i-alert"/></svg> 必须就地双侧注册 —— 写成 inflight.then(noop,noop).then(settle) 会晚一个微任务，
   //    紧跟着的下一笔会看到没释放的锁、误判成并发（_v2191fix_test.js 串行 await 抓到过）
   has(fn, 'inflight.then(settle, settle);', '缺就地双侧注册（会晚一个微任务释放）');
   notHas(fn, '.then(function(){}, function(){}).then(', '不得用「晚一个微任务」的释放链');
@@ -161,7 +161,7 @@ t('★ 退避重试逻辑一行未动（_v2191_test.js 钉着的那些）', () =
 console.log('\n=== ② 行为级真跑：锁（沙箱注入假 _doPushOnce） ===');
 
 /* 抽锁代码：从第一行锁变量到 _doPushOnce 定义之前。
-   ⚠️ 起点**刻意不用那段带版本号的区段注释** —— 那是「拿带版本号的注释当切片锚点」，
+   <svg class="ic"><use href="#i-alert"/></svg> 起点**刻意不用那段带版本号的区段注释** —— 那是「拿带版本号的注释当切片锚点」，
       跟版时 index.html 的注释不会跟着改，锚点就静默失效、整套测试崩。
       （v2.24.0 立 A-0 护栏就是为了防这个；v2.25.0 把本文件这一处也一并换掉。） */
 const lockStart = html.indexOf('var _pushInFlight = null;');
@@ -334,7 +334,7 @@ function oneShotResponse(body, opts) {
     ok(VER, 'sw.js 里没读到 CACHE_NAME');
     has(html, '<div class="login-version">' + VER + '</div>', '登录页版本');
     has(html, '<div class="sidebar-footer">' + VER + ' · 班主任工作台</div>', '侧栏版本');
-    has(html, '🏷️ ' + VER + '</span>', '设置徽标');
+    has(html, '<svg class="ic"><use href="#i-tag"/></svg> ' + VER + '</span>', '设置徽标');
     has(html, '近版更新速览（' + VER + '）', '速览标题未跟版');
   });
 

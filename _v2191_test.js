@@ -87,7 +87,7 @@ console.log('\n=== 版本 ===');
 t('版本标记统一 v2.18.13', () => {
   has(html, '<div class="login-version">' + V + '</div>', '登录页');
   has(html, '<div class="sidebar-footer">' + V + ' · 班主任工作台</div>', '侧栏');
-  has(html, '🏷️ ' + V + '</span>', '设置徽标');
+  has(html, '<svg class="ic"><use href="#i-tag"/></svg> ' + V + '</span>', '设置徽标');
   has(fs.readFileSync('sw.js', 'utf8').replace(/\r\n/g, '\n'), "CACHE_NAME = 'class-manager-" + V + "'", 'SW');
 });
 t('近版更新速览含新条', () => {

@@ -21,17 +21,17 @@ const sw = fs.readFileSync(path.join(DIR, 'sw.js'), 'utf8').replace(/\r\n/g, '\n
 let pass = 0, fail = 0;
 const failures = [];
 function log(okc, msg) {
-  if (okc) { pass++; console.log('  \u2713 ' + msg); }
-  else { fail++; failures.push(msg); console.log('  \u2717 ' + msg); }
+  if (okc) { pass++; console.log('  ✓ ' + msg); }
+  else { fail++; failures.push(msg); console.log('  ✗ ' + msg); }
 }
-function has(t, s, msg) { log(String(t).indexOf(s) >= 0, msg + (String(t).indexOf(s) >= 0 ? '' : '\u300c缺 ' + JSON.stringify(String(s).slice(0, 70)) + '\u300d')); }
+function has(t, s, msg) { log(String(t).indexOf(s) >= 0, msg + (String(t).indexOf(s) >= 0 ? '' : '「缺 ' + JSON.stringify(String(s).slice(0, 70)) + '」')); }
 function notHas(t, s, msg) { log(String(t).indexOf(s) < 0, msg + (String(t).indexOf(s) < 0 ? '' : '\u300c不该有 ' + JSON.stringify(String(s).slice(0, 70)) + '\u300d')); }
-function eq(a, b, msg) { log(a === b, (msg || '') + '\uff08期望 ' + JSON.stringify(b) + '\uff0c实得 ' + JSON.stringify(a) + '\uff09'); }
+function eq(a, b, msg) { log(a === b, (msg || '') + '（期望 ' + JSON.stringify(b) + '，实得 ' + JSON.stringify(a) + '）'); }
 function ok(c, msg) { log(!!c, msg); }
 function cnt(t, s) { return String(t).split(s).length - 1; }
 function braceFn(name) {
   const i = html.indexOf('function ' + name + '(');
-  if (i < 0) throw new Error('\u672a\u627e\u5230\u51fd\u6570 ' + name);
+  if (i < 0) throw new Error('未找到函数 ' + name);
   let depth = 0, began = false, out = '';
   for (let k = i; k < html.length; k++) {
     const ch = html[k];
@@ -43,10 +43,10 @@ function braceFn(name) {
 }
 function constDecl(name) {
   const m = html.match(new RegExp('const ' + name + '\\s*=[^;]*;'));
-  if (!m) throw new Error('\u672a\u627e\u5230\u5e38\u91cf ' + name);
+  if (!m) throw new Error('未找到常量 ' + name);
   return m[0];
 }
-// 🔴 反向判据（「旧结构已删」）必须先剥块注释：新写的说明性注释里会含旧结构的**字面**
+// <svg class="ic"><use href="#i-alert"/></svg> 反向判据（「旧结构已删」）必须先剥块注释：新写的说明性注释里会含旧结构的**字面**
 //    （本版就把 `<table>` 写进了「这里原先在 <table> 内」的注释里），不剥就会自己判红自己。
 function stripCss(t) { return String(t).replace(/\/\*[\s\S]*?\*\//g, ''); }
 function stripHtmlComment(t) { return String(t).replace(/<!--[\s\S]*?-->/g, ''); }
@@ -58,9 +58,9 @@ console.log('\n\u2460 \u7248\u672c\u4e00\u81f4\u6027\uff08\u4ece sw.js \u53cd\u6
 // ============================================================
 ok(/^v\d+\.\d+\.\d+$/.test(V), 'sw.js 的 CACHE_NAME 能解析出版本号：' + V);
 has(html, '<div class="login-version">' + V + '</div>', '登录页版本号 = ' + V);
-has(html, '<div class="sidebar-footer">' + V + ' \u00b7 \u73ed\u4e3b\u4efb\u5de5\u4f5c\u53f0</div>', '侧栏页脚版本号 = ' + V);
-has(html, '\ud83c\udff7\ufe0f ' + V + '</span>', '设置页版本徽标 = ' + V);
-has(html, '\ud83d\udcdd \u8fd1\u7248\u66f4\u65b0\u901f\u89c8\uff08' + V + '\uff09', '速览标题 = ' + V);
+has(html, '<div class="sidebar-footer">' + V + ' · 班主任工作台</div>', '侧栏页脚版本号 = ' + V);
+has(html, '<svg class="ic"><use href="#i-tag"/></svg> ' + V + '</span>', '设置页版本徽标 = ' + V);
+has(html, '<svg class="ic"><use href="#i-pen"/></svg> 近版更新速览（' + V + '）', '速览标题 = ' + V);
 has(sw, "CACHE_NAME = 'class-manager-" + V + "'", 'sw.js CACHE_NAME 与之一致');
 
 // ============================================================
@@ -69,7 +69,7 @@ console.log('\n\u2461 \u5207\u7ec4\u5f15\u64ce dutyTeamPlan \u771f\u8dd1\uff08\u
 /* v2.28.0：老板拿班级轮值表要求「按对应人数」重做 —— 原表 G1—G14 各 4 人、G15 只有 3 人
    （备注「（3人组）」），不再有「尾巴 ≥5 才独立成组、否则并给前面」那套（DUTY_TEAM_MIN_TAIL 已删）。
 
-   🔁 重定向：原表 59 人时末段正好 3 人，但**本班 58 人**按「每 4 人一段」会切出**末组 2 人**
+   <svg class="ic"><use href="#i-refresh"/></svg> 重定向：原表 59 人时末段正好 3 人，但**本班 58 人**按「每 4 人一段」会切出**末组 2 人**
    （两人包一周教室 + 公卫太重）⇒ 老板要求不再出现 2 人小组 ⇒ 改成**每组 3—4 人**：
    先按 4 人切满，末段不足 3 人时与前面若干组**重新均分**（见 dutyGroupSizes）。
    58 人 → 13 组 4 人 + 2 组 3 人（仍 15 组）；59 人 → 14 组 4 人 + 1 组 3 人（与原表逐格不变）。 */
@@ -89,7 +89,7 @@ eq(TEAM.MIN, 3, '一组**最少** 3 人（末段不足 3 人时与前面的组�
 
 function mkStudents(n) {
   const out = [];
-  for (let i = 1; i <= n; i++) out.push({ id: 's' + i, sid: String(i).padStart(2, '0'), name: '\u5b66' + i });
+  for (let i = 1; i <= n; i++) out.push({ id: 's' + i, sid: String(i).padStart(2, '0'), name: '学' + i });
   return out;
 }
 const S16 = mkStudents(16);
@@ -98,7 +98,7 @@ const S58 = mkStudents(58);
 
 // --- 老板班额 58 人：本版的核心场景（58 = 13 组 ×4 人 + 末两组各 3 人 = 15 组）---
 const p58 = TEAM.plan(S58, []);
-eq(p58.length, 15, '58 \u4eba \u2192 15 \u7ec4');
+eq(p58.length, 15, '58 人 → 15 组');
 eq(p58.map(t => t.members.length).join(','), '4,4,4,4,4,4,4,4,4,4,4,4,4,3,3',
    '13 组各 4 人 + 末两组各 3 人（每组 3—4 人，不再有 2 人小组）');
 eq(p58.map(t => t.no).join(','), '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15', '组号 1..15 连续');
@@ -121,18 +121,18 @@ eq(p58[13].members.join(','), S58.slice(52, 55).map(s => s.id).join(','), '第 1
 
 // --- 原表班额 59 人（G1—G14 各 4 + G15 三人组）：这是「按轮值表」的原始场景 ---
 const p59 = TEAM.plan(mkStudents(59), []);
-eq(p59.length, 15, '59 \u4eba \u2192 15 \u7ec4\uff08\u4e0e\u539f\u8868\u4e00\u81f4\uff09');
+eq(p59.length, 15, '59 人 → 15 组（与原表一致）');
 eq(p59.map(t => t.members.length).join(','), '4,4,4,4,4,4,4,4,4,4,4,4,4,4,3',
    'G1—G14 各 4 人 + G15 三人组（对齐原表「（3人组）」）');
 
 // --- 整除 ---
 const p48 = TEAM.plan(S48, []);
-eq(p48.length, 12, '48 \u4eba \u2192 12 \u7ec4');
-ok(p48.every(t => t.members.length === 4), '48 \u4eba \u2192 \u6bcf\u7ec4\u6070\u597d 4 \u4eba');
+eq(p48.length, 12, '48 人 → 12 组');
+ok(p48.every(t => t.members.length === 4), '48 人 → 每组恰好 4 人');
 
 // --- 45 人 → 9 组 ×4 + 末三组各 3 人（45 % 4 = 1 ⇒ b = 3）---
 const p45 = TEAM.plan(mkStudents(45), []);
-eq(p45.length, 12, '45 \u4eba \u2192 12 \u7ec4');
+eq(p45.length, 12, '45 人 → 12 组');
 /* 45 % 4 = 1 ⇒ b = 3：9 组各 4 人 + 末三组各 3 人（旧的切法会留一个 1 人组）。 */
 eq(p45.map(t => t.members.length).join(','), '4,4,4,4,4,4,4,4,4,3,3,3', '9 组各 4 人 + 末三组各 3 人');
 eq(p45[11].members.length, 3, '末组 3 人（不再有 1 人组）');
@@ -140,7 +140,7 @@ ok(p45.every(t => t.members.length >= 3 && t.members.length <= 4), '45 人：每
 
 // --- 52 人 → 13 组整 ---
 const p52 = TEAM.plan(mkStudents(52), []);
-eq(p52.length, 13, '52 \u4eba \u2192 13 \u7ec4');
+eq(p52.length, 13, '52 人 → 13 组');
 eq(p52.reduce((a, t) => a + t.members.length, 0), 52, '人数守恒');
 eq(new Set(p52.reduce((a, t) => a.concat(t.members), [])).size, 52, '52 人无重复无遗漏');
 
@@ -151,7 +151,7 @@ eq(TEAM.plan(mkStudents(1), [])[0].members.length, 1, '1 人组人数正确');
 eq(TEAM.plan(mkStudents(3), []).length, 1, '全班 3 人 → 1 组（凑不满也自成一组）');
 eq(TEAM.plan(mkStudents(3), [])[0].members.length, 3, '3 人组人数正确');
 eq(TEAM.plan(mkStudents(4), []).length, 1, '全班 4 人 → 1 组');
-/* ⚠️ 1 / 2 / 5 人**凑不出「每组 3—4 人」**（3a + 4b = n 对这三个数无解）⇒ 退回均分兜底：
+/* <svg class="ic"><use href="#i-alert"/></svg> 1 / 2 / 5 人**凑不出「每组 3—4 人」**（3a + 4b = n 对这三个数无解）⇒ 退回均分兜底：
    1 → [1]、2 → [2]、5 → [3,2]。现实班额用不到，但**不能崩**。6 人起每一组都 >=3 人。 */
 eq(TEAM.plan(mkStudents(5), []).map(t => t.members.length).join(','), '3,2',
    '5 人 → 3 + 2（无解，退回均分；仍保 2 组 = ceil(5/4)）');
@@ -170,7 +170,7 @@ eq(pA[0].members[0], ord16[0], '传入 teamOrder 时按它切组（不再按学�
 eq(pA.length, 4, 'order 路径组数正确（16 人 ÷ 4 = 4 组；v2.28.0 前一组 8 人才是 2 组）');
 const pB = TEAM.plan(S16, []);
 eq(pB[0].members[0], S16[0].id, 'order 为空数组时回落到「按学号排序」');
-const badOrder = ['\u4e0d\u5b58\u5728\u7684id'];
+const badOrder = ['不存在的id'];
 eq(TEAM.plan(S16, badOrder).length, 1, 'order 里塞了非法 id 也不崩（按它切出 1 组）');
 
 // ============================================================
@@ -192,14 +192,14 @@ eq(TEAM.weekIdx(15, 15, ROOM), 0, '第 16 周教室 → 第 1 组（与第 1 周
 eq(TEAM.weekIdx(15, 15, AREA), 1, '第 16 周公卫 → 第 2 组（与第 1 周相同）');
 eq(TEAM.weekIdx(15, '3', ROOM), 6, '字符串周号能解析');
 eq(TEAM.weekIdx(15, null, ROOM), 0, 'null 周号回落第 0 周');
-eq(TEAM.weekIdx(15, '\u4e5d', ROOM), 0, '非数字周号回落第 0 周（不产生 NaN）');
+eq(TEAM.weekIdx(15, '九', ROOM), 0, '非数字周号回落第 0 周（不产生 NaN）');
 eq(TEAM.weekIdx(15, -1, ROOM), 13, '负周号取模后落到合法下标（不出现负数）');
 eq(TEAM.weekIdx(1, 5, ROOM), 0, '只有 1 组时恒为第 1 组');
 eq(TEAM.weekIdx(0, 3, ROOM), -1, '0 组 → -1（调用方据此隐藏本周卡）');
 eq(TEAM.weekIdx(-2, 3, ROOM), -1, '负数分组 → -1（不崩）');
 eq(TEAM.weekIdx(15, 0, 'area'), 1, "role 传字符串 'area' 也认（等价于 1）");
 {
-  /* 🔑 15 周循环的核心性质：两个岗位**各**恰好覆盖全班一次 ⇒ 每组各做 1 次教室 + 1 次公卫 */
+  /* <svg class="ic"><use href="#i-key"/></svg> 15 周循环的核心性质：两个岗位**各**恰好覆盖全班一次 ⇒ 每组各做 1 次教室 + 1 次公卫 */
   const room = new Set(), area = new Set();
   for (let w = 0; w < 15; w++) { room.add(TEAM.weekIdx(15, w, ROOM)); area.add(TEAM.weekIdx(15, w, AREA)); }
   eq(room.size, 15, '15 周里 15 个组各做一次教室（无偏心）');
@@ -303,8 +303,8 @@ console.log('\n\u2464 \u6362\u4eba dutySwapOrder\uff08\u53ea\u5bf9\u8c03\u4f4d\u
 
   const m2 = mk();
   eq(m2.swap(o0, o0), false, '同一人自换 → false（不产生重影）');
-  eq(m2.swap(o0, '\u4e0d\u5b58\u5728'), false, '含非法 id → false');
-  eq(m2.swap('\u4e0d\u5b58\u5728A', '\u4e0d\u5b58\u5728B'), false, '两个都非法 → false');
+  eq(m2.swap(o0, '不存在'), false, '含非法 id → false');
+  eq(m2.swap('不存在A', '不存在B'), false, '两个都非法 → false');
   eq(m2.getOrder().join(','), students.map(s => s.id).join(','), '失败的换人不改任何状态');
 
   // 跨组换人：把第 1 组的人换到第 2 组
@@ -324,7 +324,7 @@ console.log('\n\u2465 \u996e\u6c34\u673a\u5361\u7247\u6df1\u8272\u4fee\u590d');
   const i = html.indexOf('\n.duty-water-card{');
   ok(i >= 0, '.duty-water-card 主规则存在（行首锚点定位，避免命中注释里的同名串）');
   const body = i >= 0 ? html.slice(i + 1, html.indexOf('}', i) + 1) : '';
-  has(body, 'background:var(--card-bg)', '\u80cc\u666f\u8d70 --card-bg\uff08\u6df1\u8272\u4e3b\u9898\u4f1a\u81ea\u52a8\u53d8\u6df1\uff09');
+  has(body, 'background:var(--card-bg)', '背景走 --card-bg（深色主题会自动变深）');
   has(body, 'box-shadow:var(--shadow-card)', '阴影走 --shadow-card（不再写死浅色阴影）');
   has(body, 'border:1px solid var(--border)', '边框走 --border');
   notHas(body, '#fff', '\u4e0d\u518d\u51fa\u73b0\u786c\u7f16\u7801\u767d\u5e95 #fff\uff08\u8001\u677f\u62a5\u7684 bug\uff09');
@@ -349,7 +349,7 @@ console.log('\n\u2465 \u996e\u6c34\u673a\u5361\u7247\u6df1\u8272\u4fee\u590d');
   has(block, '.duty-sect-label{', '教室/公区标签规则在');
   has(block, '.duty-mem{', '成员 chip 规则在');
   ok(block.indexOf('@media(hover:none){.duty-mem:hover') > block.indexOf('.duty-mem:hover{'),
-    '\u89e6\u6478\u7aef hover \u5b88\u536b\u5199\u5728\u57fa\u7840 hover \u4e4b\u540e\uff08\u6e90\u5e8f\u94c1\u5f8b\uff09');
+    '触摸端 hover 守卫写在基础 hover 之后（源序铁律）');
   has(block, 'minmax(176px,1fr)', '组卡网格 176px 起（58 人 7 组能铺得开）');
   has(block, 'minmax(158px,1fr)', '900px 断点有紧凑档');
   has(block, 'repeat(1,minmax(0,1fr))', '520px 断点降到单列');
@@ -384,7 +384,7 @@ console.log('\n\u2466 \u52b3\u52a8\u6574\u6539\u4e0d\u6263\u5206');
 // ============================================================
 {
   const body = braceFn('confirmPunish');
-  // 🔴 断言前先剥块注释：我在这段代码里写了「不再调用 applyCredit」的说明注释，
+  // <svg class="ic"><use href="#i-alert"/></svg> 断言前先剥块注释：我在这段代码里写了「不再调用 applyCredit」的说明注释，
   //    不剥就会命中注释里的字面、把自己判红。
   const bodyCode = stripCss(body);
   has(bodyCode, 'deduct: 0', 'confirmPunish 里 deduct 固定写 0');
@@ -392,7 +392,7 @@ console.log('\n\u2466 \u52b3\u52a8\u6574\u6539\u4e0d\u6263\u5206');
   notHas(bodyCode, 'punishDeduct', '不再读扣分输入框');
   has(bodyCode, 'saveData()', '仍会保存记录');
   has(bodyCode, 'renderPunishments()', '仍会刷新列表');
-  has(bodyCode, '\u672a\u6263\u5206', '提示语明说「未扣分」');
+  has(bodyCode, '未扣分', '提示语明说「未扣分」');
   has(bodyCode, "state.punishments.unshift(", '仍把记录插到列表头');
 }
 notHas(html, 'id="punishDeduct"', '\u5f39\u7a97\u91cc\u7684\u6263\u5206\u8f93\u5165\u6846\u5df2\u5220\u9664');
@@ -401,11 +401,11 @@ notHas(html, 'applyCredit(id, -deduct', '\u65e7\u7684\u201c\u4fdd\u5b58\u5e76\u6
 notHas(html, "'\u52b3\u52a8\u6574\u6539\u00b7' + area", '不再拼「劳动整改·」流水原因');
 notHas(html, '\u4fdd\u5b58\u5e76\u6263\u5206', '按钮文案不再写「保存并扣分」');
 has(html, '>保存</button>', '确认按钮改回「保存」');
-has(html, '\u672c\u8bb0\u5f55<b>\u4e0d\u8ba1\u5165\u6263\u5206</b>', '弹窗提示：本记录不计入扣分');
-has(html, '\u4e0d\u518d\u6263\u5b66\u5206', '值日页说明：不再扣学分');
-has(html, '\u4e0d\u56de\u6eaf\u9000\u5206', '说明历史已扣学分不回溯');
-has(html, "(p.deduct ? '\u5df2\u6263 ' + p.deduct + ' \u5206' : '\u4e0d\u6263\u5206')",
-  '\u5217\u8868\u663e\u793a\u533a\u5206\u65b0\u65e7\uff08\u65b0\u8bb0\u5f55\u663e\u793a\u300c\u4e0d\u6263\u5206\u300d\uff0c\u5386\u53f2\u4ecd\u663e\u793a\u300c\u5df2\u6263 N \u5206\u300d\uff09');
+has(html, '本记录<b>不计入扣分</b>', '弹窗提示：本记录不计入扣分');
+has(html, '不再扣学分', '值日页说明：不再扣学分');
+has(html, '不回溯退分', '说明历史已扣学分不回溯');
+has(html, "(p.deduct ? '已扣 ' + p.deduct + ' 分' : '不扣分')",
+  '列表显示区分新旧（新记录显示「不扣分」，历史仍显示「已扣 N 分」）');
 // 契约：这些不能顺手删掉
 has(html, 'function punishStatusFor(p, today){', 'punishStatusFor 未被改动（_v2100_test.js 真跑）');
 has(html, 'id="punishArea"', '劳动类型下拉仍在');
@@ -414,7 +414,7 @@ has(html, 'days > 30', '天数上界保护仍在');
 has(html, 'onPunishAreaChange()', '劳动类型联动仍在');
 has(html, 'function finishPunish(pid){', '核销流程未被破坏');
 has(html, 'function deletePunish(pid){', '删除流程未被破坏');
-has(html, '\u4e0d\u9000\u5b66\u5206', '删除确认文案已同步（不退学分）');
+has(html, '不退学分', '删除确认文案已同步（不退学分）');
 eq(cnt(html, 'deduct: 0'), 1, '全站只有一处写 deduct: 0');
 
 // ============================================================
@@ -443,7 +443,7 @@ console.log('\n\u2467 \u52b3\u52a8\u6574\u6539\u5361\u7247\u8131\u79bb <table>\u
   const pPunish = clean.indexOf('<div class="card" style="margin-top:18px">');
   const pWater = clean.indexOf('id="dutyWaterCard"');
   ok(pTeams > 0 && pEmpty > pTeams, '分组容器在空状态提示之前');
-  ok(pPunish > pEmpty, '\u52b3\u52a8\u6574\u6539\u5361\u7247\u4f4d\u4e8e\u7a7a\u72b6\u6001\u4e4b\u540e\uff08\u4e0d\u518d\u88ab\u6248\u5230\u8868\u683c\u524d\u9762\uff09');
+  ok(pPunish > pEmpty, '劳动整改卡片位于空状态之后（不再被扈到表格前面）');
   ok(pWater > pPunish, '饮水机卡片在劳动整改之后');
   ok(cnt(clean, 'id="dutyWaterCard"') === 1, '饮水机卡片只出现一次');
   // 卡片自身不该带「多余的一圈边」：不是 margin-top:0 + 独立 border 叠罗汉
@@ -464,14 +464,14 @@ console.log('\n\u2468 \u65e7\u5f15\u64ce\u5951\u7ea6\u4fdd\u7559\uff08_v2100_tes
 ['dutyEnsureQueue', 'dutyNextFrom', 'dutyGenerateWeek', 'dutyEnsureWeeks',
  'dutyRoundProgress', 'dutyRoundGroups', 'punishStatusFor', 'chunkNames',
  'autoWaterDuty', 'dutyClearFromWeek', 'localDateStr'].forEach(n => {
-  has(html, 'function ' + n + '(', '\u65e7\u51fd\u6570 ' + n + ' \u4ecd\u5728\uff08\u4e0d\u80fd\u5220\uff09');
+  has(html, 'function ' + n + '(', '旧函数 ' + n + ' 仍在（不能删）');
 });
 ['dutyDays', 'dutyAreas', 'dutyAreaCounts'].forEach(n => {
   ok(new RegExp('const ' + n + '\\s*=').test(html), '旧常量 ' + n + ' 仍在（extractSingleConst 真跑）');
 });
-has(html, "const dutyDays = ['\u5468\u4e00','\u5468\u4e8c','\u5468\u4e09','\u5468\u56db','\u5468\u4e94','\u5468\u65e5'];",
+has(html, "const dutyDays = ['周一','周二','周三','周四','周五','周日'];",
   'dutyDays 字面量未改（旧引擎仍按天生成）');
-has(html, "const dutyAreaCounts = {'\u6559\u5ba4':4,'\u516c\u5171\u533a':4};", 'dutyAreaCounts 字面量未改（教室 4 + 公共区 4）');
+has(html, "const dutyAreaCounts = {'教室':4,'公共区':4};", 'dutyAreaCounts 字面量未改（教室 4 + 公共区 4）');
 has(html, 'function switchWeek(', 'switchWeek 仍在（周导航依赖）');
 has(html, 'function dutyPrevWeek(', 'dutyPrevWeek 仍在');
 has(html, 'function dutyNextWeek(', 'dutyNextWeek 仍在');
@@ -489,33 +489,33 @@ console.log('\n\u2469 \u5bfc\u51fa\u56fe\u4e0e\u65b0\u5206\u7ec4\u540c\u6e90');
   const body = braceFn('dutyExportImage');
   /* v2.28.0 重定向：导出图从「按组分块」改成**按周次的轮值表**（周次 / 教室 / 公共卫生），
      这正是老板给的 xlsx 的形状，打印出来就能贴墙。 */
-  has(body, 'dutyTeamPlan(', '\u5bfc\u51fa\u56fe\u7528\u7684\u662f\u540c\u4e00\u4efd dutyTeamPlan\uff08\u4e0d\u53e6\u7b97\u4e00\u5957\u5207\u7ec4\uff09');
+  has(body, 'dutyTeamPlan(', '导出图用的是同一份 dutyTeamPlan（不另算一套切组）');
   has(body, 'dutyScheduleTable(', '本周高亮与逐周内容走同一份 dutyScheduleTable（屏幕与导出同源）');
-  has(body, '\u503c\u65e5\u8f6e\u503c\u8868', '标题为「值日轮值表」');
+  has(body, '值日轮值表', '标题为「值日轮值表」');
   has(body, 'dutySizeText(plan)', '落款与两张表头共用同一份人数文案（dutySizeText，不是写死的「4 人」）');
   eq(cnt(body, 'dutySizeText(plan'), 4, '导出图 4 处人数文案都走 dutySizeText（落款 2 + 两张表头各 1）');
   notHas(body, "4 人一组", '不再写死「4 人一组」（每组 3—4 人时要显示「3—4 人」）');
-  has(body, '\u6559\u5ba4\u536b\u751f', '表头「教室卫生」');
-  has(body, '\u516c\u5171\u536b\u751f', '表头「公共卫生」');
-  has(body, '\u5468\u6b21', '表头有「周次」（对齐原表）');
-  has(body, '\u8f6e\u7a7a', '有「轮空」格（延缓让位时导出也要看得出来）');
-  has(body, '\u6253\u5370\u5f20\u8d34', '落款含「打印张贴」');
+  has(body, '教室卫生', '表头「教室卫生」');
+  has(body, '公共卫生', '表头「公共卫生」');
+  has(body, '周次', '表头有「周次」（对齐原表）');
+  has(body, '轮空', '有「轮空」格（延缓让位时导出也要看得出来）');
+  has(body, '打印张贴', '落款含「打印张贴」');
   has(body, '-值日轮值表.png', '文件名后缀正确');
   notHas(body, 'chunkNames(', '不再用旧的手搓切组分块');
 }
 has(html, 'function dutyExportImage(){', 'dutyExportImage 仍在');
 eq(cnt(html, 'onclick="dutyExportImage()"'), 2, '值日页 + 分一览弹窗各一处导出入口');
-has(html, '\u503c\u65e5\u5206\u7ec4\u4e00\u89c8', '弹窗标题改为「值日分组一览」');
-// ⚠️ 「本轮名单」仍会以**历史注释**形式出现在旧引擎说明与弹窗 HTML 注释里（无害），
+has(html, '值日分组一览', '弹窗标题改为「值日分组一览」');
+// <svg class="ic"><use href="#i-alert"/></svg> 「本轮名单」仍会以**历史注释**形式出现在旧引擎说明与弹窗 HTML 注释里（无害），
 //    所以只断言**标题元素本体**，不去查全文。
-has(html, '<h3 id="dutyRoundListTitle">\u503c\u65e5\u5206\u7ec4\u4e00\u89c8</h3>',
+has(html, '<h3 id="dutyRoundListTitle">值日分组一览</h3>',
   '弹窗 h3 标题本体已是「值日分组一览」（不再是「本轮名单」）');
 
 // ============================================================
 console.log('\n\u246a \u9875\u9762\u7ed3\u6784\u4e0e\u6e32\u67d3\u5165\u53e3');
 // ============================================================
-has(html, 'class="page" id="page-duty"', '\u503c\u65e5\u9875\u5bb9\u5668\u4e32\u672a\u88ab\u6539\u52a8\uff08\u65e7\u6d4b\u8bd5\u9501\u5b9a\uff09');
-has(html, 'class="duty-toolbar"', '\u2605 .duty-toolbar \u7c7b\u540d\u4fdd\u7559\uff08v2.21.0 \u62ff\u5b83\u5f53 CSS \u5207\u7247\u951a\u70b9\uff09');
+has(html, 'class="page" id="page-duty"', '值日页容器串未被改动（旧测试锁定）');
+has(html, 'class="duty-toolbar"', '★ .duty-toolbar 类名保留（v2.21.0 拿它当 CSS 切片锚点）');
 has(html, '.duty-toolbar{', '.duty-toolbar 主规则仍在');
 has(html, 'id="dutyTeams"', '分组容器 id 就位');
 has(html, 'id="dutyTeamsHint"', '分组提示条 id 就位');
@@ -525,7 +525,7 @@ has(html, 'onclick="dutyPrevWeek()"', '上一周按钮接线');
 has(html, 'onclick="dutyNextWeek()"', '下一周按钮接线');
 has(html, 'onclick="dutyGoRoundStart()"', '「回到本轮开头」按钮接线');
 has(html, "function dutyGoRoundStart(){ switchWeek(0); }", 'dutyGoRoundStart 实现正确（回第 1 周）');
-has(html, 'function dutyMemClick(teamIdx, role, slot){', '\u6362\u4eba\u5165\u53e3 dutyMemClick \u5c31\u4f4d');
+has(html, 'function dutyMemClick(teamIdx, role, slot){', '换人入口 dutyMemClick 就位');
 notHas(html, 'function dutyCellClick', '旧的单元格点击入口已移除');
 has(html, 'function renderDuty(){', 'renderDuty 函数名与签名保留（_v2130_test.js 锁整块）');
 has(html, 'function renderDutyToday(){', 'renderDutyToday 仍在');
@@ -566,7 +566,7 @@ has(html, 'function dutySwapOrder(aId, bId){', 'dutySwapOrder 就位');
 {
   const i = html.indexOf('function confirmStudentSelectRemove(');
   const fn = html.slice(i, i + 1400);
-  has(fn, '\u4e0d\u80fd\u6e05\u7a7a', '「移除」在小组结构下改成提示语（结构上不可能留空位）');
+  has(fn, '不能清空', '「移除」在小组结构下改成提示语（结构上不可能留空位）');
   notHas(fn, 'dutySwapOrder(', '「移除」不会再误调换人');
 }
 {
@@ -581,5 +581,5 @@ has(html, 'function dutySwapOrder(aId, bId){', 'dutySwapOrder 就位');
 // （本文件早期写的是「通过 N 项，失败 M 项」，那套的 262 项条数在全量统计里一直被漏掉。）
 console.log('\n' + '='.repeat(56));
 console.log('\u7ed3\u679c\uff1a' + pass + ' \u901a\u8fc7\uff0c' + fail + ' \u5931\u8d25');
-if (fail) { console.log('\n\u5931\u8d25\u9879\uff1a'); failures.forEach(f => console.log('  \u2717 ' + f)); }
+if (fail) { console.log('\n失败项：'); failures.forEach(f => console.log('  ✗ ' + f)); }
 process.exit(fail ? 1 : 0);

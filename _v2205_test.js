@@ -7,7 +7,7 @@ const V = (function () {
 })();
 if (!V) throw new Error('[版本无关化] 未能从 sw.js 反推版本号（CACHE_NAME 缺失或路径不对）');
 const VR = V.replace(/\./g, '\\.');
-/* v2.20.5 回归测试：学分币明细改名 + 「🔍 查找」 + 历史加分回溯打折 + 余额下限 0
+/* v2.20.5 回归测试：学分币明细改名 + 「<svg class="ic"><use href="#i-search"/></svg> 查找」 + 历史加分回溯打折 + 余额下限 0
    老板三连诉求：
      ① 「币流水」窗口改名「学分币明细」           → 页签/卡片文案 + 旧文案零残留
      ② 输完名字没有「查找」按钮、下方也不显示明细 → cbLedgerFind + cbCoinDetailOf（加分发币并入明细）
@@ -136,7 +136,7 @@ t('index.html 主 <script> 块可被完整编译', () => {
 t('四处跟版均为 ' + V + '（登录页 / 侧栏 / 设置徽标 / SW CACHE_NAME）', () => {
   has(html, '<div class="login-version">' + V + '</div>', '登录页未跟版');
   has(html, '<div class="sidebar-footer">' + V + ' · 班主任工作台</div>', '侧栏未跟版');
-  has(html, '🏷️ ' + V + '</span>', '设置徽标未跟版');
+  has(html, '<svg class="ic"><use href="#i-tag"/></svg> ' + V + '</span>', '设置徽标未跟版');
   has(sw, "const CACHE_NAME = 'class-manager-" + V + "';", 'SW 未跟版');
 });
 t('近版更新速览标题为 ' + V + '', () => {
@@ -459,13 +459,13 @@ t('查找前先收起候选框', () => {
 
 console.log('=== ⑥ 静态接线 ===');
 t('页签与卡片文案改为「学分币明细」，旧文案零残留', () => {
-  has(html, "{ k:'ledger', t:'💰 学分币明细' }", '页签文案未改');
-  has(html, '<b style="font-size:14px">💰 学分币明细</b>', '卡片标题未改');
+  has(html, `{ k:'ledger', t:'<svg class="ic"><use href="#i-bank"/></svg> 学分币明细' }`, '页签文案未改');
+  has(html, '<b style="font-size:14px"><svg class="ic"><use href="#i-bank"/></svg> 学分币明细</b>', '卡片标题未改');
   notHas(html, "t:'🧾 币流水'", '旧页签文案仍有残留');
 });
 t('查找按钮接在 cbLedgerFind 上', () => {
   has(html, 'onclick="cbLedgerFind()"', '缺查找按钮');
-  has(html, '🔍 查找', '缺按钮文案');
+  has(html, '<svg class="ic"><use href="#i-search"/></svg> 查找', '缺按钮文案');
   has(html, 'title="按输入框内容查找学生并显示其学分币明细"', '缺按钮说明');
 });
 t('搜索框既有「输入即弹候选」也有「回车触发查找」', () => {
@@ -546,11 +546,11 @@ t('合计行格式未被破坏（兼容既有断言）', () => {
   has(html, ">共 ' + led.length + ' 条'", '合计行格式变了');
 });
 t('学分银行页头仍标注奖励线', () => {
-  has(html, '🏦 学分银行', '缺页头');
+  has(html, '<svg class="ic"><use href="#i-bank"/></svg> 学分银行', '缺页头');
   has(html, '奖励线 ' + "' + CB_REWARD_MIN + '" + ' 分', '缺奖励线标注');
 });
 t('cbBankProfileOf 的「银行收支明细」分块仍在（兼容既有断言）', () => {
-  has(html, '🧾 银行收支明细', '档案弹窗分块丢失');
+  has(html, '<svg class="ic"><use href="#i-receipt"/></svg> 银行收支明细', '档案弹窗分块丢失');
 });
 
 console.log('');

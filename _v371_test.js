@@ -49,7 +49,7 @@ t('② 老师端核销中心：验签/执行/三入口/懒加载', () => {
   has(html, "accept=\"image/*\"", '选图入口');
   has(html, 'portalMarkRedeemNonce', '一次性 nonce 防重放');
   ok((html.match(/onclick=.?"openPortalRedeemModal\(\)?/g) || []).length === 1, '核销入口应恰 1 处（学分银行商店工具条，兼容 JS 串内转义引号）');
-  has(html, "onclick=\"openPortalRedeemModal()\" title=\"学生端自助兑换的二维码在这里扫码/粘贴核销\">📷 兑换核销</button>' +", '银行工具条入口（紧邻新增商品）');
+  has(html, `onclick="openPortalRedeemModal()" title="学生端自助兑换的二维码在这里扫码/粘贴核销"><svg class="ic"><use href="#i-camera"/></svg> 兑换核销</button>' +`, '银行工具条入口（紧邻新增商品）');
   // 验签失败路径全中文且零副作用（resolve 不 reject）
   has(html, "resolve({ok:false, msg:'这个兑换码已经核销过了（一次性凭据）'})", '重放拦截');
 });
@@ -107,13 +107,17 @@ t('⑤ 库文件与 sw 资产齐备 + 版本 v3.7.1', () => {
   // v3.7.2：设置页入口卡 + 状态简报
   has(html, 'id="settingsPortal"', '设置页查询端卡片');
   has(html, 'portalSettingsBrief', '设置卡状态简报容器');
-  has(html, '🔑 打开学生查询端面板</button>', '设置卡面板按钮');
-  has(html, '📱 实机预览学生端', '设置卡实机预览入口（v4.0）');
+  /* v3.15.1 重排：设置卡的入口按钮文案改为「打开管理面板」，图标包进 .pt-ic */
+  has(html, '<span class="pt-ic"><svg class="ic"><use href="#i-key"/></svg></span><span><b>打开管理面板</b>', '设置卡面板按钮');
+  has(html, '<b>实机预览学生端</b>', '设置卡实机预览入口（v4.0）');
   has(html, 'portalAutoPubChk', '设置卡自动跟发开关（v4.0）');
   has(html, "if(typeof renderPortalPanel === 'function') renderPortalPanel();", '设置页渲染时刷新简报');
-  ok((html.match(/openPortalPanel\(\)">🔑/g) || []).length >= 2, '公示页+设置页双入口（实际 ' + (html.match(/openPortalPanel\(\)">🔑/g) || []).length + ' 处）');
+  /* v3.15.1：设置卡入口的图标包进了 .pt-ic 容器，直贴写法只剩公示页那一处 ——
+     双入口改成按「onclick 挂载点」计（公示页 + 设置卡），不再依赖贴图结构。 */
+  const portalEntries = html.match(/onclick="openPortalPanel\(\)"/g) || [];
+  ok(portalEntries.length >= 2, '公示页+设置页双入口（实际 ' + portalEntries.length + ' 处）');
   // v3.7.4：公示页「学生查询端」与相邻按钮统一主色
-  has(html, '<button class="btn btn-primary btn-sm" onclick="openPortalPanel()">🔑 学生查询端</button>', '公示页按钮主色');
+  has(html, '<button class="btn btn-primary btn-sm" onclick="openPortalPanel()"><svg class="ic"><use href="#i-key"/></svg> 学生查询端</button>', '公示页按钮主色');
   // v3.7.3：cmPrompt 层级高于注入面板（2147483100 > 2147483000）
   ok(/id="cmPromptModal"[^>]*z-index:2147483100/.test(html), 'cmPrompt 应带内联 z-index 2147483100');
   has(html, 'document.body.appendChild(_pm)', 'cmPrompt 打开时重挂 body（脱离 z-index:1 容器的堆叠上下文，v3.7.5）');

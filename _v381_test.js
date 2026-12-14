@@ -2,7 +2,7 @@
    ① 兑换二维码有效期 10 分钟→3 天（两端常量同步、倒计时天级显示、文案更新）；
    ② 商品卡片已加购时直接显示 −/＋ 步进（币不足也能在卡片上减，不必进购物车）；
    ③ 底部浮条整条可点（含币不足时点开购物车核对）；
-   ④ 补印单张：面板「🖨 补印单张」按姓名打印一张卡（导卡函数拆出 portalCardsHtml/openPortalPrint 复用）。
+   ④ 补印单张：面板「<svg class="ic"><use href="#i-printer"/></svg> 补印单张」按姓名打印一张卡（导卡函数拆出 portalCardsHtml/openPortalPrint 复用）。
    运行：node _v381_test.js */
 const fs = require('fs');
 
@@ -42,7 +42,7 @@ t('② 商品卡片加减 + 浮条整条可点', () => {
 
 t('③ 补印单张（拆分复用 portalCardsHtml/openPortalPrint）', () => {
   has(html, 'function reprintPortalCard()', '补印函数');
-  has(html, "onclick=\"reprintPortalCard()\">🖨 补印单张</button>' +", '面板按钮');
+  has(html, `onclick="reprintPortalCard()"><svg class="ic"><use href="#i-printer"/></svg> 补印单张</button>' +`, '面板按钮');
   has(html, 'function portalCardsHtml(studs)', '卡片 HTML 构造（可复用）');
   has(html, 'function openPortalPrint(html)', '打印窗口（唯一）');
   ok((html.match(/window\.open\('', '_blank'\)/g) || []).length === 1, 'window.open 应恰 1 处（openPortalPrint 内）');

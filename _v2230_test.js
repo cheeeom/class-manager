@@ -20,12 +20,12 @@ const sw = fs.readFileSync(path.join(DIR, 'sw.js'), 'utf8').replace(/\r\n/g, '\n
 let pass = 0, fail = 0;
 const failures = [];
 function log(okc, msg) {
-  if (okc) { pass++; console.log('  \u2713 ' + msg); }
-  else { fail++; failures.push(msg); console.log('  \u2717 ' + msg); }
+  if (okc) { pass++; console.log('  ✓ ' + msg); }
+  else { fail++; failures.push(msg); console.log('  ✗ ' + msg); }
 }
-function has(t, s, msg) { log(String(t).indexOf(s) >= 0, msg + (String(t).indexOf(s) >= 0 ? '' : '\u300c缺 ' + JSON.stringify(String(s).slice(0, 60)) + '\u300d')); }
+function has(t, s, msg) { log(String(t).indexOf(s) >= 0, msg + (String(t).indexOf(s) >= 0 ? '' : '「缺 ' + JSON.stringify(String(s).slice(0, 60)) + '」')); }
 function notHas(t, s, msg) { log(String(t).indexOf(s) < 0, msg + (String(t).indexOf(s) < 0 ? '' : '\u300c不该有 ' + JSON.stringify(String(s).slice(0, 60)) + '\u300d')); }
-function eq(a, b, msg) { log(a === b, (msg || '') + '\uff08期望 ' + JSON.stringify(b) + '\uff0c实得 ' + JSON.stringify(a) + '\uff09'); }
+function eq(a, b, msg) { log(a === b, (msg || '') + '（期望 ' + JSON.stringify(b) + '，实得 ' + JSON.stringify(a) + '）'); }
 function ok(c, msg) { log(!!c, msg); }
 function cnt(t, s) { return String(t).split(s).length - 1; }
 function braceFn(name) {
@@ -42,7 +42,7 @@ function braceFn(name) {
 }
 function sliceFrom(a, b) {
   const i = html.indexOf(a), j = html.indexOf(b, i + 1);
-  if (i < 0 || j < 0 || j <= i) throw new Error('切片失败：' + a.slice(0, 30) + ' \u2192 ' + b.slice(0, 30));
+  if (i < 0 || j < 0 || j <= i) throw new Error('切片失败：' + a.slice(0, 30) + ' → ' + b.slice(0, 30));
   return html.slice(i, j);
 }
 function ruleBody(sel) {
@@ -50,13 +50,13 @@ function ruleBody(sel) {
   if (i < 0) return '';
   return html.slice(i, html.indexOf('}', i) + 1);
 }
-// 🔴 请假卡的规则名在 CSS 里出现**两次**：主规则 + 移动端断点里的紧凑版，
+// <svg class="ic"><use href="#i-alert"/></svg> 请假卡的规则名在 CSS 里出现**两次**：主规则 + 移动端断点里的紧凑版，
 //    而且移动端断点在文件里**更早**（L1439 一带），所以 `html.indexOf('.leave-student{')`
 //    会命中那条 16px 的、断言必然落空。→ 断言主规则必须**限定在主 CSS 块范围内**。
-// 🔴 切片锚点**不带版本号**：`v2.23.0 「请假卡排版加料」` 那个 CSS 注释是**历史注释**，
+// <svg class="ic"><use href="#i-alert"/></svg> 切片锚点**不带版本号**：`v2.23.0 「请假卡排版加料」` 那个 CSS 注释是**历史注释**，
 //    跟版时 index.html 里那一行不会被改（改的只是四处活动标记），所以锚点里一旦写死版本号，
 //    下次跟版就会切片失败、整套静默崩掉。这是「带版本号的注释不许当代码锚点」的同一条铁律。
-const LC_START = html.indexOf('\u8bf7\u5047\u5361\u300c\u6392\u7248\u52a0\u6599\u300d');
+const LC_START = html.indexOf('请假卡「排版加料」');
 const LC_END = html.indexOf('@media(max-width:680px){.leave-grid', LC_START);
 const LC = (LC_START >= 0 && LC_END > LC_START) ? html.slice(LC_START, LC_END) : '';
 function lcRule(sel) {
@@ -76,8 +76,8 @@ const V = mVer ? mVer[1] : '';
 console.log('     （版本 = ' + V + '）');
 has(html, '<div class="login-version">' + V + '</div>', '登录页标记 = ' + V);
 has(html, '<div class="sidebar-footer">' + V + ' · 班主任工作台</div>', '侧栏页脚标记 = ' + V);
-has(html, '\uD83C\uDFF7\uFE0F ' + V + '</span>', '设置页徽标 = ' + V);
-has(html, '\uD83D\uDCDD 近版更新速览（' + V + '）', '速览标题 = ' + V);
+has(html, '<svg class="ic"><use href="#i-tag"/></svg> ' + V + '</span>', '设置页徽标 = ' + V);
+has(html, '<svg class="ic"><use href="#i-pen"/></svg> 近版更新速览（' + V + '）', '速览标题 = ' + V);
 const iN = html.indexOf('id="settingsReleaseNotes"');
 const notesBlock = html.slice(iN, html.indexOf('</div>', iN));
 ok(cnt(notesBlock, '<br>') >= 1, '速览正文至少 1 条（实得 ' + cnt(notesBlock, '<br>') + ' 条）');
@@ -235,7 +235,7 @@ has(pkRule, 'var(--success)', '预览栏色标用石绿');
 has(pkRule, 'border-left:4px solid', '左侧色条（与请假卡同一套视觉语言）');
 has(html, '.rc-picked-chip{', '人名标签样式存在');
 has(html, "'<span class=\"rc-picked-chip\">' + escapeHtml(s.name) + '</span>'", '人名走 escapeHtml（不裸插）');
-has(html, '\u5c1a\u672a\u62bd\u53d6', '未抽时显示「尚未抽取」占位');
+has(html, '尚未抽取', '未抽时显示「尚未抽取」占位');
 // 位置：必须在工具栏内、且在开始抽取按钮之后
 const tb = html.indexOf('<div class="rc-toolbar">');
 const btnIdx = html.indexOf('id="rcStartBtn"', tb);
@@ -245,7 +245,7 @@ ok(tb > 0 && btnIdx > tb && pkIdx > btnIdx,
 
 // rcRefreshStats 真跑
 const LOCALDATE = braceFn('localDateStr');
-const RC_SLICE = sliceFrom('var RC_SESSION_KEY', '/* ==================== \u6210\u7ee9\u7ba1\u7406');
+const RC_SLICE = sliceFrom('var RC_SESSION_KEY', '/* ==================== 成绩管理');
 
 function elStub() {
   return {
@@ -311,7 +311,7 @@ function mkSandbox(st) {
   has(s.els['rcPickedCnt'].textContent, '2', '人数同步为 2');
   s.api.setPicked([]);
   s.api.rcRefreshStats();
-  has(s.els['rcPickedNames'].innerHTML, '\u5c1a\u672a\u62bd\u53d6', '清空后回到「尚未抽取」占位');
+  has(s.els['rcPickedNames'].innerHTML, '尚未抽取', '清空后回到「尚未抽取」占位');
   has(s.els['rcPendingCnt'].textContent, '0 人', '全员点到后未点到计数归零');
   // 节点缺失时不能崩（真实页面渲染时机不定）
   const s2 = mkSandbox(st);
@@ -324,7 +324,7 @@ function mkSandbox(st) {
 // ============================================================
 console.log('\n\u30108\u3011绿色重置按钮（同形态、石绿色相）');
 // ============================================================
-// ⚠️ 必须用**行首**锚点：`html.dark .btn-success{` 也含子串 `.btn-success{`，
+// <svg class="ic"><use href="#i-alert"/></svg> 必须用**行首**锚点：`html.dark .btn-success{` 也含子串 `.btn-success{`，
 //    而暗色区在文件里更早（约 L94，主规则在 L520 一带），indexOf 会先命中暗色那条
 //    —— 它刻意没有 box-shadow（夜里用不上同族阴影）。这是本轮第三次栽在
 //    「同名规则在文件里更早处也有一份」上（前两次：.leave-student / .leave-meta）。
@@ -355,7 +355,7 @@ console.log('\n\u30109\u3011抽取人数支持自定义');
 has(html, 'id="rcCount" type="number"', '★ 改成数字输入框');
 notHas(stripBlock(html), '<select class="rc-count"', '旧的固定下拉已移除');
 has(html, 'id="rcCount" type="number" min="1"', '下界 1');
-has(html, '<span class="rc-toolbar-label">\u62bd\u53d6\u4eba\u6570</span>', '标签改为「抽取人数」');
+has(html, '<span class="rc-toolbar-label">抽取人数</span>', '标签改为「抽取人数」');
 has(html, 'if(n < 1) n = 1;', '★ 0 / 负数保护（parseInt||1 兜不住负号）');
 has(html, 'if(n > cands.length) n = cands.length;', '★ 上界收敛到候选池');
 has(html, 'cEl.max = String(Math.max(1, total));', 'max 跟着应到人数走');
@@ -363,7 +363,7 @@ has(html, 'cEl.max = String(Math.max(1, total));', 'max 跟着应到人数走');
 // ============================================================
 console.log('\n\u301010\u3011既有契约不破');
 // ============================================================
-// 🔴 .rc-toolbar 这个类名必须保留：v2.21.0 的测试拿 `.rc-toolbar{` 当 CSS 切片起点，
+// <svg class="ic"><use href="#i-alert"/></svg> .rc-toolbar 这个类名必须保留：v2.21.0 的测试拿 `.rc-toolbar{` 当 CSS 切片起点，
 //    改名会让 sliceFrom 抛「切片失败」并让整个 _v2210b_test.js 崩掉。
 has(html, '.rc-toolbar{', '★ .rc-toolbar 类名保留（v2.21.0 的 CSS 切片锚点）');
 has(html, 'class="rc-toolbar"', '工具栏仍用该类名');
@@ -374,7 +374,7 @@ has(html, 'id="rcPendingNames"', '未点到名单容器仍在（id 未变）');
 has(html, 'id="rcStatGrid"', '统计区仍在');
 has(html, 'role="button" tabindex="0" onclick="rcToggleDone(', '点名卡片可访问性与点击未破坏');
 has(html, 'function rcOnLeave(l, date){', '当天请假判定仍在');
-has(html, 'padding-bottom:1px \u8ba9\u884c\u76d2', 'rc-badge 标定注释仍保留（防误删 padding-bottom）');
+has(html, 'padding-bottom:1px 让行盒', 'rc-badge 标定注释仍保留（防误删 padding-bottom）');
 has(html, 'function renderAttendance(){', '请假页渲染函数仍在');
 has(html, 'function lvShortDate(ds, refYear){', 'lvShortDate 仍在');
 has(html, 'function calcLeaveDuration(startDate, startPeriod, endDate, endPeriod){', '时长计算未被改动');
@@ -391,5 +391,5 @@ notHas(html, "key:'rollcallSessions'", '点名仍不落 state（不落云端）'
 // ============================================================
 console.log('\n' + '='.repeat(56));
 console.log('通过 ' + pass + ' 项，失败 ' + fail + ' 项');
-if (fail) { console.log('\n失败项：'); failures.forEach(f => console.log('  \u2717 ' + f)); }
+if (fail) { console.log('\n失败项：'); failures.forEach(f => console.log('  ✗ ' + f)); }
 process.exit(fail ? 1 : 0);

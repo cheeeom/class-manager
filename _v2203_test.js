@@ -98,7 +98,7 @@ t('index.html 主 <script> 块可被完整编译', () => {
 t('四处跟版 ' + V + '（登录页 / 侧栏 / 设置徽标 / SW CACHE_NAME）', () => {
   has(html, '<div class="login-version">' + V + '</div>', '登录页未跟版');
   has(html, '<div class="sidebar-footer">' + V + ' · 班主任工作台</div>', '侧栏未跟版');
-  has(html, '🏷️ ' + V + '</span>', '设置徽标未跟版');
+  has(html, '<svg class="ic"><use href="#i-tag"/></svg> ' + V + '</span>', '设置徽标未跟版');
   has(sw, "CACHE_NAME = 'class-manager-" + V + "'", 'SW CACHE_NAME 未跟版');
 });
 t('速览标题与 CACHE_NAME 同版本号（容器在 + 标题自动跟版）', () => {
@@ -396,7 +396,7 @@ t('50 人海报：可执行不抛异常，且 50 名学生姓名与学分全部�
   const all = Array.from({ length: 50 }, (_, i) => ({ id: i + 1, sid: 'S' + (100 + i), name: '学生' + (i + 1), credit: 100 - i }));
   const data = { count: 50, all: all };
   state = { className: '高二(3)班', classMotto: '笃学慎思', classAvatar: null };
-  // 🔴 这里原来把期望写死成「2026年9月」⇒ 是个**定时炸弹**：10 月 1 日一到就自己变红
+  // <svg class="ic"><use href="#i-alert"/></svg> 这里原来把期望写死成「2026年9月」⇒ 是个**定时炸弹**：10 月 1 日一到就自己变红
   //    （本轮真踩到，与源码无关）。drawPubPoster 的周期标题走 pubRangeCaption(range)，
   //    内部就是 `new Date()` 取当天，且它**不接受外部注入日期**（第 6 个参数是头像 avatar）。
   //    修法：期望值跟着当天算 —— 守卫的语义不变（「<年>年<月>月学分公示」且空格被去掉），
@@ -494,7 +494,7 @@ t('紧凑图已彻底下线：入口 / 分支 / 按钮全无', () => {
 
 console.log('\n=== 静态：预警中心实时看板接线 ===');
 t('实时看板已接入预警中心（点击切档 / 波动观察 / 本期毛额）', () => {
-  has(html, '📊 实时档位看板', '缺看板块');
+  has(html, '<svg class="ic"><use href="#i-chart-bars"/></svg> 实时档位看板', '缺看板块');
   has(html, 'onclick="cbTierFilterTo(', '缺档位点击绑定');
   has(html, 'function cbTierFilterTo(k){', '缺切换函数');
   has(html, '波动观察', '缺波动观察入口');

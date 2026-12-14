@@ -85,7 +85,7 @@ const sandbox = new Function([
 ].join('\n') + ';')();
 
 /* portalValidate 单独抽（它引用了 cryptoOK/hasPortalToken，这里给最小宿主）。
-   ⚠️ new Function 的最后一个参数才是函数体，前面的全是形参名——错位不会报错，只会静默变 undefined。 */
+   <svg class="ic"><use href="#i-alert"/></svg> new Function 的最后一个参数才是函数体，前面的全是形参名——错位不会报错，只会静默变 undefined。 */
 const validateFn = new Function(
   'function cryptoOK(){ return true; } function cryptoFailReason(){ return ""; } function hasPortalToken(){ return false; } ' +
   extractFn(html, 'portalValidate') + '\nreturn portalValidate;'
@@ -344,7 +344,7 @@ t('⑬ 版本一致性（一律从 CACHE_NAME 反推，不写死）', () => {
   const v = m[1];
   const login = html.match(/<div class="login-version">(v[0-9.]+)<\/div>/);
   const side = html.match(/<div class="sidebar-footer">(v[0-9.]+) · 班主任工作台<\/div>/);
-  const badge = html.match(/🏷️ (v[0-9.]+)<\/span>/);
+  const badge = html.match(/<svg class="ic"><use href="#i-tag"\/><\/svg> (v[0-9.]+)<\/span>/);
   ok(login && login[1] === v, '登录页版本 ' + (login && login[1]) + ' ≠ CACHE ' + v);
   ok(side && side[1] === v, '侧栏版本 ' + (side && side[1]) + ' ≠ CACHE ' + v);
   ok(badge && badge[1] === v, '设置页徽标 ' + (badge && badge[1]) + ' ≠ CACHE ' + v);

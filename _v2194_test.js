@@ -31,8 +31,10 @@ function has(s, sub, msg) {
 console.log('\n=== v2.18.13 侧栏导航可滚动修复 ===');
 
 t('.app 视口高度：100vh 保留 + 100dvh 兜底（平板动态视口）', () => {
-  has(html, '.app{display:flex;height:100vh;height:100dvh;position:relative;z-index:1}',
-      '.app 缺少 100dvh 兜底');
+  /* v3.15.1 契约变更：.app 的 z-index 由 1 改为 auto —— 36 个 modal-overlay 都挂在 .app 内，
+     一旦建堆叠上下文，弹窗最高只到 1 层，会被 body 层的设置弹窗整体压住（学分体检/新增原因看不见）。 */
+  has(html, '.app{display:flex;height:100vh;height:100dvh;position:relative;z-index:auto}',
+      '.app 缺 100dvh 兜底，或 z-index 又不是 auto 了（堆叠上下文会把弹窗锁死在 1 层）');
 });
 
 t('.nav 允许收缩：min-height:0 在 overflow-y:auto 同一规则内', () => {
@@ -62,7 +64,7 @@ t('「设置」是导航最后一项（data-page="settings" 在 </nav> 前）', 
 t('版本标记统一 v2.18.13', () => {
   has(html, '<div class="login-version">' + V + '</div>', '登录页');
   has(html, '<div class="sidebar-footer">' + V + ' · 班主任工作台</div>', '侧栏');
-  has(html, '🏷️ ' + V + '</span>', '设置徽标');
+  has(html, '<svg class="ic"><use href="#i-tag"/></svg> ' + V + '</span>', '设置徽标');
   has(sw, "CACHE_NAME = 'class-manager-" + V + "'", 'SW');
 });
 

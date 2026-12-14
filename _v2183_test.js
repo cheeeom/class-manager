@@ -29,7 +29,9 @@ t('版本三处同步 = v2.18.13（登录页/侧栏/SW CACHE_NAME）', () => {
 
 console.log('\n=== 设置页「关于本系统」区块 ===');
 t('区块存在于设置页最底部（跨电脑指南之后）', () => {
-  const iGuide = html.indexOf('📋 跨电脑使用指南');
+  /* v3.15.1：跨电脑使用指南已按老板要求并入「同步与换机中心」卡片，独立标题不再存在 ——
+     契约改成「关于本系统必须排在同步中心之后」，强度不变（仍然钉住置底）。 */
+  const iGuide = html.indexOf('id="syncHubCard"');
   const iAbout = html.indexOf('id="settingsAbout"');
   ok(iGuide > 0 && iAbout > iGuide, 'settingsAbout 应在跨电脑使用指南之后（guide=' + iGuide + ' about=' + iAbout + '）');
   const iClose = html.indexOf('</div>', html.indexOf('settingsReleaseNotes'));
@@ -39,7 +41,7 @@ t('开发作者 = chee', () => {
   has(html, '开发作者：<b style="color:var(--primary)">chee</b>', '缺作者署名');
 });
 t('版本徽标与全局版本一致（v2.18.3，随升版自动跟版）', () => {
-  has(html, '🏷️ ' + V + '</span>', '设置页版本徽标未跟版');
+  has(html, '<svg class="ic"><use href="#i-tag"/></svg> ' + V + '</span>', '设置页版本徽标未跟版');
 });
 t('近版更新速览内容齐（v2.18.3 本期六条：处分记录云同步 / 重置加密口令 / 工作记录搜索 / 本地保存失败提示 / 零扣分榜天数排名 / 预警迁移）', () => {
   has(html, 'id="settingsReleaseNotes"', '缺 notes 容器');

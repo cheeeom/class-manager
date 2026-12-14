@@ -24,8 +24,8 @@ const sw = fs.readFileSync(path.join(DIR, 'sw.js'), 'utf8').replace(/\r\n/g, '\n
 let pass = 0, fail = 0;
 const failures = [];
 function log(okc, msg) {
-  if (okc) { pass++; console.log('  \u2713 ' + msg); }
-  else { fail++; failures.push(msg); console.log('  \u2717 ' + msg); }
+  if (okc) { pass++; console.log('  ✓ ' + msg); }
+  else { fail++; failures.push(msg); console.log('  ✗ ' + msg); }
 }
 function has(t, s, msg) {
   const i = String(t).indexOf(s);
@@ -68,8 +68,8 @@ console.log('\n① 版本一致性（从 sw.js 反推，版本无关）');
 ok(/^v\d+\.\d+\.\d+$/.test(V), 'sw.js 的 CACHE_NAME 能解析出版本号：' + V);
 has(html, '<div class="login-version">' + V + '</div>', '登录页版本号 = ' + V);
 has(html, '<div class="sidebar-footer">' + V + ' · 班主任工作台</div>', '侧栏页脚版本号 = ' + V);
-has(html, '🏷️ ' + V + '</span>', '设置页版本徽标 = ' + V);
-has(html, '📝 近版更新速览（' + V + '）', '速览标题 = ' + V);
+has(html, '<svg class="ic"><use href="#i-tag"/></svg> ' + V + '</span>', '设置页版本徽标 = ' + V);
+has(html, '<svg class="ic"><use href="#i-pen"/></svg> 近版更新速览（' + V + '）', '速览标题 = ' + V);
 has(sw, "CACHE_NAME = 'class-manager-" + V + "'", 'sw.js CACHE_NAME 与之一致');
 
 // ============================================================
@@ -177,7 +177,7 @@ try {
   eq(g(6), '3,3', '6 人 → 2 组各 3 人；**6 人起就不会再出现 2 人小组**');
   eq(g(4), '4', '4 人 → 1 组');
   eq(g(3), '3', '3 人 → 1 组');
-  /* 🔴 1 / 2 / 5 人**凑不出「每组 3—4 人」**（3a + 4b = n 对这三个数无解）⇒ 均分兜底。
+  /* <svg class="ic"><use href="#i-alert"/></svg> 1 / 2 / 5 人**凑不出「每组 3—4 人」**（3a + 4b = n 对这三个数无解）⇒ 均分兜底。
      现实班额用不到，但**不能崩**，也仍守住「组数 = ceil(n/4)」。 */
   eq(g(5), '3,2', '5 人 → 3 + 2（无解，均分兜底；仍 2 组）');
   eq(g(2), '2', '2 人 → 1 组（兜底）');
@@ -211,7 +211,7 @@ try {
   eq(threes, XL.threes, '3 人组数与老板表一致（' + XL.threes + ' 组）');
   eq(p.reduce((a, t) => a + t.members.length, 0), XL.total, '总人数一致（58 人）');
   ok(p.every(t => t.members.length >= 3), '★ 不再出现 2 人小组（老板原话的落点）');
-  /* ⚠️ 刻意**不同**的一点：老板表里短组是 G10 与 G15（G10 变 3 人是删王冬林的副作用），
+  /* <svg class="ic"><use href="#i-alert"/></svg> 刻意**不同**的一点：老板表里短组是 G10 与 G15（G10 变 3 人是删王冬林的副作用），
      而 App 一律把短组排在**末尾**（G14、G15）。人数分布完全一致，只是「哪几组短」不同 ——
      老板的需求是「不再出现 2 人小组」，不是「复刻某几组的编号」。 */
   ok(p[9].members.length === 4 && p[13].members.length === 3 && p[14].members.length === 3,
@@ -333,7 +333,7 @@ try {
   eq(cnt(html, 'DUTY_TEAM_SIZE'), 0, '上一代 8 人一组常量仍无残影');
   eq(cnt(html, 'DUTY_TEAM_MIN_TAIL'), 0, '上一代尾巴门槛常量仍无残影');
 
-  /* 🔴 旧按天引擎的 11 个函数 + 3 个常量必须原样保留（_v2100_test.js 真跑它们）。 */
+  /* <svg class="ic"><use href="#i-alert"/></svg> 旧按天引擎的 11 个函数 + 3 个常量必须原样保留（_v2100_test.js 真跑它们）。 */
   ['dutyEnsureQueue', 'dutyNextFrom', 'dutyGenerateWeek', 'dutyEnsureWeeks',
    'dutyRoundProgress', 'dutyRoundGroups', 'dutyClearFromWeek', 'autoWaterDuty',
    'punishStatusFor', 'chunkNames', 'localDateStr'].forEach(n => {
@@ -342,7 +342,7 @@ try {
   ['dutyDays', 'dutyAreas', 'dutyAreaCounts'].forEach(n => {
     has(html, 'const ' + n + ' =', '旧常量 ' + n + ' 仍在');
   });
-  /* ⚠️ dutyRoundGroups() 体内**合法**地有 g.classroom / g.area —— 与新引擎无关，别误判。 */
+  /* <svg class="ic"><use href="#i-alert"/></svg> dutyRoundGroups() 体内**合法**地有 g.classroom / g.area —— 与新引擎无关，别误判。 */
   const rg = braceFn('dutyRoundGroups');
   has(rg, 'classroom', 'dutyRoundGroups 里那份同名字段仍保留（不是残留、是旧引擎自己的）');
 
@@ -365,7 +365,7 @@ try {
 console.log('\n⑨ 事故哨兵');
 // ============================================================
 try {
-  /* 🔴 推导式必须是「最小非负 b」：[0,3,2,1] 这张表就是 n % 4 的映射。
+  /* <svg class="ic"><use href="#i-alert"/></svg> 推导式必须是「最小非负 b」：[0,3,2,1] 这张表就是 n % 4 的映射。
      写成 [0,1,2,3] 之类会让 58 人算出 4 个 3 人组 —— 和仍是 58，但组数变 14，周序全乱。 */
   has(braceFn('dutyGroupSizes'), 'var b = [0, 3, 2, 1][n % 4];', 'b 的推导表是 [0,3,2,1]（按 n % 4 取最小非负解）');
   has(braceFn('dutyGroupSizes'), 'return dutyGroupSizesEven(n);', '无解时走均分兜底（不返回空、不崩）');

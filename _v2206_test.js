@@ -177,8 +177,8 @@ t('交互定稿注释留档 v2.20.6 的结论（防止后人把 hover 加回来�
 t('四处活动标记均为 ' + V + '（登录页 / 侧栏 / 设置徽标 / 速览标题）', () => {
   has(html, '<div class="login-version">' + V + '</div>', '登录页未跟版');
   has(html, '<div class="sidebar-footer">' + V + ' · 班主任工作台</div>', '侧栏未跟版');
-  has(html, '🏷️ ' + V + '</span>', '设置徽标未跟版');
-  has(html, '📝 近版更新速览（' + V + '）', '速览标题未跟版');
+  has(html, '<svg class="ic"><use href="#i-tag"/></svg> ' + V + '</span>', '设置徽标未跟版');
+  has(html, '<svg class="ic"><use href="#i-pen"/></svg> 近版更新速览（' + V + '）', '速览标题未跟版');
 });
 
 t('sw.js CACHE_NAME 与版本标记同步', () => {

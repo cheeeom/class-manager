@@ -44,7 +44,7 @@ t('版本三处同步 = v2.18.13（登录页/侧栏/SW CACHE_NAME）', () => {
   if (!sw.includes('class-manager-' + V + '')) throw new Error('SW CACHE_NAME 未更新');
 });
 t('设置页版本徽标随版 = v2.18.13', () => {
-  has(html, '🏷️ ' + V + '</span>', '设置页版本徽标未跟版');
+  has(html, '<svg class="ic"><use href="#i-tag"/></svg> ' + V + '</span>', '设置页版本徽标未跟版');
 });
 t('历史注释保护：v2.18.1 功能注释 4 处保留', () => {
   const n = (html.match(/v2\.18\.1(?![0-9])/g) || []).length; // (?![0-9]) 排除 v2.18.13+ 子串误命中
@@ -109,7 +109,7 @@ t('zero 排序源码：sidSort 就位、无 creditSort', () => {
   notHas(seg, 'creditSort', '仍以学分为次键');
 });
 t('卡片副标题明示按未扣分天数排名', () => {
-  has(html, "pubCard('🌟 零扣分榜 Top10', '按未扣分天数排名 · 从未扣分居首'", '副标题未更新');
+  has(html, `pubCard('<svg class="ic"><use href="#i-award"/></svg> 零扣分榜 Top10', '按未扣分天数排名 · 从未扣分居首'`, '副标题未更新');
 });
 
 console.log('\n=== 设置页 notes ===');

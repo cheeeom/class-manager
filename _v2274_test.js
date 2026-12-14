@@ -2,7 +2,7 @@
 //
 // 老板原话（2026-10-02）：「值周安排中的重新分组要支持随机安排，不用按学号分组」
 // 岔路口已问过（两个按钮都留 / 轮值队列先不动）：
-//   ①「🎲 随机分组」 = dutyRescheduleShuffle() → dutyReschedule('shuffle')
+//   ①「<svg class="ic"><use href="#i-shuffle"/></svg> 随机分组」 = dutyRescheduleShuffle() → dutyReschedule('shuffle')
 //   ②「按学号分组」  = dutyRescheduleAll()     → dutyReschedule('sid')   ← 旧名字与 () 签名保留
 //
 // 本套的三层判据：
@@ -11,7 +11,7 @@
 //   ③ dutyReschedule 真跑（带 mock 的沙箱）—— 两分支的 teamOrder 语义 / 复位字段 / 二次确认
 //      / 空班短路 / 副作用次数 / toast 文案
 //   ④ 端到端 —— 随机分组后 dutyTeamPlan 仍是「全班恰好一个划分」，且真的与按学号不同
-//   ⑤ 🔑 随机结果**必须能活下来** —— dutySyncTeamOrder 不得把它按学号重排（否则刷新即白随机）
+//   ⑤ <svg class="ic"><use href="#i-key"/></svg> 随机结果**必须能活下来** —— dutySyncTeamOrder 不得把它按学号重排（否则刷新即白随机）
 //   ⑥ 接线 —— 两个按钮的 onclick / 空状态按钮 / 旧文案查无
 //   ⑦ 契约保全 —— 轮值队列仍按学号、dutyTeamPlan([]) 仍回落按学号、_v2240_test.js 的锚点仍在
 //   ⑧ 事故哨兵 —— v2.27.4 补丁曾把 dutySwapOrder 尾部与 dutyGoRoundStart 削掉过
@@ -25,17 +25,17 @@ const sw = fs.readFileSync(path.join(DIR, 'sw.js'), 'utf8').replace(/\r\n/g, '\n
 let pass = 0, fail = 0;
 const failures = [];
 function log(okc, msg) {
-  if (okc) { pass++; console.log('  \u2713 ' + msg); }
-  else { fail++; failures.push(msg); console.log('  \u2717 ' + msg); }
+  if (okc) { pass++; console.log('  ✓ ' + msg); }
+  else { fail++; failures.push(msg); console.log('  ✗ ' + msg); }
 }
-function has(t, s, msg) { const c = String(t).indexOf(s) >= 0; log(c, msg + (c ? '' : '\u300c\u7f3a ' + JSON.stringify(String(s).slice(0, 80)) + '\u300d')); }
+function has(t, s, msg) { const c = String(t).indexOf(s) >= 0; log(c, msg + (c ? '' : '「缺 ' + JSON.stringify(String(s).slice(0, 80)) + '」')); }
 function notHas(t, s, msg) { const c = String(t).indexOf(s) < 0; log(c, msg + (c ? '' : '\u300c\u4e0d\u8be5\u6709 ' + JSON.stringify(String(s).slice(0, 80)) + '\u300d')); }
-function eq(a, b, msg) { log(a === b, (msg || '') + '\uff08\u671f\u671b ' + JSON.stringify(b) + '\uff0c\u5b9e\u5f97 ' + JSON.stringify(a) + '\uff09'); }
+function eq(a, b, msg) { log(a === b, (msg || '') + '（期望 ' + JSON.stringify(b) + '，实得 ' + JSON.stringify(a) + '）'); }
 function ok(c, msg) { log(!!c, msg); }
 function cnt(t, s) { return String(t).split(s).length - 1; }
 function braceFn(name) {
   const i = html.indexOf('function ' + name + '(');
-  if (i < 0) throw new Error('\u672a\u627e\u5230\u51fd\u6570 ' + name);
+  if (i < 0) throw new Error('未找到函数 ' + name);
   let depth = 0, began = false, out = '';
   for (let k = i; k < html.length; k++) {
     const ch = html[k];
@@ -47,10 +47,10 @@ function braceFn(name) {
 }
 function constDecl(name) {
   const m = html.match(new RegExp('const ' + name + '\\s*=[^;]*;'));
-  if (!m) throw new Error('\u672a\u627e\u5230\u5e38\u91cf ' + name);
+  if (!m) throw new Error('未找到常量 ' + name);
   return m[0];
 }
-// 🔴 反向判据（「旧结构已删」）必须先剥注释：新写的说明性注释里会含旧结构的**字面**，
+// <svg class="ic"><use href="#i-alert"/></svg> 反向判据（「旧结构已删」）必须先剥注释：新写的说明性注释里会含旧结构的**字面**，
 //    不剥就会自己判红自己。本套的「⚡ 重新分组已查无」尤其需要。
 function stripAll(t) {
   return String(t).replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '')
@@ -66,7 +66,7 @@ function mkStudents(n, from) {
   const base = (from === undefined ? 1 : from);
   for (let i = 0; i < n; i++) {
     const k = base + i;
-    out.push({ id: k, sid: String(k).padStart(3, '0'), name: '\u5b66\u751f' + k });
+    out.push({ id: k, sid: String(k).padStart(3, '0'), name: '学生' + k });
   }
   return out;
 }
@@ -80,7 +80,7 @@ has(html, '<div class="login-version">' + V + '</div>', '登录页版本号 = ' 
 // ============================================================
 console.log('\n\u2461 dutyShuffleIds \u771f\u8dd1\uff08\u6d17\u724c\u7b97\u6cd5\u672c\u4f53\uff09');
 // ============================================================
-// 🔴 真跑类断言依赖源码里真有那几个函数。反向对照（把本套跑在「改之前」的字节上）时
+// <svg class="ic"><use href="#i-alert"/></svg> 真跑类断言依赖源码里真有那几个函数。反向对照（把本套跑在「改之前」的字节上）时
 //    这些函数整个不存在 —— 那时要的是「判红」，**不是让进程崩掉**（崩掉就只剩一行堆栈，
 //    看不出到底哪些断言是有效的）。所以每段真跑都包一层 try/catch，崩了就记一条失败。
 try {
@@ -129,7 +129,7 @@ const SHUF = new Function(braceFn('dutyShuffleIds') + '\nreturn dutyShuffleIds;'
   }
   ok(headStayed < 200, '原首位 3000 次里只留在原位 ' + headStayed + ' 次（期望 ≈ 52，上限 200）');
 
-  // 🔑 无偏性真算：4 元素 20000 次，每个元素落到每个位置的次数都应 ≈ 5000。
+  // <svg class="ic"><use href="#i-key"/></svg> 无偏性真算：4 元素 20000 次，每个元素落到每个位置的次数都应 ≈ 5000。
   //    有偏实现（如 j=floor(random()*n) 或「对每对独立抛硬币」）会在这里明显偏斜。
   const N = 20000, K = 4;
   const grid = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
@@ -145,7 +145,7 @@ const SHUF = new Function(braceFn('dutyShuffleIds') + '\nreturn dutyShuffleIds;'
   const tol = N / K * 0.08;   // 8%（≈6.5 个标准差，几乎不可能误报）
   ok(worst < tol, '40000 格分布均匀：最大偏差 ' + worst.toFixed(0) + ' < ' + tol.toFixed(0) + '（' + worstCell + '）');
 }
-} catch (e) { log(false, '\u2461 \u6bb5\u6267\u884c\u4e2d\u6b62\uff1a' + e.message); }
+} catch (e) { log(false, '② 段执行中止：' + e.message); }
 
 // ============================================================
 console.log('\n\u2462 dutyReschedule \u771f\u8dd1\uff08\u4e24\u5206\u652f\u8bed\u4e49\uff09');
@@ -193,12 +193,12 @@ function mkDuty(students, confirmRet, dirty) {
   eq(m.state.duty.teamOrder.length, 0, '按学号：teamOrder 落成空数组（空数组=按学号，是 dutyTeamPlan 的规范表示）');
   eq(m.state.duty.currentWeek, 0, '按学号：回到第 1 周');
   eq(m.env.confirms.length, 1, '按学号：弹了一次二次确认');
-  has(m.env.confirms[0], '\u6309\u5b66\u53f7\u91cd\u65b0\u5206\u7ec4', '按学号的确认文案说清了是「按学号」');
-  has(m.env.confirms[0], '\u624b\u52a8\u6362\u4eba', '确认文案提示了会清空手动换人');
+  has(m.env.confirms[0], '按学号重新分组', '按学号的确认文案说清了是「按学号」');
+  has(m.env.confirms[0], '手动换人', '确认文案提示了会清空手动换人');
   eq(m.env.saves, 1, '按学号：落盘 1 次');
   eq(m.env.renders.join(','), 'duty,today,progress', '按学号：三个渲染入口都被刷新');
   eq(m.env.toasts[0][1], 'success', '按学号：toast 是 success');
-  has(m.env.toasts[0][0], '\u5df2\u6309\u5b66\u53f7\u5206\u7ec4', '按学号：toast 文案');
+  has(m.env.toasts[0][0], '已按学号分组', '按学号：toast 文案');
   eq(m.plan().length, 15, '58 人按学号切成 15 组（每组 3—4 人，末两组各 3 人）');
 }
 
@@ -214,20 +214,20 @@ function mkDuty(students, confirmRet, dirty) {
   eq(m.state.duty.currentWeek, 0, '随机：回到第 1 周');
   eq(m.plan().length, 15, '随机：58 人仍切成 15 组');
   eq(m.env.confirms.length, 1, '随机：弹了一次二次确认');
-  has(m.env.confirms[0], '\u968f\u673a', '随机的确认文案说清了是「随机」');
+  has(m.env.confirms[0], '随机', '随机的确认文案说清了是「随机」');
   eq(m.env.saves, 1, '随机：落盘 1 次');
-  has(m.env.toasts[0][0], '\u5df2\u968f\u673a\u5206\u7ec4', '随机：toast 文案');
-  has(m.env.toasts[0][0], '15 \u7ec4', '随机：toast 里报了组数');
-  has(m.env.toasts[0][0], '\u7b2c 1 \u5468', '随机：toast 里报了从第 1 周开始');
+  has(m.env.toasts[0][0], '已随机分组', '随机：toast 文案');
+  has(m.env.toasts[0][0], '15 组', '随机：toast 里报了组数');
+  has(m.env.toasts[0][0], '第 1 周', '随机：toast 里报了从第 1 周开始');
 
-  // 🔑 全组划分不变量：并集 = 全班、无重复
+  // <svg class="ic"><use href="#i-key"/></svg> 全组划分不变量：并集 = 全班、无重复
   const flat = m.plan().reduce((a, t) => a.concat(t.members), []);
   eq(flat.length, 58, '随机：划分后总人数守恒');
   eq(new Set(flat).size, 58, '随机：全班恰好出现一次（划分不变量保持）');
   eq(flat.slice().sort((a, b) => a - b).join(','), S58.map(s => s.id).sort((a, b) => a - b).join(','),
     '随机：成员集合与全班完全相同');
 
-  // 🔑🔑 随机结果必须「活下来」—— dutySyncTeamOrder 不得把它按学号重排。
+  // <svg class="ic"><use href="#i-key"/></svg><svg class="ic"><use href="#i-key"/></svg> 随机结果必须「活下来」—— dutySyncTeamOrder 不得把它按学号重排。
   //     这是本版最容易白干的地方：若把 order 留空/丢失，刷新一次就被按学号补齐。
   const synced = m.sync(m.state.duty, m.state.students);
   eq(synced.join(','), order.join(','), '随机：dutySyncTeamOrder 原样保留随机顺序（刷新不会白随机）');
@@ -282,7 +282,7 @@ function mkDuty(students, confirmRet, dirty) {
     m.reschedule(mode);
     eq(m.env.confirms.length, 0, mode + '：空班时根本不弹确认框');
     eq(m.env.toasts.length, 1, mode + '：空班时只弹一条提示');
-    eq(m.env.toasts[0][0], '\u8bf7\u5148\u6dfb\u52a0\u5b66\u751f', mode + '：提示语是「请先添加学生」');
+    eq(m.env.toasts[0][0], '请先添加学生', mode + '：提示语是「请先添加学生」');
     eq(m.env.toasts[0][1], 'error', mode + '：提示类型是 error');
     eq(m.env.saves, 0, mode + '：空班不写盘');
   }
@@ -307,7 +307,7 @@ function mkDuty(students, confirmRet, dirty) {
   const rk = braceFn('dutyReschedule');
   has(rk, "if(bySid){\n    state.duty.teamOrder = [];", '判据是严格相等（不做 toLowerCase 容错）');
 }
-} catch (e) { log(false, '\u2462 \u6bb5\u6267\u884c\u4e2d\u6b62\uff1a' + e.message); }
+} catch (e) { log(false, '③ 段执行中止：' + e.message); }
 
 // ============================================================
 console.log('\n\u2463 \u4e24\u4e2a\u8584\u58f3\u4e0e\u9875\u9762\u63a5\u7ebf');
@@ -321,7 +321,7 @@ try {
   eq(m.state.duty.teamOrder.slice().sort((a, b) => a - b).join(','), mkStudents(10).map(s => s.id).join(','),
     'shuffle 薄壳：10 人全在、不重不漏');
   eq(m.env.confirms.length, 1, 'shuffle 薄壳会弹确认');
-  has(m.env.confirms[0], '\u968f\u673a', 'shuffle 薄壳的确认文案是「随机」');
+  has(m.env.confirms[0], '随机', 'shuffle 薄壳的确认文案是「随机」');
 }
 {
   // dutyRescheduleAll：旧名字 + () 签名保留，无参调用仍是按学号（_v2240_test.js 钉着）
@@ -329,7 +329,7 @@ try {
   m.all();
   eq(m.state.duty.teamOrder.length, 0, 'dutyRescheduleAll() 无参调用 → 仍走按学号');
   eq(m.env.confirms.length, 1, 'all 薄壳会弹确认');
-  has(m.env.confirms[0], '\u6309\u5b66\u53f7', 'all 薄壳的确认文案是「按学号」');
+  has(m.env.confirms[0], '按学号', 'all 薄壳的确认文案是「按学号」');
 }
 {
   // 连续两次随机 → 两次结果（几乎必然）不同 ⇒ 按钮不是「幂等摆设」
@@ -349,8 +349,8 @@ try {
   const toolbar = html.slice(toolbarStart, toolbarEnd);
   has(toolbar, 'onclick="dutyRescheduleShuffle()"', '工具栏有「随机分组」按钮且直连 dutyRescheduleShuffle()');
   has(toolbar, 'onclick="dutyRescheduleAll()"', '工具栏有「按学号分组」按钮且直连 dutyRescheduleAll()');
-  has(toolbar, '>\ud83c\udfb2 \u968f\u673a\u5206\u7ec4</button>', '随机按钮文案带骰子图标 +「随机分组」');
-  has(toolbar, '>\u6309\u5b66\u53f7\u5206\u7ec4</button>', '另一个按钮文案是「按学号分组」');
+  has(toolbar, '><svg class="ic"><use href="#i-shuffle"/></svg> 随机分组</button>', '随机按钮文案带骰子图标 +「随机分组」');
+  has(toolbar, '>按学号分组</button>', '另一个按钮文案是「按学号分组」');
   has(toolbar, 'onclick="dutyGoRoundStart()"', '「回到本轮开头」仍在（没被挤掉）');
   has(toolbar, 'onclick="dutyExportImage()"', '「导出图片」仍在（没被挤掉）');
   eq(cnt(toolbar, 'dutyRescheduleShuffle()'), 1, '工具栏里随机按钮恰好 1 个');
@@ -371,7 +371,7 @@ try {
   has(html, "function dutyRescheduleShuffle(){ dutyReschedule('shuffle'); }", 'dutyRescheduleShuffle 是 () 签名 + 委托 mode=shuffle');
   notHas(html, "function dutyRescheduleShuffle(mode)", 'dutyRescheduleShuffle 不接受参数（按钮调用不传参）');
 }
-} catch (e) { log(false, '\u2463 \u6bb5\u6267\u884c\u4e2d\u6b62\uff1a' + e.message); }
+} catch (e) { log(false, '④ 段执行中止：' + e.message); }
 
 // ============================================================
 console.log('\n\u2464 \u5951\u7ea6\u4fdd\u5168\uff08\u65e7\u884c\u4e3a\u4e0d\u80fd\u88ab\u8fd9\u6b21\u6539\u6389\uff09');
@@ -420,7 +420,7 @@ try {
   // _v2240_test.js 用 braceFn('dutyReschedule') 取函数体，因此函数声明必须仍存在
   has(html, 'function dutyReschedule(mode){', 'dutyReschedule 函数声明仍在（_v2240_test.js 的重定向目标）');
 }
-} catch (e) { log(false, '\u2464 \u6bb5\u6267\u884c\u4e2d\u6b62\uff1a' + e.message); }
+} catch (e) { log(false, '⑤ 段执行中止：' + e.message); }
 
 // ============================================================
 console.log('\n\u2465 \u4e8b\u6545\u54e8\u5175\uff08v2.27.4 \u8865\u4e01\u66fe\u524a\u574f\u8fc7\u8fd9\u4e24\u5904\uff09');
@@ -463,5 +463,5 @@ console.log('\n\u2465 \u4e8b\u6545\u54e8\u5175\uff08v2.27.4 \u8865\u4e01\u66fe\u
 // （早期文件写的是「通过 N 项，失败 M 项」，那套的条数在全量统计里会被漏掉。）
 console.log('\n' + '='.repeat(56));
 console.log(`\u7ed3\u679c\uff1a${pass} \u901a\u8fc7\uff0c${fail} \u5931\u8d25`);
-if (fail) { console.log('\n\u5931\u8d25\u9879\uff1a'); failures.forEach(f => console.log('  \u00b7 ' + f)); }
+if (fail) { console.log('\n失败项：'); failures.forEach(f => console.log('  · ' + f)); }
 process.exit(fail ? 1 : 0);

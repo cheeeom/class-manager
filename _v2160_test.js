@@ -308,7 +308,7 @@ t('零扣分榜排序源码：只认未扣分天数（并列 sidSort），不再
   if (seg.indexOf('sidSort') < 0) throw new Error('排序未使用 sidSort（学号次键）');
 });
 t('renderPubBoards 的零扣分榜走续航渲染（不再用「次加分」旧口径）', () => {
-  const seg = html.match(/pubCard\('🌟 零扣分榜 Top10'[\s\S]*?data\.zero\.map\(pubStaminaRow\)/);
+  const seg = html.match(/pubCard\('[\s\S]{0,140}?零扣分榜 Top10'[\s\S]*?data\.zero\.map\(pubStaminaRow\)/);
   if (!seg) throw new Error('零扣分榜未接入 pubStaminaRow');
   if (/次加分/.test(seg[0])) throw new Error('仍残留旧口径「次加分」');
 });

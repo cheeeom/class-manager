@@ -21,25 +21,25 @@ const sw = fs.readFileSync(path.join(DIR, 'sw.js'), 'utf8').replace(/\r\n/g, '\n
 let pass = 0, fail = 0;
 const failures = [];
 function log(okc, msg) {
-  if (okc) { pass++; console.log('  \u2713 ' + msg); }
-  else { fail++; failures.push(msg); console.log('  \u2717 ' + msg); }
+  if (okc) { pass++; console.log('  ✓ ' + msg); }
+  else { fail++; failures.push(msg); console.log('  ✗ ' + msg); }
 }
 function has(t, s, msg) {
   const i = String(t).indexOf(s);
-  log(i >= 0, msg + (i >= 0 ? '' : '\u300c\u7f3a ' + JSON.stringify(String(s).slice(0, 70)) + '\u300d'));
+  log(i >= 0, msg + (i >= 0 ? '' : '「缺 ' + JSON.stringify(String(s).slice(0, 70)) + '」'));
 }
 function notHas(t, s, msg) {
   const i = String(t).indexOf(s);
-  log(i < 0, msg + (i < 0 ? '' : '\u300c\u4e0d\u8be5\u6709 ' + JSON.stringify(String(s).slice(0, 70)) + '\u300d'));
+  log(i < 0, msg + (i < 0 ? '' : '「不该有 ' + JSON.stringify(String(s).slice(0, 70)) + '」'));
 }
-function eq(a, b, msg) { log(a === b, (msg || '') + '\uff08\u671f\u671b ' + JSON.stringify(b) + '\uff0c\u5b9e\u5f97 ' + JSON.stringify(a) + '\uff09'); }
+function eq(a, b, msg) { log(a === b, (msg || '') + '（期望 ' + JSON.stringify(b) + '，实得 ' + JSON.stringify(a) + '）'); }
 function ok(c, msg) { log(!!c, msg); }
 function cnt(t, s) { return String(t).split(s).length - 1; }
 /* 反向判据（"旧结构已删"）必须先剥块注释：说明性注释里会含旧结构的**字面** */
 function stripCss(t) { return String(t).replace(/\/\*[\s\S]*?\*\//g, ''); }
 function braceFn(name) {
   const i = html.indexOf('function ' + name + '(');
-  if (i < 0) throw new Error('\u672a\u627e\u5230\u51fd\u6570 ' + name);
+  if (i < 0) throw new Error('未找到函数 ' + name);
   let depth = 0, began = false, out = '';
   for (let k = i; k < html.length; k++) {
     const ch = html[k];
@@ -51,7 +51,7 @@ function braceFn(name) {
 }
 function constDecl(name) {
   const m = html.match(new RegExp('const ' + name + '\\s*=[^;]*;'));
-  if (!m) throw new Error('\u672a\u627e\u5230\u5e38\u91cf ' + name);
+  if (!m) throw new Error('未找到常量 ' + name);
   return m[0];
 }
 
@@ -62,9 +62,9 @@ console.log('\n\u2460 \u7248\u672c\u4e00\u81f4\u6027\uff08\u4ece sw.js \u53cd\u6
 // ============================================================
 ok(/^v\d+\.\d+\.\d+$/.test(V), 'sw.js 的 CACHE_NAME 能解析出版本号：' + V);
 has(html, '<div class="login-version">' + V + '</div>', '登录页版本号 = ' + V);
-has(html, '<div class="sidebar-footer">' + V + ' \u00b7 \u73ed\u4e3b\u4efb\u5de5\u4f5c\u53f0</div>', '侧栏页脚版本号 = ' + V);
-has(html, '\ud83c\udff7\ufe0f ' + V + '</span>', '设置页版本徽标 = ' + V);
-has(html, '\ud83d\udcdd \u8fd1\u7248\u66f4\u65b0\u901f\u89c8\uff08' + V + '\uff09', '速览标题 = ' + V);
+has(html, '<div class="sidebar-footer">' + V + ' · 班主任工作台</div>', '侧栏页脚版本号 = ' + V);
+has(html, '<svg class="ic"><use href="#i-tag"/></svg> ' + V + '</span>', '设置页版本徽标 = ' + V);
+has(html, '<svg class="ic"><use href="#i-pen"/></svg> 近版更新速览（' + V + '）', '速览标题 = ' + V);
 has(sw, "CACHE_NAME = 'class-manager-" + V + "'", 'sw.js CACHE_NAME 与之一致');
 
 // ============================================================
@@ -95,7 +95,7 @@ function envSrc() {
 
 function mkStudents(n) {
   const out = [];
-  for (let i = 1; i <= n; i++) out.push({ id: 's' + i, sid: String(i).padStart(2, '0'), name: '\u5b66' + i });
+  for (let i = 1; i <= n; i++) out.push({ id: 's' + i, sid: String(i).padStart(2, '0'), name: '学' + i });
   return out;
 }
 
@@ -156,7 +156,7 @@ const XLSX = [
       if (!firstBad) firstBad = '第 ' + (w + 1) + ' 周 实得 ' + room + '/' + area + '，原表 ' + XLSX[w][0] + '/' + XLSX[w][1];
     }
   }
-  eq(bad, 0, '15 周的教室/公卫组号与原表**逐格一致**（不符 ' + bad + ' 格）' + (firstBad ? '\uff1a' + firstBad : ''));
+  eq(bad, 0, '15 周的教室/公卫组号与原表**逐格一致**（不符 ' + bad + ' 格）' + (firstBad ? '：' + firstBad : ''));
   // 显式抽几条代表作（失败时一眼看得出错在哪）
   [[0, 'G1', 'G2'], [1, 'G3', 'G4'], [7, 'G15', 'G1'], [14, 'G14', 'G15']].forEach(p => {
     eq('G' + (T.weekIdx(15, p[0], 0) + 1) + '/' + 'G' + (T.weekIdx(15, p[0], 1) + 1), p[1] + '/' + p[2],
@@ -232,10 +232,10 @@ try {
   const s2 = T.sched();
   eq(s2[2].classroom.g, 5, '第 3 周教室仍是第 5 组');
   eq(s2[3].classroom.g, 5, '第 4 周教室**还是**第 5 组（罚扫接续）');
-  eq(s2[3].classroom.kind, 'pen', '第 4 周那一格标成 pen（界面显示「🔴 罚扫」）');
+  eq(s2[3].classroom.kind, 'pen', '第 4 周那一格标成 pen（界面显示「<svg class="ic"><use href="#i-alert"/></svg> 罚扫」）');
   eq(s2.slice(4).map(x => x.classroom.g).join(','), BASE_ROOM.slice(3).join(','),
     '第 5 周起全体顺延一周（回到基线顺序）');
-  // 🔑 老板选的粒度：只占它那个岗位一格 —— 公卫一列**一个字节都没动**
+  // <svg class="ic"><use href="#i-key"/></svg> 老板选的粒度：只占它那个岗位一格 —— 公卫一列**一个字节都没动**
   /* 整表多了一行 ⇒ 轮到下一轮的开头，所以只比前 7 行（第 8 行 = 第 1 周，回绕是正确行为） */
   eq(s2.slice(0, 7).map(x => x.area.g).join(','), BASE_AREA.join(','), '公卫照常轮值（只有教室被插了一格）');
   eq(T.q(1).length, 7, '公卫队列长度仍是 7');
@@ -243,8 +243,8 @@ try {
   eq(T.env.saves, 1, '罚扫落了盘');
   eq(T.env.renders.join(','), 'duty,today,progress', '罚扫刷新三个渲染入口');
   eq(T.env.toasts.length, 1, '罚扫弹了 1 条提示');
-  has(T.env.toasts[0][0], '\u7b2c 5 \u7ec4', '提示里点了组号');
-  has(T.env.toasts[0][0], '\u4e0d\u6263\u5b66\u5206', '提示明说「不扣学分」（老板要求不要自动扣分）');
+  has(T.env.toasts[0][0], '第 5 组', '提示里点了组号');
+  has(T.env.toasts[0][0], '不扣学分', '提示明说「不扣学分」（老板要求不要自动扣分）');
   eq(T.env.toasts[0][1], 'success', '提示类型 success');
 }
 {
@@ -289,7 +289,7 @@ try {
   eq(E.env.saves, 0, '空班不写盘');
   eq(E.env.toasts.length, 1, '空班只弹一条提示');
   eq(E.env.toasts[0][1], 'error', '空班提示类型 error');
-  has(E.env.toasts[0][0], '\u65e0\u6cd5\u5b89\u6392\u52b3\u52a8\u6559\u80b2', '空班提示「无法安排劳动教育」');
+  has(E.env.toasts[0][0], '无法安排劳动教育', '空班提示「无法安排劳动教育」');
 
   const B = mk(S28, {}, true);
   B.PEN(0, 0);
@@ -325,7 +325,7 @@ try {
   eq(bad, 0, '从它起全体顺延一周（第 5 组及后面每一个都往后挪了一周）');
   eq(s.slice(0, 7).map(x => x.area.g).join(','), BASE_AREA.join(','), '公卫一列完全没动');
   eq(T.env.toasts[0][1], 'info', '延缓提示类型 info');
-  has(T.env.toasts[0][0], '\u8f6e\u7a7a', '提示说清了「下周该岗位轮空」');
+  has(T.env.toasts[0][0], '轮空', '提示说清了「下周该岗位轮空」');
   eq(T.env.saves, 1, '延缓落盘 1 次');
 }
 {
@@ -348,7 +348,7 @@ try {
   eq(T.sched()[3].classroom.g, 5, '前提：延缓后第 5 组出现在第 4 周');
   T.setWeek(3);                  // 老板翻到第 4 周，看到第 5 组，点「下周继续罚扫」
   const at = T.at(0, 5, 3);
-  eq(at, 2, '\u951a\u70b9\u7b97\u51fa\u6765\u662f 2（第 5 组基线那一格），**不是 3**');
+  eq(at, 2, '锚点算出来是 2（第 5 组基线那一格），**不是 3**');
   T.PEN(0, 5);
   eq(T.state.duty.inserts.length, 2, '两笔插队都在');
   eq(T.state.duty.inserts[1].at, 2, '第二笔锚点也在第 2 格');
@@ -417,7 +417,7 @@ try {
   T.UNDO();
   eq(T.env.toasts.length, 1, '空栈点撤销 → 1 条提示');
   eq(T.env.toasts[0][1], 'info', '提示类型 info');
-  has(T.env.toasts[0][0], '\u6ca1\u6709\u53ef\u64a4\u9500', '提示「没有可撤销的罚扫 / 延缓」');
+  has(T.env.toasts[0][0], '没有可撤销', '提示「没有可撤销的罚扫 / 延缓」');
   eq(T.env.saves, 0, '空栈撤销不写盘');
 
   T.PEN(0, 3);
@@ -457,7 +457,7 @@ try {
   T.RESET();
   eq(T.env.confirms.length, 0, '没有插队时根本不弹确认框');
   eq(T.env.toasts.length, 1, '只弹一条提示');
-  has(T.env.toasts[0][0], '\u5f53\u524d\u5c31\u662f\u6b63\u5e38\u8f6e\u503c', '提示「当前就是正常轮值」');
+  has(T.env.toasts[0][0], '当前就是正常轮值', '提示「当前就是正常轮值」');
   eq(T.env.saves, 0, '不写盘');
 }
 {
@@ -470,13 +470,13 @@ try {
   T.RESET();
   eq(T.state.duty.inserts.length, 0, '一键恢复清空了全部插队');
   eq(T.env.confirms.length, 1, '弹了一次确认');
-  has(T.env.confirms[0], '3 \u5904', '确认文案报了要清掉的处数');
-  has(T.env.confirms[0], '7 \u5468\u5faa\u73af', '确认文案报了回到几周循环');
+  has(T.env.confirms[0], '3 处', '确认文案报了要清掉的处数');
+  has(T.env.confirms[0], '7 周循环', '确认文案报了回到几周循环');
   eq(T.sched().length, 7, '轮值表回到 7 周');
   eq(T.sched().map(x => x.classroom.g).join(','), BASE_ROOM.join(','), '教室回到基线');
   eq(T.sched().map(x => x.area.g).join(','), BASE_AREA.join(','), '公卫回到基线');
   eq(T.env.saves - savesBefore, 1, '恢复只多落盘 1 次');
-  has(T.env.toasts.slice(-1)[0][0], '\u5df2\u6062\u590d\u6b63\u5e38\u8f6e\u503c', '成功后回执');
+  has(T.env.toasts.slice(-1)[0][0], '已恢复正常轮值', '成功后回执');
 }
 {
   // 取消 → 一个字节都不改
@@ -511,8 +511,8 @@ try {
 ['dutyDays', 'dutyAreas', 'dutyAreaCounts'].forEach(n => {
   ok(new RegExp('const ' + n + '\\s*=').test(html), '旧常量 ' + n + ' 仍在（extractSingleConst 真跑）');
 });
-has(html, "const dutyAreaCounts = {'\u6559\u5ba4':4,'\u516c\u5171\u533a':4};", 'dutyAreaCounts 字面量未改');
-has(html, "const dutyDays = ['\u5468\u4e00','\u5468\u4e8c','\u5468\u4e09','\u5468\u56db','\u5468\u4e94','\u5468\u65e5'];", 'dutyDays 字面量未改');
+has(html, "const dutyAreaCounts = {'教室':4,'公共区':4};", 'dutyAreaCounts 字面量未改');
+has(html, "const dutyDays = ['周一','周二','周三','周四','周五','周日'];", 'dutyDays 字面量未改');
 
 // 页面锚点（既有测试与页面结构都依赖）
 has(html, 'class="page" id="page-duty"', '值日页容器串未改');
@@ -531,8 +531,8 @@ has(html, "function dutyGoRoundStart(){ switchWeek(0); }", 'dutyGoRoundStart 实
 has(html, 'onclick="dutyUndoInsert()"', '「撤销上一步」按钮接线');
 has(html, 'onclick="dutyResetInserts()"', '「恢复正常轮值」按钮接线');
 eq(cnt(html, 'onclick="dutyExportImage()"'), 2, '导出图片仍是 2 个入口（工具栏 + 一览弹窗）');
-has(html, '<h3 id="dutyRoundListTitle">\u503c\u65e5\u5206\u7ec4\u4e00\u89c8</h3>', '一览弹窗标题未改');
-has(html, '/* ==================== \u503c\u65e5\u8868\u5bfc\u51fa\uff08\u7ec4\u522b\u5236\uff0c\u6253\u5370\u8d34\u5899\u7528\uff09',
+has(html, '<h3 id="dutyRoundListTitle">值日分组一览</h3>', '一览弹窗标题未改');
+has(html, '/* ==================== 值日表导出（组别制，打印贴墙用）',
   '导出段的区段注释保留（_v2208 / _v2211 拿它当切片锚点）');
 has(html, "if(page==='duty')", '值日页路由仍在');
 ok(/if\(page==='duty'\)[^\n]*renderDuty\(\)/.test(html), '路由里仍调 renderDuty()');
@@ -566,7 +566,7 @@ has(html, 'function dutyMemClick(teamIdx, role, slot){', '换人入口签名未�
 {
   const i = html.indexOf('function confirmStudentSelectRemove(');
   const fn = html.slice(i, i + 1400);
-  has(fn, '\u4e0d\u80fd\u6e05\u7a7a', '「移除」仍是提示语（分组结构不许留空位）');
+  has(fn, '不能清空', '「移除」仍是提示语（分组结构不许留空位）');
   notHas(fn, 'dutySwapOrder(', '「移除」不会误调换人');
 }
 } catch (e) { log(false, '…段执行中止：' + e.message); }
@@ -587,7 +587,7 @@ try {
   notHas(html, 'classroom: mem.slice(', '旧的「组内前 4 人教室」切法已删除');
 }
 {
-  // 🔴 dutyInsertAdd 里锚点必须**先算再 push**：反过来算就会把刚插的那笔自己算进去
+  // <svg class="ic"><use href="#i-alert"/></svg> dutyInsertAdd 里锚点必须**先算再 push**：反过来算就会把刚插的那笔自己算进去
   const b = braceFn('dutyInsertAdd');
   const iAnchor = b.indexOf('dutyAnchorBase(');
   const iPush = b.indexOf('d.inserts.push(');
@@ -633,5 +633,5 @@ try {
 // 汇总行用项目现行格式「结果：N 通过，M 失败」—— _rm/_runall_mirror.py 只认这个格式取断言条数。
 console.log('\n' + '='.repeat(56));
 console.log('\u7ed3\u679c\uff1a' + pass + ' \u901a\u8fc7\uff0c' + fail + ' \u5931\u8d25');
-if (fail) { console.log('\n\u5931\u8d25\u9879\uff1a'); failures.forEach(f => console.log('  \u00b7 ' + f)); }
+if (fail) { console.log('\n失败项：'); failures.forEach(f => console.log('  · ' + f)); }
 process.exit(fail ? 1 : 0);

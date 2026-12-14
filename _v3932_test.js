@@ -37,7 +37,7 @@ const BLOCK = html.slice(iStart, iClose);
 const PLAIN = BLOCK.replace(/<[^>]+>/g, '');
 
 t('① 速览块存在、非空，标题版本 = 当版 ' + VER, () => {
-  has(html, '📝 近版更新速览（' + VER + '）', '速览标题未跟版');
+  has(html, '<svg class="ic"><use href="#i-pen"/></svg> 近版更新速览（' + VER + '）', '速览标题未跟版');
   ok(PLAIN.trim().length >= 30, '速览块内容过短：' + PLAIN.trim().length);
 });
 
@@ -70,8 +70,11 @@ t('④ 维护注释保留「严禁追加」告诫（下次别再攒）', () => {
   has(seg, '严禁在旧条目后面追加', '约定里没有「严禁追加」');
 });
 
-t('⑤ 速览默认收起（点标题展开，v3.0.2 契约不变）', () => {
-  has(BLOCK, 'style="display:none;margin-top:8px', '速览块默认未收起');
+t('⑤ 速览默认展开、点标题可折叠（v3.15.1 老板要求改默认展开）', () => {
+  /* 契约变更：v3.0.2 起是「默认收起」，v3.15.1 老板明确要求「默认展开、提供点击折叠」。
+     仍守两条：默认必须是可见的，且标题能点。 */
+  ok(BLOCK.indexOf('display:none') < 0, '速览块不该默认收起（v3.15.1 起默认展开）');
+  has(html, 'onclick="toggleReleaseNotes()"', '标题没有接折叠开关');
   has(html, 'function toggleReleaseNotes(){', 'toggleReleaseNotes 缺失');
 });
 

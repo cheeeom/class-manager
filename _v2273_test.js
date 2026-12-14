@@ -156,7 +156,7 @@ t('`background:#` + 该米色 的旧写法，三种全查无', () => {
   notHas(html, `background:${OLD_LIGHT}`, '还有裸 background 硬编码');
   notHas(html, `background:#FBF8F1;`, '还有 background:…; 形式的硬编码');
   notHas(html, `tr:hover{background:${OLD_LIGHT}}`, '还有悬停硬编码');
-  // ⚠️ 这三条在 v2.27.2（改动前）上是**真的会判红**的 —— 由 _rm/_revdark.py 反向对照证明，
+  // <svg class="ic"><use href="#i-alert"/></svg> 这三条在 v2.27.2（改动前）上是**真的会判红**的 —— 由 _rm/_revdark.py 反向对照证明，
   //    不在这里写恒真的「自证」断言冒充对照。
 });
 
@@ -188,8 +188,8 @@ t('VER 取到了', () => ok(/^v\d+\.\d+\.\d+$/.test(VER), 'CACHE_NAME 里的版�
 t('四处活动标记与 CACHE_NAME 一致', () => {
   has(html, `<div class="login-version">${VER}</div>`);
   has(html, `<div class="sidebar-footer">${VER} · 班主任工作台</div>`);
-  has(html, `🏷️ ${VER}</span>`);
-  has(html, `📝 近版更新速览（${VER}）`);
+  has(html, `<svg class="ic"><use href="#i-tag"/></svg> ${VER}</span>`);
+  has(html, `<svg class="ic"><use href="#i-pen"/></svg> 近版更新速览（${VER}）`);
 });
 t('全文件不含其它历史版本号的 login-version 标记', () => {
   const all = html.match(/<div class="login-version">([^<]*)<\/div>/g) || [];

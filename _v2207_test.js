@@ -227,9 +227,9 @@ await t('不再声称"本仓库是公开的"', () => {
 });
 
 await t('新文案写明：私有仓 + 外部访客 404 + 需配 Token', () => {
-  has(html, '数据存于<b>私有仓库</b>', '缺私有仓说明');
-  has(html, '外部访客访问一律返回 404', '缺可见性说明');
-  has(html, '每台设备须配置对该仓库有读写权限的 GitHub Token', '缺 Token 说明');
+  has(html, '数据保存在<b>私有仓库</b>', '缺私有仓说明');
+  has(html, '外部访客访问返回 404', '缺可见性说明');
+  has(html, 'Token 须对私有数据仓有读写权限', '缺 Token 说明');
 });
 
 console.log('\n=== ⑥ sw.js 预缓存不再含数据文件（否则删文件后 SW 装不上） ===');
@@ -267,8 +267,8 @@ console.log('\n=== ⑦ 版本标记自洽（不硬编码版本号） ===');
 await t('四处活动标记全部等于 sw.js 的 CACHE_NAME 版本号', () => {
   has(html, '<div class="login-version">' + ver + '</div>', '登录页未跟版');
   has(html, '<div class="sidebar-footer">' + ver + ' · 班主任工作台</div>', '侧栏未跟版');
-  has(html, '🏷️ ' + ver + '</span>', '设置徽标未跟版');
-  has(html, '📝 近版更新速览（' + ver + '）', '速览标题未跟版');
+  has(html, '<svg class="ic"><use href="#i-tag"/></svg> ' + ver + '</span>', '设置徽标未跟版');
+  has(html, '<svg class="ic"><use href="#i-pen"/></svg> 近版更新速览（' + ver + '）', '速览标题未跟版');
 });
 
 await t('速览块存在且非空（正文按约定逐版整体替换，故不钉当版条目）', () => {

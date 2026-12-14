@@ -156,11 +156,14 @@ t('速览当版条目是实质描述（不是空壳标题）', () => {
   const i = html.indexOf('近版更新速览（' + VER + '）');
   ok(i > 0, '找不到速览区块');
   const seg = html.slice(i, i + 4000);
-  const bodies = seg.split('<br>').filter((x) => x.indexOf('（' + VER + '）</b>：') >= 0);
-  ok(bodies.length >= 1, '速览里没有带当版号的条目');
+  /* v3.15.1：版号统一放在标题（每条都标一遍太啰嗦，老板要的是精简），
+     这里守「1-3 条 + 每条是实质描述」，条目身上不再要求带当版号。 */
+  const bodies = seg.split('<br>').map((x) => x.trim()).filter((x) => x.indexOf('· ') === 0);
+  ok(bodies.length >= 1, '速览里没有条目');
+  ok(bodies.length <= 3, '速览条目超过 3 条（老板只要当版，实际 ' + bodies.length + ' 条）');
   bodies.forEach((b) => {
-    const txt = b.slice(b.indexOf('</b>：') + 5).replace(/<[^>]+>/g, '').trim();
-    ok(txt.length >= 30, '有条目正文过短（' + txt.length + ' 字）：' + txt.slice(0, 20));
+    const txt = b.replace(/<[^>]+>/g, '').replace(/^·\s*/, '').trim();
+    ok(txt.length >= 25, '有条目正文过短（' + txt.length + ' 字，像个空壳标题）：' + txt.slice(0, 20));
   });
 });
 

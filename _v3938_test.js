@@ -174,8 +174,11 @@ t('速览每条都带当版版本号（不是历史残留）', () => {
   const body = releaseBody();
   const items = body.split(/\n/).filter(l => /^\s*·\s/.test(l));
   ok(items.length > 0, '速览正文里没有条目');
-  const bad = items.filter(l => l.indexOf('（' + VER + '）') < 0);
-  ok(bad.length === 0, '有条目未标当版号：' + bad.map(l => l.trim().slice(0, 40)).join(' / '));
+  /* v3.15.1：版号只在标题标一次（老板要精简），改为「正文里不许出现非当版版本号」——
+     同样是拦历史残留，但不逼着每条都重复版号。 */
+  const others = Array.from(new Set(body.match(/（v\d+\.\d+\.\d+）/g) || []));
+  const bad = others.filter(x => x.indexOf(VER) < 0);
+  ok(bad.length === 0, '速览里出现非当版版本号（历史残留）：' + bad.join(' / '));
 });
 
 console.log('\n' + (fail === 0 ? '✅ 全部通过' : '❌ 有失败项') + '：' + pass + ' 通过 / ' + fail + ' 失败');

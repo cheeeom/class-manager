@@ -29,7 +29,7 @@ t('① 函数与按钮接线', () => {
   has(html, 'function cbStoreSeedMissing()', 'cbStoreSeedMissing');
   has(html, 'function cbStoreSeedFill()', 'cbStoreSeedFill');
   has(html, 'onclick="cbStoreSeedFill()"', '按钮 onclick');
-  has(html, '📥 补齐默认商品', '按钮文案');
+  has(html, '<svg class="ic"><use href="#i-import"/></svg> 补齐默认商品', '按钮文案');
   has(html, 'cbStoreSeedMissing().length ?', '按钮仅在有缺失时渲染');
 });
 

@@ -114,7 +114,7 @@ t('入参兜底：无学生 / 基准非法 → null', () => {
 console.log('\n=== 体检 UI 接线 ===');
 t('设置页「数据管理」有体检按钮', () => {
   if (!html.includes('onclick="openCreditAudit()"')) throw new Error('按钮未接线');
-  if (!html.includes('🔍 学分体检')) throw new Error('按钮文案缺失');
+  if (!html.includes('<svg class="ic"><use href="#i-search"/></svg> 学分体检')) throw new Error('按钮文案缺失');
 });
 t('体检弹窗骨架存在（creditAuditModal + 容器）', () => {
   if (!html.includes('id="creditAuditModal"')) throw new Error('弹窗缺失');

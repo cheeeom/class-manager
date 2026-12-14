@@ -168,7 +168,7 @@ t('设置页入口：accept 扩展、按钮、路由、预览模态', () => {
 t('版本标记统一 v2.18.13', () => {
   has(html, '<div class="login-version">' + V + '</div>', '登录页');
   has(html, '<div class="sidebar-footer">' + V + ' · 班主任工作台</div>', '侧栏');
-  has(html, '🏷️ ' + V + '</span>', '设置徽标');
+  has(html, '<svg class="ic"><use href="#i-tag"/></svg> ' + V + '</span>', '设置徽标');
   has(sw, "CACHE_NAME = 'class-manager-" + V + "'", 'SW');
 });
 t('设置页「近版更新速览」新增本版条目（旧条不删）', () => {

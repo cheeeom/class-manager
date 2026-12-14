@@ -51,7 +51,7 @@ function has(a, b, msg) { if (a.indexOf(b) < 0) throw new Error((msg || '') + `�
 function notHas(a, b, msg) { if (a.indexOf(b) >= 0) throw new Error((msg || '') + `不应出现 ${JSON.stringify(b)}`); }
 function jEq(a, b, msg) { eq(JSON.stringify(a), JSON.stringify(b), msg); }
 
-/* 🔴 切片一律用**版本无关**的锚点。
+/* <svg class="ic"><use href="#i-alert"/></svg> 切片一律用**版本无关**的锚点。
    写 '/* ====== v2.27.0 课程表数据模型' 这种带版本号的字面量当下没问题，
    但**下次发版**（OLDV 变成 v2.27.0）它就会被跟版脚本的 A-0 ③ 判成
    「版本锚点、跟版不会动它 ⇒ 静默失效」而中止。用标记词，不用版本号。 */
@@ -61,13 +61,13 @@ function segFrom(marker, endMarker) {
   const i = html.lastIndexOf('/*', k);
   const k2 = html.indexOf(endMarker, k);
   if (k2 < 0 || k2 <= i) throw new Error('找不到终点: ' + endMarker);
-  /* 🔴 终点必须退到**那个注释行的行首**，不能停在词上。
+  /* <svg class="ic"><use href="#i-alert"/></svg> 终点必须退到**那个注释行的行首**，不能停在词上。
      停在词上会留下一截未闭合的块注释起始符，而 JS 的块注释**不嵌套**
      ⇒ 它会一路吞到下一个注释结束符。症状分两种：
        ① 后面紧跟别的代码段时「静默吞掉下一段的头注释」——看着全绿，实则吃了暗亏；
        ② 单独切片时就地报 SyntaxError（_v21200_test.js 上就是这么炸的）。
 
-     ⚠️ 连带教训（本项目新踩）：**在自己写的注释里原样引用注释定界符，
+     <svg class="ic"><use href="#i-alert"/></svg> 连带教训（本项目新踩）：**在自己写的注释里原样引用注释定界符，
      会把自己的注释提前关掉**，后面的散文立刻变成代码。
      本文件第一次就是这么坏的：`segFrom` 上面那段说明里出现了
      「反引号 + 星号斜杠 + 反引号」的字面组合 ⇒ 注释在第 3 行就结束，
@@ -294,7 +294,7 @@ t('★ 都不中时返回空串（**不许硬塞一个色**，界面回落中性
 });
 t('先去掉所有空白再查（PDF 导入常带空格 / 全角空格）', () => {
   eq(api.tsSubjectGroup('语 文'), 'cul', '半角空格');
-  eq(api.tsSubjectGroup('语\u3000文'), 'cul', '全角空格');
+  eq(api.tsSubjectGroup('语　文'), 'cul', '全角空格');
 });
 t('tsGClass：无色时**不加** g- 类（不是加一个 g-undefined）', () => {
   eq(api.tsGClass('语文'), ' g-cul', '有色');
@@ -306,7 +306,7 @@ t('★ 色系不落盘：normSchedule 出来的 cells 里只有 s / t 两个键'
 });
 
 console.log('\n=== ④ msSchedule：整表取新（按表内 updatedAt） ===');
-/* ⚠️ 口径：smartMergeData 是 `st(merged, localData, remoteData, f.key)` ——
+/* <svg class="ic"><use href="#i-alert"/></svg> 口径：smartMergeData 是 `st(merged, localData, remoteData, f.key)` ——
    传进去的是**整份数据对象**（{schedule:{…}, students:[…]}），不是 schedule 本身。
    直接传 mkSchedule(...) 的话，函数里取 localData.schedule 得 undefined，
    三条断言会一起变成假绿（实测过：三条全报 Cannot read properties of undefined）。 */
@@ -367,7 +367,7 @@ t('★ NFKC：康熙部首（U+2F00 区）必须归一成真汉字', () => {
   /* 码位是实测出来的，**不要照着字形抄** —— 康熙部首区里
      U+2F00=一 / U+2F42=文 / U+2F47=日 / U+2FB3=音，
      照着「看着像哪个字」去标会标错（本项目第一次就标错成 U+2F02/U+2F2F，白跑一轮）。 */
-  const pairs = [['\u2F00', '\u4E00'], ['\u2F42', '\u6587'], ['\u2F47', '\u65E5'], ['\u2FB3', '\u97F3']];
+  const pairs = [['⼀', '一'], ['⽂', '文'], ['⽇', '日'], ['⾳', '音']];
   pairs.forEach(([bad, good]) => {
     ok(bad !== good, '前提：部首码位与真字必须不等（否则本断言是恒真的）');
     eq(bad.normalize('NFKC'), good, '前提：' + bad + ' 的 NFKC 就是 ' + good);
@@ -375,7 +375,7 @@ t('★ NFKC：康熙部首（U+2F00 区）必须归一成真汉字', () => {
   const got = api.tsPdfItems({ items: pairs.map(([bad], i) => ({ str: bad, transform: [1, 0, 0, 1, i * 10, 0], width: 8 })) })
                  .map(o => o.s);
   jEq(got, pairs.map(([, good]) => good), '部首 → 真字');
-  ok(!/[\u2E80-\u2FFF]/.test(got.join('')), '输出里不许残留任何一个部首码位');
+  ok(!/[⺀-⿿]/.test(got.join('')), '输出里不许残留任何一个部首码位');
 });
 t('tsPdfItems：丢弃纯空白项、去掉所有空白、带出 x/y/w', () => {
   const out = api.tsPdfItems({ items: [
@@ -408,7 +408,7 @@ t('tsPdfLines：按 y 聚行（容差 2pt），按 x 排词，词间距 >2.5pt �
 });
 t('★ 合成夹具整表：12 节 × 7 天逐格归位（含空格不落库）', () => {
   const fx = mkPdfItems();
-  /* ⚠️ tsBuildGrid 吃的是**已过 tsPdfItems** 的项（{s,x,y,w}），不是 pdf.js 原始项。
+  /* <svg class="ic"><use href="#i-alert"/></svg> tsBuildGrid 吃的是**已过 tsPdfItems** 的项（{s,x,y,w}），不是 pdf.js 原始项。
      tsHandlePdf 里就是 tsBuildGrid(tsPdfItems(tc))；直接喂原始项会一律报「找不到星期表头行」。 */
   const r = api.tsBuildGrid(api.tsPdfItems({ items: fx.items }));
   eq(r.err, null, 'err 应为 null');
@@ -425,7 +425,7 @@ t('★ 合成夹具整表：12 节 × 7 天逐格归位（含空格不落库）'
 /* ★★ 以下三条对着**老板真课表的实况**写：
      y=541.0「26级幼保2班」 / y=521.9 孤零零一行「星期」（x 落在节次列上方） / y=515.8 才是星期表头。
    老实现取「表头正上方最近一行」⇒ 课表名被写成「星期」。
-   ⚠️ 这三条是 v2.27.1 的热修闸：改动 title 选取规则前先让它们红一次。 */
+   <svg class="ic"><use href="#i-alert"/></svg> 这三条是 v2.27.1 的热修闸：改动 title 选取规则前先让它们红一次。 */
 t('★★ title：表头上方漂着的「星期」是表格家具，绝不许当班级名', () => {
   const I = (s, x, y, w) => ({ str: s, transform: [1, 0, 0, 1, x, y], width: w });
   const fx = mkPdfItems();
@@ -471,7 +471,7 @@ t('找不到 6 个以上星期表头 ⇒ 明确报错，不返回半成品', () 
 });
 t('节次列不足 6 个 ⇒ 明确报错（防止把一张普通 PDF 硬解成课表）', () => {
   const fx = mkPdfItems();
-  /* ⚠️ 这里必须真的**掉到 6 以下**：上一版只滤掉 6 个、正好剩 6 个，
+  /* <svg class="ic"><use href="#i-alert"/></svg> 这里必须真的**掉到 6 以下**：上一版只滤掉 6 个、正好剩 6 个，
      刚好满足 `periods.length < 6` 的边界 ⇒ err 仍是 null，断言白写。 */
   const kept = fx.items.filter(it => !/^第(5|6|7|8|9|10|11|12)节$/.test(it.str));
   const r = api.tsBuildGrid(api.tsPdfItems({ items: kept }));
@@ -586,7 +586,7 @@ t('★ 徽章字号 17px（老板两次反馈「不够大」，这是修后的�
 });
 /* ★★ 以下两条对着**真机实测的几何**立闸（v2.27.2 老板原话：
    「应该在这个区域内上下左右居中排版…不要紧贴着字体，稍微留一点空挡」）。
-   ⚠️ 断言里只写「CSS 文本 + 数值区间」，不写具体像素结果 —— 像素由 Edge 探针保。 */
+   <svg class="ic"><use href="#i-alert"/></svg> 断言里只写「CSS 文本 + 数值区间」，不写具体像素结果 —— 像素由 Edge 探针保。 */
 t('★★ 徽章上下左右居中：td 必须 line-height:0', () => {
   const td = blockOf(CSS_SEG, 'table.ts-tb td.gcell{');
   has(td, 'line-height:0', 'inline-block 的基线是它 margin-box 底边，td 的 strut 还占着 descent');
@@ -719,8 +719,8 @@ t('VER 取到了', () => ok(/^v\d+\.\d+\.\d+$/.test(VER), 'CACHE_NAME 里的版�
 t('四处活动标记与 CACHE_NAME 一致', () => {
   has(html, `<div class="login-version">${VER}</div>`);
   has(html, `<div class="sidebar-footer">${VER} · 班主任工作台</div>`);
-  has(html, `🏷️ ${VER}</span>`);
-  has(html, `📝 近版更新速览（${VER}）`);
+  has(html, `<svg class="ic"><use href="#i-tag"/></svg> ${VER}</span>`);
+  has(html, `<svg class="ic"><use href="#i-pen"/></svg> 近版更新速览（${VER}）`);
 });
 t('速览正文至少 1 条（本版：周表格 / 手动编辑 / PDF 导入）', () => {
   const i = html.indexOf('id="settingsReleaseNotes"');

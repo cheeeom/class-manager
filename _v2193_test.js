@@ -17,7 +17,7 @@ const html = fs.readFileSync('index.html', 'utf8').replace(/\r\n/g, '\n');
    normSchedule / scheduleHasContent。本套件只切了「合并段」，模型段不在切片里
    ⇒ 调用 msSchedule 的那一刻这两个自由标识符会落到 Node 全局，报 `xxx is not defined`
    （症状极像源码 bug，实际是沙箱不全）。按本项目既定口径补沙箱，**不动产品码**。
-   ⚠️ 本段说明刻意不写注释定界符的原样字面 —— 写了会把这段注释自己提前关掉。 */
+   <svg class="ic"><use href="#i-alert"/></svg> 本段说明刻意不写注释定界符的原样字面 —— 写了会把这段注释自己提前关掉。 */
 (function registerScheduleModel(){
   const k = html.indexOf('课程表数据模型');
   const i = html.lastIndexOf('/*', k);
@@ -91,7 +91,7 @@ function buildCatSaveNewItem() {
   els['catNameInput'] = { value: '上课讲话' };
   els['catScoreInput'] = { value: '-2' };
   const sandbox = new Function(
-    'state', 'document', 'flattenReasonCatalog', 'catDelUndo', 'closeModal', 'catRefresh', 'showToast',
+    'state', 'document', 'flattenReasonCatalog', 'catDelUndo', 'closeModal', 'catRefresh', 'showToast', 'catDirSign',
     extractFnSource('catSaveNewItem') + '\nreturn catSaveNewItem;'
   );
   return sandbox(
@@ -106,7 +106,13 @@ function buildCatSaveNewItem() {
       delete state.catDeletedAt[key];
       state.catRevived[key] = Date.now();
     },
-    () => {}, () => {}, () => {}
+    () => {}, () => {}, () => {},
+    function (dir) {   // 与 index.html 的 catDirSign 同源：加分 +1 / 扣分-减分 -1 / 其他 0
+      const t = String(dir == null ? '' : dir);
+      if (t === '加分') return 1;
+      if (t === '扣分' || t === '减分') return -1;
+      return 0;
+    }
   );
 }
 function extractFnSource(name) {
@@ -229,7 +235,7 @@ t('openReasonGroupModal 新增大类含 dirs revive', () => {
 t('版本标记统一 v2.18.13', () => {
   has(html, '<div class="login-version">' + V + '</div>', '登录页');
   has(html, '<div class="sidebar-footer">' + V + ' · 班主任工作台</div>', '侧栏');
-  has(html, '🏷️ ' + V + '</span>', '设置徽标');
+  has(html, '<svg class="ic"><use href="#i-tag"/></svg> ' + V + '</span>', '设置徽标');
   has(fs.readFileSync('sw.js', 'utf8').replace(/\r\n/g, '\n'), "CACHE_NAME = 'class-manager-" + V + "'", 'SW');
 });
 t('近版更新速览含新条', () => {

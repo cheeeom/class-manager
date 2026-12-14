@@ -19,10 +19,10 @@ const sw = fs.readFileSync(path.join(DIR, 'sw.js'), 'utf8').replace(/\r\n/g, '\n
 let pass = 0, fail = 0;
 const failures = [];
 function log(ok, msg) {
-  if (ok) { pass++; console.log('  \u2713 ' + msg); }
-  else { fail++; failures.push(msg); console.log('  \u2717 ' + msg); }
+  if (ok) { pass++; console.log('  ✓ ' + msg); }
+  else { fail++; failures.push(msg); console.log('  ✗ ' + msg); }
 }
-function has(t, s, msg) { log(String(t).indexOf(s) >= 0, msg + (String(t).indexOf(s) >= 0 ? '' : '\u300c缺 ' + JSON.stringify(String(s).slice(0, 60)) + '\u300d')); }
+function has(t, s, msg) { log(String(t).indexOf(s) >= 0, msg + (String(t).indexOf(s) >= 0 ? '' : '「缺 ' + JSON.stringify(String(s).slice(0, 60)) + '」')); }
 function notHas(t, s, msg) { log(String(t).indexOf(s) < 0, msg + (String(t).indexOf(s) < 0 ? '' : '\u300c不该有 ' + JSON.stringify(String(s).slice(0, 60)) + '\u300d')); }
 function eq(a, b, msg) { log(a === b, (msg || '') + '（期望 ' + JSON.stringify(b) + '，实得 ' + JSON.stringify(a) + '）'); }
 function ok(c, msg) { log(!!c, msg); }
@@ -55,9 +55,9 @@ ok(!!mVer, 'sw.js 能解出版本号');
 const ver = mVer ? mVer[1] : '?';
 console.log('    （当前版本 ' + ver + '）');
 has(html, '<div class="login-version">' + ver + '</div>', '登录页版本与 CACHE_NAME 一致');
-has(html, '<div class="sidebar-footer">' + ver + ' \u00b7 \u73ed\u4e3b\u4efb\u5de5\u4f5c\u53f0</div>', '侧栏版本与 CACHE_NAME 一致');
-has(html, '\ud83c\udff7\ufe0f ' + ver + '</span>', '设置徽标版本与 CACHE_NAME 一致');
-has(html, '\u8fd1\u7248\u66f4\u65b0\u901f\u89c8\uff08' + ver + '\uff09', '速览标题版本与 CACHE_NAME 一致');
+has(html, '<div class="sidebar-footer">' + ver + ' · 班主任工作台</div>', '侧栏版本与 CACHE_NAME 一致');
+has(html, '<svg class="ic"><use href="#i-tag"/></svg> ' + ver + '</span>', '设置徽标版本与 CACHE_NAME 一致');
+has(html, '近版更新速览（' + ver + '）', '速览标题版本与 CACHE_NAME 一致');
 // 「近版更新速览」按维护约定是【整体替换】（只留最新一版，不做追加）——
 // 所以这里刻意不钉某一版的文案：钉了就等于每次发版都要回来改这三行。
 // 改为钉「结构不变式」：标题版本已与 CACHE_NAME 对齐（上一条），正文确实有 ≥3 条条目。
@@ -115,7 +115,7 @@ ok(SEAT_SLICE.indexOf('function setSeatClosed(row, col, closed){') >= 0, '切片
   const r = sb.api.setSeatClosed(1, 2, true);
   eq(r, true, 'setSeatClosed 返回已生效');
   eq(sb.api.isSeatClosed(1, 2), true, '该格已标记为关闭');
-  eq(sb.st.seating.seats.length, 0, '\u2605 座位上的人被自动移出（老板确认版语义）');
+  eq(sb.st.seating.seats.length, 0, '★ 座位上的人被自动移出（老板确认版语义）');
   eq(sb.st.seating.closed.join(','), '1-2', 'closed 记录 1-2');
 }
 {
@@ -150,7 +150,7 @@ ok(SEAT_SLICE.indexOf('function setSeatClosed(row, col, closed){') >= 0, '切片
   eq(sb.calls.renders, 0, '不重绘');
   eq(sb.calls.confirms.length, 0, '不弹确认');
   eq(sb.calls.toasts[0].k, 'info', '给 info 提示');
-  has(sb.calls.toasts[0].m, '\u5173\u95ed\u6a21\u5f0f', '提示里指明要去关闭模式');
+  has(sb.calls.toasts[0].m, '关闭模式', '提示里指明要去关闭模式');
 }
 {
   // 关闭模式开着：点已关闭的格子直接开回来（无需确认，纯回退）
@@ -166,10 +166,10 @@ ok(SEAT_SLICE.indexOf('function setSeatClosed(row, col, closed){') >= 0, '切片
   // 未关闭 + 关闭模式关着 → 只提示，不动数据
   const sb = seatSandbox({ mode: false });
   sb.api.seatClosePick(0, 0);
-  eq(sb.calls.saves, 0, '\u2605 非关闭模式下点空座位不写盘');
+  eq(sb.calls.saves, 0, '★ 非关闭模式下点空座位不写盘');
   eq(sb.st.seating.closed.length, 0, '也不标记关闭');
   eq(sb.calls.toasts[0].k, 'info', '给 info 提示');
-  has(sb.calls.toasts[0].m, '\u5173\u95ed\u6a21\u5f0f', '提示里指明要去关闭模式');
+  has(sb.calls.toasts[0].m, '关闭模式', '提示里指明要去关闭模式');
 }
 {
   // 未关闭 + 关闭模式开着 + confirm=true → 关闭
@@ -177,11 +177,11 @@ ok(SEAT_SLICE.indexOf('function setSeatClosed(row, col, closed){') >= 0, '切片
   sb.api.seatClosePick(0, 1);
   eq(sb.calls.confirms.length, 1, '弹一次确认');
   has(sb.calls.confirms[0], 'R1C2', '确认文案带坐标（人看得懂）');
-  has(sb.calls.confirms[0], '\u674e\u56db', '确认文案点名要移出谁');
+  has(sb.calls.confirms[0], '李四', '确认文案点名要移出谁');
   eq(sb.st.seating.closed.join(','), '0-1', '已关闭');
   eq(sb.st.seating.seats.length, 0, '人已移出');
   eq(sb.calls.saves, 1, '写盘一次');
-  has(sb.calls.toasts[0].m, '\u674e\u56db', '成功提示里回执被移出的人');
+  has(sb.calls.toasts[0].m, '李四', '成功提示里回执被移出的人');
 }
 {
   // confirm=false → 完全不动
@@ -238,9 +238,9 @@ function pickSandbox(o) {
   sb.api.autoSeat('credit');
   const at = function (r, c) { const s = sb.st.seating.seats.filter(function (x) { return x.row === r && x.col === c; })[0]; return s ? s.studentId : null; };
   eq(at(0, 0), 1, '学分高的排到第一个可用格');
-  eq(at(0, 1), null, '\u2605 关闭的格子没有被排入任何人');
+  eq(at(0, 1), null, '★ 关闭的格子没有被排入任何人');
   eq(at(0, 2), 2, '第二个人顺延到下一个可用格');
-  has(sb.calls.confirms[0], '\u5173\u95ed\u7684\u5ea7\u4f4d', '确认文案里说明了跳过了几个关闭座位');
+  has(sb.calls.confirms[0], '关闭的座位', '确认文案里说明了跳过了几个关闭座位');
 }
 {
   // 全部空位都被关掉 → 报错且不写盘（而不是静默成功）
@@ -248,13 +248,13 @@ function pickSandbox(o) {
   sb.api.autoSeat('random');
   eq(sb.calls.saves, 0, '无可用空位 → 不写盘');
   eq(sb.calls.toasts[0].k, 'error', '报错');
-  has(sb.calls.toasts[0].m, '\u5df2\u5173\u95ed', '错误提示里点出是座位被关了');
+  has(sb.calls.toasts[0].m, '已关闭', '错误提示里点出是座位被关了');
 }
 {
   // 拖到关闭的格子 → 不接收（原地不动、不写盘）
   const sb = pickSandbox({ students: [{ id: 1, name: 'A' }], cols: 3, rows: 1, seats: [{ row: 0, col: 0, studentId: 1 }], closed: ['0-1'] });
   sb.api.seatDrop(0, 0, 0, 1);
-  eq(sb.st.seating.seats.length, 1, '\u2605 落点是关闭格 → 座位数不变');
+  eq(sb.st.seating.seats.length, 1, '★ 落点是关闭格 → 座位数不变');
   eq(sb.st.seating.seats[0].row * 10 + sb.st.seating.seats[0].col, 0, '学生仍停在第 1 格');
   eq(sb.calls.saves, 0, '不写盘');
   eq(sb.calls.toasts.length, 0, '不提示（静默拒绝，不当成一次操作）');
@@ -305,18 +305,18 @@ has(html, '.seat.closed{', '关闭格样式就位');
 has(html, '.seat-close-banner{', '关闭横幅样式就位');
 has(html, 'id="seatCloseBanner"', '关闭横幅节点就位');
 has(html, 'id="seatCloseToggleBtn"', '工具栏开关按钮就位');
-ok(html.indexOf('id="seatCloseBanner"') < html.indexOf('id="seatingScroll"'), '\u2605 横幅在 #seatingGrid 之外（网格重画抹不掉它）');
+ok(html.indexOf('id="seatCloseBanner"') < html.indexOf('id="seatingScroll"'), '★ 横幅在 #seatingGrid 之外（网格重画抹不掉它）');
 has(html, 'function toggleSeatCloseMode(){', '有模式切换函数');
 has(html, 'function closeAllSeats(){', '有全部关闭');
 has(html, 'function openAllSeats(){', '有全部开启');
 // v2.29.1 收紧：横幅只在关闭模式里出现（退出模式后不再常驻）
-has(html, "bar.style.display = seatCloseMode ? '' : 'none';", '\u2605 横幅显隐只看 seatCloseMode（v2.29.1）');
+has(html, "bar.style.display = seatCloseMode ? '' : 'none';", '★ 横幅显隐只看 seatCloseMode（v2.29.1）');
 notHas(html, "seatCloseMode || n > 0", '旧的常驻显隐条件已移除');
 
 // ============================================================
 console.log('\n【4】走读生：候选口径 + 登记/取消（真跑）');
 // ============================================================
-const DORM_SLICE = sliceFrom("const DAY_TAG = '\u8d70\u8bfb';", 'function isDayBoarding(');
+const DORM_SLICE = sliceFrom("const DAY_TAG = '走读';", 'function isDayBoarding(');
 function dormSandbox(students, checkedIds) {
   const calls = { saves: 0, renders: 0, toasts: [], closedModals: [] };
   const st = { students: students.map(function (s) { return Object.assign({}, s, { tags: (s.tags || []).slice() }); }) };
@@ -340,36 +340,36 @@ function dormSandbox(students, checkedIds) {
 }
 {
   const sb = dormSandbox([
-    { id: 1, name: '\u5f20\u4e09', sid: 'S001', tags: [] },
-    { id: 2, name: '\u674e\u56db', sid: 'S002', tags: ['6\u680b-801\u5ba4'] },
-    { id: 3, name: '\u738b\u4e94', sid: 'S003', tags: ['\u8d70\u8bfb'] },
-    { id: 4, name: '\u8d75\u516d', sid: 'S004', tags: ['\u5bdd\u5ba4\u957f'] }
+    { id: 1, name: '张三', sid: 'S001', tags: [] },
+    { id: 2, name: '李四', sid: 'S002', tags: ['6栋-801室'] },
+    { id: 3, name: '王五', sid: 'S003', tags: ['走读'] },
+    { id: 4, name: '赵六', sid: 'S004', tags: ['寝室长'] }
   ]);
   const pool = sb.api.dayBoardingCands('').map(function (s) { return s.id; });
-  eq(pool.join(','), '1,4', '\u2605 候选只列「没寝室号且没走读」的学生');
+  eq(pool.join(','), '1,4', '★ 候选只列「没寝室号且没走读」的学生');
   eq(sb.api.dayBoardingCands('S004').length, 1, '可按学号搜到');
-  eq(sb.api.dayBoardingCands('\u8d75\u516d').length, 1, '可按姓名搜到');
-  eq(sb.api.dayBoardingCands('\u674e\u56db').length, 0, '有寝室的学生搜不到（口径一致）');
+  eq(sb.api.dayBoardingCands('赵六').length, 1, '可按姓名搜到');
+  eq(sb.api.dayBoardingCands('李四').length, 0, '有寝室的学生搜不到（口径一致）');
 }
 {
   // 登记：勾 1、4 → 两个都挂上走读
   const sb = dormSandbox([
     { id: 1, name: 'A', sid: 'S001', tags: [] },
-    { id: 4, name: 'D', sid: 'S004', tags: ['\u5bdd\u5ba4\u957f'] }
+    { id: 4, name: 'D', sid: 'S004', tags: ['寝室长'] }
   ], [1, 4]);
   sb.api.confirmDayBoardingAdd();
   eq(sb.api.isDayBoarding(sb.st.students[0]), true, '第 1 人成为走读生');
   eq(sb.api.isDayBoarding(sb.st.students[1]), true, '第 2 人成为走读生');
-  ok(sb.st.students[1].tags.indexOf('\u5bdd\u5ba4\u957f') >= 0, '原有其它标签不受影响');
+  ok(sb.st.students[1].tags.indexOf('寝室长') >= 0, '原有其它标签不受影响');
   eq(sb.calls.saves, 1, '写盘一次');
   eq(sb.calls.renders, 1, '重绘寝室页');
-  has(sb.calls.toasts[0].m, '2 \u540d', '提示登记人数');
+  has(sb.calls.toasts[0].m, '2 名', '提示登记人数');
 }
 {
   // 兜底：候选外还带寝室号（脏数据）→ 登记时顺手摘掉，绝不制造「又住校又走读」
-  const sb = dormSandbox([{ id: 9, name: 'X', sid: 'S009', tags: ['6\u680b-802\u5ba4'] }], [9]);
+  const sb = dormSandbox([{ id: 9, name: 'X', sid: 'S009', tags: ['6栋-802室'] }], [9]);
   sb.api.confirmDayBoardingAdd();
-  eq(sb.api.dormNoOf(sb.st.students[0]), '', '\u2605 寝室号标签被摘掉');
+  eq(sb.api.dormNoOf(sb.st.students[0]), '', '★ 寝室号标签被摘掉');
   eq(sb.api.isDayBoarding(sb.st.students[0]), true, '走读标签已挂上');
 }
 {
@@ -381,10 +381,10 @@ function dormSandbox(students, checkedIds) {
 }
 {
   // 取消走读
-  const sb = dormSandbox([{ id: 1, name: 'A', sid: 'S001', tags: ['\u8d70\u8bfb', '\u5bdd\u5ba4\u957f'] }]);
+  const sb = dormSandbox([{ id: 1, name: 'A', sid: 'S001', tags: ['走读', '寝室长'] }]);
   sb.api.cancelDayBoarding(1);
   eq(sb.api.isDayBoarding(sb.st.students[0]), false, '走读标签被摘掉');
-  ok(sb.st.students[0].tags.indexOf('\u5bdd\u5ba4\u957f') >= 0, '其它标签保留');
+  ok(sb.st.students[0].tags.indexOf('寝室长') >= 0, '其它标签保留');
   eq(sb.calls.saves, 1, '写盘一次');
 }
 has(html, 'onclick="openDayBoardingAddModal()"', '寝室页工具栏有「添加走读生」入口');
@@ -410,30 +410,30 @@ function ccPosSandbox(positions) {
   const all = sb.api.committeeAllPositions();
   eq(all.length, 8, '没有自定义时 = 常设 8 岗');
   eq(all.every(function (c) { return c.builtin === true; }).toString(), 'true', '常设岗都带 builtin 标记');
-  eq(sb.api.committeePosByKey('banzhang').title, '\u73ed\u957f', '能按 key 取到岗');
+  eq(sb.api.committeePosByKey('banzhang').title, '班长', '能按 key 取到岗');
   eq(CC_ARR.length, 8, 'committeeConfig 常量本身仍是 8 条（_v290 硬断言）');
 }
 {
-  const custom = { key: 'pos1', title: '\u7535\u6559\u59d4\u5458', tag: '\u7535\u6559\u59d4\u5458', count: '1\u4eba', desc: '\u7ba1\u73ed\u7ea7\u7535\u8111\u4e0e\u6295\u5f71', color: 'teal' };
+  const custom = { key: 'pos1', title: '电教委员', tag: '电教委员', count: '1人', desc: '管班级电脑与投影', color: 'teal' };
   const sb = ccPosSandbox([custom]);
   const all = sb.api.committeeAllPositions();
   eq(all.length, 9, '加一条 → 9 张卡');
-  eq(all[8].title, '\u7535\u6559\u59d4\u5458', '自定义职位排在常设岗之后');
+  eq(all[8].title, '电教委员', '自定义职位排在常设岗之后');
   eq(!!all[8].builtin, false, '自定义职位不带 builtin（渲染成可删除）');
-  // ⚠️ 关键：不许污染常量
-  eq(CC_ARR.length, 8, '\u2605 committeeConfig 常量没被自定义项污染');
+  // <svg class="ic"><use href="#i-alert"/></svg> 关键：不许污染常量
+  eq(CC_ARR.length, 8, '★ committeeConfig 常量没被自定义项污染');
 }
 {
   // 覆盖同 key 的常设岗 → 数量不变，内容取覆盖值，仍算常设（可改职责但不可删）
-  const sb = ccPosSandbox([{ key: 'xuexi', title: '\u5b66\u4e60\u59d4\u5458', tag: '\u5b66\u4e60\u59d4\u5458', count: '2\u4eba', desc: '\u6539\u5199\u8fc7\u7684\u804c\u8d23' }]);
+  const sb = ccPosSandbox([{ key: 'xuexi', title: '学习委员', tag: '学习委员', count: '2人', desc: '改写过的职责' }]);
   const all = sb.api.committeeAllPositions();
   eq(all.length, 8, '覆盖同 key 不新增卡片');
   const x = sb.api.committeePosByKey('xuexi');
-  eq(x.count, '2\u4eba', '职数取覆盖值');
-  eq(x.desc, '\u6539\u5199\u8fc7\u7684\u804c\u8d23', '职责取覆盖值');
+  eq(x.count, '2人', '职数取覆盖值');
+  eq(x.desc, '改写过的职责', '职责取覆盖值');
   eq(x.color, CC_ARR[3].color, '没给 color 时沿用常设岗的颜色');
   eq(x.builtin, true, '仍是常设岗（带 builtin 标记，界面显示为默认岗位）');
-  eq(CC_ARR[3].count, '1\u4eba', '\u2605 常量里的原值没被改写');
+  eq(CC_ARR[3].count, '1人', '★ 常量里的原值没被改写');
 }
 {
   // hidden 的过滤（虽然本版 UI 不产出 hidden，逻辑要能兜住脏数据）
@@ -483,62 +483,62 @@ function syncSandbox(students, committee, committeePos) {
   const st = { students: students.map(function (s) { return { id: s.id, tags: (s.tags || []).slice() }; }), committee: committee, committeePos: committeePos };
   const api = new Function('state', 'committeeConfig', 'COMMITTEE_TAG', 'COMMITTEE_POSITION_TAGS',
     SYNC_SRC + '\nreturn { syncCommitteeTags: syncCommitteeTags, state: state };'
-  )(st, CC_ARR, '\u73ed\u59d4', CC_ARR.map(function (c) { return c.tag; }));
+  )(st, CC_ARR, '班委', CC_ARR.map(function (c) { return c.tag; }));
   return api;
 }
 {
   // ★ 零自定义（committeePos 缺省）——必须与 v2.20.10（_v290 的行为级断言）逐字等价
   const api = syncSandbox([{ id: 1, name: 'A', tags: [] }], { banzhang: 1 }, undefined);
   api.syncCommitteeTags();
-  eq(api.state.students[0].tags.slice().sort().join(','), ['\u73ed\u59d4', '\u73ed\u957f'].sort().join(','), '\u2605 committeePos 缺省时行为与旧版一致（任班长 → 两个标签）');
+  eq(api.state.students[0].tags.slice().sort().join(','), ['班委', '班长'].sort().join(','), '★ committeePos 缺省时行为与旧版一致（任班长 → 两个标签）');
 }
 {
-  const api = syncSandbox([{ id: 1, name: 'A', tags: ['\u56e2\u652f\u4e66', '\u73ed\u59d4'] }], { fubanzhang: 1 }, undefined);
+  const api = syncSandbox([{ id: 1, name: 'A', tags: ['团支书', '班委'] }], { fubanzhang: 1 }, undefined);
   api.syncCommitteeTags();
-  eq(api.state.students[0].tags.slice().sort().join(','), ['\u526f\u73ed\u957f', '\u73ed\u59d4'].sort().join(','), '旧「团支书」仍会被清掉');
+  eq(api.state.students[0].tags.slice().sort().join(','), ['副班长', '班委'].sort().join(','), '旧「团支书」仍会被清掉');
 }
 {
-  const api = syncSandbox([{ id: 1, name: 'A', tags: ['6\u680b-802\u5ba4', '\u8d70\u8bfb', '\u8bfe\u4ee3\u8868'] }], { banzhang: 1 }, undefined);
+  const api = syncSandbox([{ id: 1, name: 'A', tags: ['6栋-802室', '走读', '课代表'] }], { banzhang: 1 }, undefined);
   api.syncCommitteeTags();
-  ['6\u680b-802\u5ba4', '\u8d70\u8bfb', '\u8bfe\u4ee3\u8868'].forEach(function (t) {
+  ['6栋-802室', '走读', '课代表'].forEach(function (t) {
     ok(api.state.students[0].tags.indexOf(t) >= 0, '非班委标签不被误删：' + t);
   });
 }
 {
   // ★ 有自定义：任命自定义职位 → 自动挂它的标签
-  const pos = [{ key: 'posA', title: '\u7535\u6559\u59d4\u5458', tag: '\u7535\u6559\u59d4\u5458', count: '1\u4eba', desc: 'x' }];
+  const pos = [{ key: 'posA', title: '电教委员', tag: '电教委员', count: '1人', desc: 'x' }];
   const api = syncSandbox([{ id: 1, name: 'A', tags: [] }], { posA: 1 }, pos);
   api.syncCommitteeTags();
-  eq(api.state.students[0].tags.slice().sort().join(','), ['\u73ed\u59d4', '\u7535\u6559\u59d4\u5458'].sort().join(','), '\u2605 自定义职位任命后自动打标签');
+  eq(api.state.students[0].tags.slice().sort().join(','), ['班委', '电教委员'].sort().join(','), '★ 自定义职位任命后自动打标签');
 }
 {
   // ★ 删掉自定义职位 → 残留标签被摘掉（清理集合要认识「曾经的」自定义标签）
-  const pos = [{ key: 'posA', title: '\u7535\u6559\u59d4\u5458', tag: '\u7535\u6559\u59d4\u5458', hidden: true }];
-  const api = syncSandbox([{ id: 1, name: 'A', tags: ['\u7535\u6559\u59d4\u5458', '\u73ed\u59d4'] }], { posA: null }, pos);
+  const pos = [{ key: 'posA', title: '电教委员', tag: '电教委员', hidden: true }];
+  const api = syncSandbox([{ id: 1, name: 'A', tags: ['电教委员', '班委'] }], { posA: null }, pos);
   api.syncCommitteeTags();
-  eq(api.state.students[0].tags.length, 0, '\u2605 职位删掉（墓碑）后残留标签被摘干净');
+  eq(api.state.students[0].tags.length, 0, '★ 职位删掉（墓碑）后残留标签被摘干净');
 }
 {
   // 删除动作本身：必须走墓碑，否则清理集合会「失忆」
   const del = braceFn('deleteCommitteePos');
-  has(del, '{ hidden:true }', '\u2605 删除职位写成墓碑（保留 tag 供标签清理）');
+  has(del, '{ hidden:true }', '★ 删除职位写成墓碑（保留 tag 供标签清理）');
   notHas(del, 'filter(c=>c.key!==key)', '删除职位不再真删（真删 = 标签没人认领）');
-  has(braceFn('saveCommitteePos'), 'tomb.key', '\u2605 同名职位重新新增时按原 key 复活墓碑');
+  has(braceFn('saveCommitteePos'), 'tomb.key', '★ 同名职位重新新增时按原 key 复活墓碑');
 }
 {
   // ★ 改常设岗的名字 → 旧标签被摘、新标签挂上
-  const pos = [{ key: 'banzhang', title: '\u73ed\u7ea7\u8d1f\u8d23\u4eba', tag: '\u73ed\u7ea7\u8d1f\u8d23\u4eba', count: '1\u4eba', desc: 'x' }];
-  const api = syncSandbox([{ id: 1, name: 'A', tags: ['\u73ed\u957f', '\u73ed\u59d4'] }], { banzhang: 1 }, pos);
+  const pos = [{ key: 'banzhang', title: '班级负责人', tag: '班级负责人', count: '1人', desc: 'x' }];
+  const api = syncSandbox([{ id: 1, name: 'A', tags: ['班长', '班委'] }], { banzhang: 1 }, pos);
   api.syncCommitteeTags();
-  eq(api.state.students[0].tags.slice().sort().join(','), ['\u73ed\u59d4', '\u73ed\u7ea7\u8d1f\u8d23\u4eba'].sort().join(','), '\u2605 改名后旧标签被摘、新标签生效');
+  eq(api.state.students[0].tags.slice().sort().join(','), ['班委', '班级负责人'].sort().join(','), '★ 改名后旧标签被摘、新标签生效');
 }
 {
   // 幂等：连跑两次不产生重复标签
-  const pos = [{ key: 'posA', title: '\u52b3\u52a8\u59d4\u5458', tag: '\u52b3\u52a8\u59d4\u5458', count: '1\u4eba', desc: 'x' }];
+  const pos = [{ key: 'posA', title: '劳动委员', tag: '劳动委员', count: '1人', desc: 'x' }];
   const api = syncSandbox([{ id: 1, name: 'A', tags: [] }], { posA: 1 }, pos);
   api.syncCommitteeTags(); api.syncCommitteeTags();
-  eq(api.state.students[0].tags.filter(function (t) { return t === '\u52b3\u52a8\u59d4\u5458'; }).length, 1, '幂等：标签不重复');
-  eq(api.state.students[0].tags.filter(function (t) { return t === '\u73ed\u59d4'; }).length, 1, '幂等：「班委」不重复');
+  eq(api.state.students[0].tags.filter(function (t) { return t === '劳动委员'; }).length, 1, '幂等：标签不重复');
+  eq(api.state.students[0].tags.filter(function (t) { return t === '班委'; }).length, 1, '幂等：「班委」不重复');
 }
 
 // ============================================================
@@ -547,9 +547,9 @@ console.log('\n【6】既有契约不许破（_v2185 / _v2189 / _v2196 / _v2172 
 eq(cnt(html, 'data-seat-row="'), 2, 'data-seat-row=" 仍恰好 2 处（_v2189）');
 eq(cnt(html, 'data-seat-col="'), 2, 'data-seat-col=" 仍恰好 2 处');
 eq(cnt(html, 'onpointerdown="seatPointerDown(event,'), 2, 'onpointerdown 仍恰好 2 处');
-eq(cnt(html, '\u4e0d\u52a8\u5df2\u6392\u5ea7\u4f4d\uff09"'), 3, '三个排座按钮的 title 仍 3 处');
+eq(cnt(html, '不动已排座位）"'), 3, '三个排座按钮的 title 仍 3 处');
 eq(cnt(html, 'defaultSeating()'), 3, 'defaultSeating() 调用次数仍 3（_v2188）');
-has(html, "state.seating.seats = [];\n  saveData();\n  renderSeating();\n  showToast('\u5df2\u6e05\u7a7a\u5ea7\u4f4d','info');", '清空座位那 5 行逐字未动（_v2189）');
+has(html, "state.seating.seats = [];\n  saveData();\n  renderSeating();\n  showToast('已清空座位','info');", '清空座位那 5 行逐字未动（_v2189）');
 has(html, '.seat.occupied{cursor:grab}', '拖拽抓手光标仍在');
 has(html, 'function saveSeatLayoutInline(){', 'saveSeatLayoutInline 仍在');
 has(html, 'function seatScrollCancel(){', 'v2.20.9 的「容器已滚动即放弃长按」仍在');
@@ -559,7 +559,7 @@ notHas(html, 'data-seat-mode', '旧 seatMode DOM 标记没复活');
 notHas(html, 'function seatDragStart(', '没引入死代码 seatDragStart');
 // 座位辅助函数不许挤进 _v2196 的「DAY_TAG → isDayBoarding」切片（否则抽出会缺依赖）
 {
-  const seg = sliceFrom("const DAY_TAG = '\u8d70\u8bfb';", 'function isDayBoarding(');
+  const seg = sliceFrom("const DAY_TAG = '走读';", 'function isDayBoarding(');
   notHas(seg, 'seatClose', '\u2605 DAY_TAG → isDayBoarding 区段里没有塞入关闭座位代码');
   notHas(seg, 'seatKey', '同上（seatKey 不在切片内）');
 }
@@ -575,7 +575,7 @@ notHas(html, 'function seatDragStart(', '没引入死代码 seatDragStart');
   ];
   const bad = html.split('\n').filter(function (l) { return /^function [A-Za-z0-9_]+\([^)]*\)\{.*\}\s*\/\//.test(l); });
   const news = bad.filter(function (l) { return !LEGACY.some(function (p) { return l.indexOf(p) === 0; }); });
-  eq(news.length, 0, '\u2605 新增代码里没有「单行函数 + 行尾 // 注释」这种会炸 eval 的写法' + (news.length ? '：' + news[0].slice(0, 90) : ''));
+  eq(news.length, 0, '★ 新增代码里没有「单行函数 + 行尾 // 注释」这种会炸 eval 的写法' + (news.length ? '：' + news[0].slice(0, 90) : ''));
   eq(bad.length, LEGACY.length, '豁免单跟实际同步（只剩 v2.20.10 之前的 6 处遗留，修掉一处要同步删一行）');
   const evaled = ['defaultSeating', 'pad2', 'mergeTsMap', 'cloneCatDeleted', 'catTombReviveFilter',
     'applyCatTombstones', 'flattenReasonCatalog', 'cloneReasonCatalog', 'mergeReasonCatalog',
@@ -584,11 +584,11 @@ notHas(html, 'function seatDragStart(', '没引入死代码 seatDragStart');
   const hit = evaled.filter(function (n) {
     return LEGACY.some(function (p) { return p.indexOf('function ' + n + '(') === 0; });
   });
-  eq(hit.join(','), '', '\u2605 豁免单里没有任何被 oneLine / extractFn 抽取的函数');
+  eq(hit.join(','), '', '★ 豁免单里没有任何被 oneLine / extractFn 抽取的函数');
 }
 
 // ============================================================
 console.log('\n' + '\u2500'.repeat(34));
 console.log('通过 ' + pass + ' 项，失败 ' + fail + ' 项');
-if (fail) { console.log('\n失败清单：'); failures.forEach(function (m) { console.log('  \u00b7 ' + m); }); }
+if (fail) { console.log('\n失败清单：'); failures.forEach(function (m) { console.log('  · ' + m); }); }
 process.exit(fail ? 1 : 0);

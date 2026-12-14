@@ -14,11 +14,11 @@ const sw = fs.readFileSync(path.join(DIR, 'sw.js'), 'utf8').replace(/\r\n/g, '\n
 
 let pass = 0, fail = 0;
 function assert(cond, msg) {
-  if (cond) { pass++; console.log('  \u2713 ' + msg); }
-  else { fail++; console.log('  \u2717 ' + msg); }
+  if (cond) { pass++; console.log('  ✓ ' + msg); }
+  else { fail++; console.log('  ✗ ' + msg); }
 }
-function has(t, s, msg) { assert(t.indexOf(s) >= 0, msg + ' \u300c' + s.slice(0, 46) + '\u300d'); }
-function eq(a, b, msg) { assert(a === b, msg + '\uff08实得 ' + a + '，期望 ' + b + '\uff09'); }
+function has(t, s, msg) { assert(t.indexOf(s) >= 0, msg + ' 「' + s.slice(0, 46) + '」'); }
+function eq(a, b, msg) { assert(a === b, msg + '（实得 ' + a + '，期望 ' + b + '）'); }
 
 // ============================================================
 // ① 静态断言
@@ -29,9 +29,9 @@ assert(!!m, 'sw.js 能解出版本号');
 const ver = m[1];
 console.log('    （当前版本 ' + ver + '）');
 has(html, '<div class="login-version">' + ver + '</div>', '登录页版本与 CACHE_NAME 一致');
-has(html, '<div class="sidebar-footer">' + ver + ' \u00b7 \u73ed\u4e3b\u4efb\u5de5\u4f5c\u53f0</div>', '侧栏版本与 CACHE_NAME 一致');
-has(html, '\ud83c\udff7\ufe0f ' + ver + '</span>', '设置徽标版本与 CACHE_NAME 一致');
-has(html, '\u8fd1\u7248\u66f4\u65b0\u901f\u89c8\uff08' + ver + '\uff09', '速览标题版本与 CACHE_NAME 一致');
+has(html, '<div class="sidebar-footer">' + ver + ' · 班主任工作台</div>', '侧栏版本与 CACHE_NAME 一致');
+has(html, '<svg class="ic"><use href="#i-tag"/></svg> ' + ver + '</span>', '设置徽标版本与 CACHE_NAME 一致');
+has(html, '近版更新速览（' + ver + '）', '速览标题版本与 CACHE_NAME 一致');
 
 console.log('\n【2】手机端布局：不再压成 4 列，改成横向滚动看全');
 assert(html.indexOf('grid-template-columns:repeat(4,1fr) !important') < 0,
@@ -57,8 +57,8 @@ assert(html.indexOf('setTimeout(seatDragActivate, 200)') < 0, '写死的 200ms �
 has(html, 'function seatScrollCancel(){', '有「容器已滚动即放弃长按」的兜底函数');
 has(html, "window.addEventListener('scroll', seatScrollCancel, true)", '以捕获方式监听（能收到元素级滚动）');
 has(html, "window.removeEventListener('scroll', seatScrollCancel, true)", '清理时注销，不泄漏监听');
-assert(html.indexOf('\u89e6\u5c4f\u8bf7\u957f\u6309\u7ea6 0.2 \u79d2\u540e\u62d6\u52a8') < 0, '旧提示文案（0.2 秒）已清除');
-has(html, '\u957f\u6309\u7ea6 0.5 \u79d2', '提示文案已改为 0.5 秒');
+assert(html.indexOf('触屏请长按约 0.2 秒后拖动') < 0, '旧提示文案（0.2 秒）已清除');
+has(html, '长按约 0.5 秒', '提示文案已改为 0.5 秒');
 
 // ============================================================
 // ② 真跑：列模板表达式

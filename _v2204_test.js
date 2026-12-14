@@ -133,7 +133,7 @@ t('index.html 主 <script> 块可被完整编译', () => {
 t('四处跟版 ' + V + '（登录页 / 侧栏 / 设置徽标 / SW CACHE_NAME）', () => {
   has(html, '<div class="login-version">' + V + '</div>', '登录页未跟版');
   has(html, '<div class="sidebar-footer">' + V + ' · 班主任工作台</div>', '侧栏未跟版');
-  has(html, '🏷️ ' + V + '</span>', '设置徽标未跟版');
+  has(html, '<svg class="ic"><use href="#i-tag"/></svg> ' + V + '</span>', '设置徽标未跟版');
   has(sw, "CACHE_NAME = 'class-manager-" + V + "'", 'SW CACHE_NAME 未跟版');
 });
 t('速览标题跟 CACHE_NAME 同版本号，且本版要点已写入', () => {

@@ -45,7 +45,7 @@ t('版本三处同步 = v2.18.13（登录页/侧栏/SW CACHE_NAME）', () => {
   if (!sw.includes('class-manager-' + V + '')) throw new Error('SW CACHE_NAME 未更新');
 });
 t('设置页版本徽标随版 = v2.18.13', () => {
-  has(html, '🏷️ ' + V + '</span>', '设置页版本徽标未跟版');
+  has(html, '<svg class="ic"><use href="#i-tag"/></svg> ' + V + '</span>', '设置页版本徽标未跟版');
 });
 
 console.log('\n=== 登录页开发者标注 ===');
@@ -82,7 +82,7 @@ t('工具栏三排座按钮就位（随机 / 按学分 / 按姓名）', () => {
   has(html, "onclick=\"autoSeat('random')\"", '缺随机按钮');
   has(html, "onclick=\"autoSeat('credit')\"", '缺按学分按钮');
   has(html, "onclick=\"autoSeat('name')\"", '缺按姓名按钮');
-  has(html, '🎓 按学分排座', '缺学分排座按钮文案');
+  has(html, '<svg class="ic"><use href="#i-award"/></svg> 按学分排座', '缺学分排座按钮文案');
 });
 t('座次操作提示文案', () => {
   has(html, '点座位卡片即可安排 / 更换学生', '缺操作提示');

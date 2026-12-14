@@ -55,7 +55,7 @@ has(html, '<script src="./cmgx.js' + Q + '"></script>', '页面脚本引用同�
 has(html, '<div class="login-version">' + VER + '</div>', '登录页徽标同版');
 has(html, '<div class="sidebar-footer">' + VER + ' · 班主任工作台</div>', '侧栏页脚同版');
 has(html, '近版更新速览（' + VER + '）', '速览标题同版');
-has(html, '🏷️ ' + VER + '</span>', '关于页徽标同版');
+has(html, '<svg class="ic"><use href="#i-tag"/></svg> ' + VER + '</span>', '关于页徽标同版');
 /* v3.9.21 修锚点自伤：原断言把 v3.9.20 的速览历史条目（「档案名单也按学号（v3.9.20）」）
    绑成了当版号，一跟版就必然红——而历史条目是史实，绝不回改。
    改为版本无关判据：速览区里当版号至少出现 2 次（标题 1 次 + 正文本版条目 1 次）。 */
@@ -99,7 +99,7 @@ if (fs.existsSync(distHtml) && fs.existsSync(distPatch)) {
     ok(drp[0].indexOf('sortStudentsByPinyin(') < 0, 'dist 档案名单不再用拼音排序');
   }
   has(dh, 'function bySid(list)', 'dist 主应用带统一排序入口');
-  // 🔴 桌面版 build 会摘掉 cmgx 脚本标签，dist 里不该有 cmgx.js?v=；
+  // <svg class="ic"><use href="#i-alert"/></svg> 桌面版 build 会摘掉 cmgx 脚本标签，dist 里不该有 cmgx.js?v=；
   //    跟版基线看的是 build 补丁写下的「网页版近版更新速览（vX）」标记。
   ok(/网页版近版更新速览（v[\d.]+）/.test(dh), 'dist 带网页版基线留痕');
   has(dpt, 'function cmLvInject(', 'dist 注入层仍带请假分析');

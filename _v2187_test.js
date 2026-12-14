@@ -50,7 +50,7 @@ t('版本三处同步 = v2.18.13（登录页/侧栏/SW CACHE_NAME）', () => {
   if (!sw.includes('class-manager-' + V + '')) throw new Error('SW CACHE_NAME 未更新');
 });
 t('设置页版本徽标随版 = v2.18.13', () => {
-  has(html, '🏷️ ' + V + '</span>', '设置页版本徽标未跟版');
+  has(html, '<svg class="ic"><use href="#i-tag"/></svg> ' + V + '</span>', '设置页版本徽标未跟版');
 });
 t('历史注释保护：v2.18.2 功能注释 2 处保留（不随升版盲替）', () => {
   const n = (html.match(/v2\.18\.2/g) || []).length;
@@ -132,14 +132,14 @@ t('renderWorkLogs：有关键词时跨日期检索（不再只搜当天）', () 
 });
 t('renderWorkLogs：搜索态统计文案与按日视图区分', () => {
   const b = fnBody('renderWorkLogs');
-  has(b, '? `🔍 搜索「${kw}」· 命中 ${list.length} 条`', '缺搜索态文案');
-  has(b, ': `📅 ${date} · ${list.length} 条 | 本月 ${month} 共 ${monthList.length} 条`;', '按日文案被破坏');
+  has(b, '? `<svg class="ic"><use href="#i-search"/></svg> 搜索「${kw}」· 命中 ${list.length} 条`', '缺搜索态文案');
+  has(b, ': `<svg class="ic"><use href="#i-chart-cal"/></svg> ${date} · ${list.length} 条 | 本月 ${month} 共 ${monthList.length} 条`;', '按日文案被破坏');
 });
 
 console.log('\n=== 新增：重置云端加密口令 ===');
 t('函数 resetCloudPwd 已定义且挂到设置页按钮', () => {
   has(html, 'function resetCloudPwd(){', '函数未定义');
-  has(html, 'onclick="resetCloudPwd()">🔁 重置云端加密口令</button>', '设置页缺入口按钮');
+  has(html, 'onclick="resetCloudPwd()"><svg class="ic"><use href="#i-refresh"/></svg> 重置云端加密口令</button>', '设置页缺入口按钮');
 });
 t('v2.18.4：口令走站内密码模态（不再用 prompt 明文回显）', () => {
   const b = fnBody('resetCloudPwd');

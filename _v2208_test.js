@@ -13,10 +13,10 @@ const sw = fs.readFileSync(path.join(DIR, 'sw.js'), 'utf8').replace(/\r\n/g, '\n
 
 let pass = 0, fail = 0;
 function assert(cond, msg) {
-  if (cond) { pass++; console.log('  \u2713 ' + msg); }
-  else { fail++; console.log('  \u2717 ' + msg); }
+  if (cond) { pass++; console.log('  ✓ ' + msg); }
+  else { fail++; console.log('  ✗ ' + msg); }
 }
-function has(t, s, msg) { assert(t.indexOf(s) >= 0, msg + ' \u300c' + s.slice(0, 46) + '\u300d'); }
+function has(t, s, msg) { assert(t.indexOf(s) >= 0, msg + ' 「' + s.slice(0, 46) + '」'); }
 function near(a, b, eps) { return Math.abs(a - b) < (eps || 0.6); }
 
 // ============================================================
@@ -28,9 +28,9 @@ assert(!!m, 'sw.js 能解出版本号');
 const ver = m[1];
 console.log('    （当前版本 ' + ver + '）');
 has(html, '<div class="login-version">' + ver + '</div>', '登录页版本与 CACHE_NAME 一致');
-has(html, '<div class="sidebar-footer">' + ver + ' \u00b7 \u73ed\u4e3b\u4efb\u5de5\u4f5c\u53f0</div>', '侧栏版本与 CACHE_NAME 一致');
-has(html, '\ud83c\udff7\ufe0f ' + ver + '</span>', '设置徽标版本与 CACHE_NAME 一致');
-has(html, '\u8fd1\u7248\u66f4\u65b0\u901f\u89c8\uff08' + ver + '\uff09', '速览标题版本与 CACHE_NAME 一致');
+has(html, '<div class="sidebar-footer">' + ver + ' · 班主任工作台</div>', '侧栏版本与 CACHE_NAME 一致');
+has(html, '<svg class="ic"><use href="#i-tag"/></svg> ' + ver + '</span>', '设置徽标版本与 CACHE_NAME 一致');
+has(html, '近版更新速览（' + ver + '）', '速览标题版本与 CACHE_NAME 一致');
 
 console.log('\n【2】过道排版接线');
 has(html, '.seat-aisle{', '过道元素有样式');
@@ -47,14 +47,14 @@ has(html, 'html += \'<div class="seat-aisle"></div>\'; continue;', '屏幕网格
 
 console.log('\n【3】导出按钮');
 has(html, 'onclick="seatExportImage()"', '工具栏有导出按钮并接线');
-has(html, '\ud83d\uddbc\ufe0f \u5bfc\u51fa\u5ea7\u6b21\u8868', '按钮文案');
+has(html, '<svg class="ic"><use href="#i-image"/></svg>️ 导出座次表', '按钮文案');
   // v2.20.10：出图与下载统一走 pngExport()（toBlob → ObjectURL → 先插进 DOM 再 click）。
   // 旧写法 `a.href = canvas.toDataURL(...)` 在 iOS 上点了毫无反应，原因有二：
   //   ① data: URL 实测长 171,170 字符，iOS Safari 不认它上面的 download 属性；
   //   ② <a> 从没插进 DOM，游离节点的 click() 在 WebKit / 安卓 WebView 上不保证生效。
   // ⇒ 断言改钉新实现，别再钉旧代码。
   // v3.9.2 起文件名多一个排版后缀（-俯视图 / -讲台视角）
-  has(html, "pngExport(canvas, (state.className || '\u73ed\u7ea7') + '-\u5ea7\u6b21\u8868-' + tag + '.png'", '导出为 PNG 并带班级名文件名（统一出口 pngExport）');
+  has(html, "pngExport(canvas, (state.className || '班级') + '-座次表-' + tag + '.png'", '导出为 PNG 并带班级名文件名（统一出口 pngExport）');
   has(html, 'canvas.toBlob(', '走 canvas.toBlob 出图（不再拼超长 data: URL）');
   // toDataURL 只允许留在「没有 toBlob」的极老浏览器兜底分支里，且那条分支也必须先 appendChild 再 click。
   // （别写成「全文不许出现 toDataURL」—— 兜底分支留着它是对的，那不是旧写法。）
@@ -68,17 +68,17 @@ has(html, '\ud83d\uddbc\ufe0f \u5bfc\u51fa\u5ea7\u6b21\u8868', '按钮文案');
   assert(html.slice(_iMain, _iMain + 700).indexOf('toDataURL') < 0, '主路径里没有任何 toDataURL（不再拼 17 万字符的 data: URL）');
 
 console.log('\n【4】历史注释未被误伤（改版本时不许动）');
-['\u6570\u636e\u6258\u7ba1\u8fc1\u79fb', '\u79c1\u6709\u6570\u636e\u4ed3\u7684\u300c\u8bfb\u300d\u5165\u53e3',
- '\u7531 getDataJsonUrl() \u6539\u5199', '\u6821\u9a8c\u5bf9\u8c61\u4ece']
+['数据托管迁移', '私有数据仓的「读」入口',
+ '由 getDataJsonUrl() 改写', '校验对象从']
   .forEach(k => has(html, k, '保留历史注释'));
 
 // ============================================================
 // ②③ 抽代码 → mock 环境真跑
 // ============================================================
-const iLayout = html.indexOf('/* v2.20.8 \u5ea7\u6b21\u8fc7\u9053\u6392\u7248');
+const iLayout = html.indexOf('/* v2.20.8 座次过道排版');
 const iRender = html.indexOf('function renderSeating(){');
-const iExport = html.indexOf('/* ==================== v2.20.8 \u5ea7\u6b21\u8868\u5bfc\u51fa');
-const iDuty = html.indexOf('/* ==================== \u503c\u65e5\u8868\u5bfc\u51fa');
+const iExport = html.indexOf('/* ==================== v2.20.8 座次表导出');
+const iDuty = html.indexOf('/* ==================== 值日表导出');
 assert(iLayout >= 0 && iRender > iLayout && iExport > iRender && iDuty > iExport, '能定位到新增代码的三个区段');
 const srcLayout = html.slice(iLayout, iRender);
 const srcExport = html.slice(iExport, iDuty);
@@ -115,7 +115,7 @@ function makeCanvas() {
     measureText(s) {
       const n = parseInt(this._font) || 16;
       let w = 0;
-      String(s).split('').forEach(ch => { w += /[\u4e00-\u9fff\uff08\uff09]/.test(ch) ? n : n * 0.55; });
+      String(s).split('').forEach(ch => { w += /[一-鿿（）]/.test(ch) ? n : n * 0.55; });
       return { width: w };
     }
   };
@@ -129,8 +129,8 @@ function makeCanvas() {
   return { canvas, ops };
 }
 
-const NAMES = ['\u9648\u4e00', '\u738b\u5c0f\u660e', '\u6b27\u9633\u5a1c\u5a1c', '\u674e\u601d\u5f64\uff08\u5927\uff09',
-  '\u5f20\u4f1f', '\u8d75\u654f', '\u94b1\u591a\u591a', '\u5b59\u827a\u6d32', '\u5468\u6770\u4f26', '\u5434\u4ea6\u51e1'];
+const NAMES = ['陈一', '王小明', '欧阳娜娜', '李思彤（大）',
+  '张伟', '赵敏', '钱多多', '孙艺洲', '周杰伦', '吴亦凡'];
 
 function makeState(cols, rows, n) {
   const students = [];
@@ -139,7 +139,7 @@ function makeState(cols, rows, n) {
   for (let i = 0; i < n; i++) seats.push({ row: Math.floor(i / cols) % rows, col: i % cols, studentId: students[i].id });
   const seen = {}, uniq = [];
   seats.forEach(s => { const k = s.row + '-' + s.col; if (!seen[k]) { seen[k] = 1; uniq.push(s); } });
-  return { className: '\u0032\u0036\u7ea7\u5e7c\u4fdd\u0032\u73ed', students, seating: { cols, rows, seats: uniq } };
+  return { className: '26级幼保2班', students, seating: { cols, rows, seats: uniq } };
 }
 
 let last = null;
@@ -173,7 +173,7 @@ function runExport(state) {
   // 所以这里直接跑导出入口，一次调用同时完成「绘制」与「下载管线」两条链路。
   const fn = new Function('document', 'state', 'showToast', 'localDateStr', 'window', 'URL', 'closeModal',
     srcLayout + '\n' + srcExport + '\nreturn { seatLayoutSlots, seatAisleCount, seatAisleAfter, seatCellName, seatBuildCanvas, seatConfirmExport };');
-  const api = fn(doc, state, function (msg, type) { toasts.push([msg, type]); }, function () { return '\u0032\u0030\u0032\u0036-09-25'; }, win, urlApi, function () {});
+  const api = fn(doc, state, function (msg, type) { toasts.push([msg, type]); }, function () { return '2026-09-25'; }, win, urlApi, function () {});
   api.seatConfirmExport();
   last = { ops: mock.ops, canvas: mock.canvas, links, attached, everAttached, toasts, urlApi };
   return api;
@@ -186,16 +186,16 @@ console.log('\n【5】真跑 seatLayoutSlots：过道规则');
   const shape = cols => SL(cols).map(s => s.type === 'aisle' ? '|' : 'S').join('');
   [[3, 'SSS'], [4, 'SSS|S'], [5, 'SSS|SS'], [6, 'SSS|SSS'], [7, 'SSS|SSS|S'],
    [8, 'SSS|SSS|SS'], [9, 'SSS|SSS|SSS'], [12, 'SSS|SSS|SSS|SSS']]
-    .forEach(c => assert(shape(c[0]) === c[1], c[0] + ' \u5217 \u2192 ' + c[1] + '\uff08\u5b9e\u5f97 ' + shape(c[0]) + '\uff09'));
-  assert(api.seatAisleCount(9) === 2, '9 列 \u2192 2 条过道');
-  assert(api.seatAisleCount(8) === 2, '8 列 \u2192 2 条过道');
-  assert(api.seatAisleCount(6) === 1, '6 列 \u2192 1 条过道（第 6 列后是墙，不能算）');
-  assert(api.seatAisleCount(3) === 0, '3 列 \u2192 0 条过道（两侧都是墙）');
+    .forEach(c => assert(shape(c[0]) === c[1], c[0] + ' 列 → ' + c[1] + '（实得 ' + shape(c[0]) + '）'));
+  assert(api.seatAisleCount(9) === 2, '9 列 → 2 条过道');
+  assert(api.seatAisleCount(8) === 2, '8 列 → 2 条过道');
+  assert(api.seatAisleCount(6) === 1, '6 列 → 1 条过道（第 6 列后是墙，不能算）');
+  assert(api.seatAisleCount(3) === 0, '3 列 → 0 条过道（两侧都是墙）');
   assert(api.seatAisleAfter(2, 9) === true, '第 3 列后有过道');
   assert(api.seatAisleAfter(5, 9) === true, '第 6 列后有过道');
   assert(api.seatAisleAfter(8, 9) === false, '最后一列后没有过道（靠墙）');
   assert(api.seatAisleAfter(2, 3) === false, '只有 3 列时第 3 列后也没有过道（靠墙）');
-  assert(SL(9).length === 11, '9 列 \u2192 11 条轨道（9 座位 + 2 过道）');
+  assert(SL(9).length === 11, '9 列 → 11 条轨道（9 座位 + 2 过道）');
   assert(SL(9)[SL(9).length - 1].type === 'seat', '最后一格永远是座位，不会是过道');
   assert(SL(9).filter(s => s.type === 'seat').map(s => s.c).join(',') === '0,1,2,3,4,5,6,7,8', '座位列号连续无跳号');
 }
@@ -226,7 +226,7 @@ console.log('\n【6】真跑 seatExportImage：导出的几何');
     (oob.length ? '：' + oob.slice(0, 3).map(o => (o.s || o.t) + '@' + (o.x === undefined ? JSON.stringify(o.bbox) : o.x)).join(' | ') : '') + '）');
 
   const cells = ops.filter(o => o.t === 'stroke' && o.bbox && near(o.bbox.y1 - o.bbox.y0, CELLH));
-  assert(cells.length === COLS * ROWS, '格子数 = 列\u00d7行 = ' + (COLS * ROWS) + '（实得 ' + cells.length + '）');
+  assert(cells.length === COLS * ROWS, '格子数 = 列×行 = ' + (COLS * ROWS) + '（实得 ' + cells.length + '）');
   const occupied = cells.filter(o => o.style === '#A63A2B');
   assert(occupied.length === N, '已入座格子 = ' + N + '（实得 ' + occupied.length + '）');
   assert(cells.length - occupied.length === COLS * ROWS - N, '空座格子 = ' + (COLS * ROWS - N));
@@ -251,20 +251,20 @@ console.log('\n【6】真跑 seatExportImage：导出的几何');
   assert(badGap.length === 0, '其余相邻列间距都只有 ' + GAP + 'px（异常 ' + badGap.length + ' 处）');
   const aisleGap = colX[3][0] - colX[2][1];
   assert(aisleGap > GAP * 3, '过道处的空隙（' + aisleGap.toFixed(1) + 'px，= 过道宽 + 两侧间距 ' + (AISLE + GAP * 2) + '）明显大于普通列间距（' + GAP + 'px）');
-  assert(near(aisleGap, AISLE + GAP * 2), '空隙 = 过道 30 + 两侧间距 6\u00d72');
+  assert(near(aisleGap, AISLE + GAP * 2), '空隙 = 过道 30 + 两侧间距 6×2');
   // 两侧靠墙
   assert(near(colX[0][0], PAD + 74), '第一列左缘贴行号列之后（靠墙）');
   assert(near(colX[COLS - 1][1], W - PAD), '最后一列右缘贴右边距（靠墙）');
 
   const texts = ops.filter(o => o.t === 'text').map(o => o.s);
-  assert(texts.some(s => s.indexOf('\u5ea7\u6b21\u8868') >= 0 && s.indexOf('\u5e7c\u4fdd') >= 0), '标题含班级名 + 座次表');
+  assert(texts.some(s => s.indexOf('座次表') >= 0 && s.indexOf('幼保') >= 0), '标题含班级名 + 座次表');
   // v3.9.3 老板要求去掉讲台图标 ⇒ 主字改成「讲　　台」（中间两个全角空格）且不再画图标笔画
-  assert(texts.indexOf('\u8bb2\u3000\u3000\u53f0') >= 0, '画出讲台（两字中间留全角空格）');
-  assert(!texts.some(s => s === '\u8bb2 \u53f0'), '旧的「讲 台」单空格写法已不再出现');
-  assert(texts.some(s => s.indexOf('\u5df2\u5165\u5ea7 ' + N + ' \u4eba') >= 0), '标题条写明已入座人数');
-  assert(texts.some(s => s.indexOf('3\u7ec4') >= 0), '标题条写明分几组（过道分组的直接产物）');
-  for (let c = 1; c <= COLS; c++) assert(texts.indexOf('\u7b2c' + c + '\u5217') >= 0, '有「第' + c + '列」列号');
-  for (let r = 1; r <= ROWS; r++) assert(texts.indexOf('\u7b2c' + r + '\u6392') >= 0, '有「第' + r + '排」行号');
+  assert(texts.indexOf('讲　　台') >= 0, '画出讲台（两字中间留全角空格）');
+  assert(!texts.some(s => s === '讲 台'), '旧的「讲 台」单空格写法已不再出现');
+  assert(texts.some(s => s.indexOf('已入座 ' + N + ' 人') >= 0), '标题条写明已入座人数');
+  assert(texts.some(s => s.indexOf('3组') >= 0), '标题条写明分几组（过道分组的直接产物）');
+  for (let c = 1; c <= COLS; c++) assert(texts.indexOf('第' + c + '列') >= 0, '有「第' + c + '列」列号');
+  for (let r = 1; r <= ROWS; r++) assert(texts.indexOf('第' + r + '排') >= 0, '有「第' + r + '排」行号');
 
   // v2.20.10：下载管线的关键约束 —— 这几条正是「手机端点了没反应」的根因，逐条钉死
   assert(last.links.length === 1, '点了恰好 1 次下载链接（实得 ' + last.links.length + '）');
@@ -293,11 +293,11 @@ console.log('\n【6·5】讲台视角 = 俯视图旋转 180°（行序、列序�
 
   const one = (ops, s) => {
     const hit = ops.filter(o => o.t === 'text' && o.s === s);
-    assert(hit.length === 1, '\u300c' + s + '\u300d在图中恰好出现 1 次（实得 ' + hit.length + '）');
+    assert(hit.length === 1, '「' + s + '」在图中恰好出现 1 次（实得 ' + hit.length + '）');
     return hit[0];
   };
-  const colF = c => one(fOps, '\u7b2c' + c + '\u5217').x;
-  const colT = c => one(tOps, '\u7b2c' + c + '\u5217').x;
+  const colF = c => one(fOps, '第' + c + '列').x;
+  const colT = c => one(tOps, '第' + c + '列').x;
 
   // ① 方向：俯视图第 1 列在最左；讲台视角第 1 列必须跑到最右（教师面向学生，左右相反）
   assert(colF(1) < colF(COLS), '俯视图：第 1 列在左、第 ' + COLS + ' 列在右（实得 ' +
@@ -318,17 +318,17 @@ console.log('\n【6·5】讲台视角 = 俯视图旋转 180°（行序、列序�
   const tCells = tOps.filter(o => o.t === 'stroke' && o.bbox && near(o.bbox.y1 - o.bbox.y0, CELLH));
   assert(tCells.length === COLS * ROWS, '讲台视角格子数仍是 ' + (COLS * ROWS) + '（实得 ' + tCells.length + '）');
   assert(tCells.filter(o => o.style === '#A63A2B').length === N, '讲台视角入座格子仍是 ' + N + ' 格');
-  const rowF = r => one(fOps, '\u7b2c' + r + '\u6392').y;
-  const rowT = r => one(tOps, '\u7b2c' + r + '\u6392').y;
+  const rowF = r => one(fOps, '第' + r + '排').y;
+  const rowT = r => one(tOps, '第' + r + '排').y;
   assert(rowF(1) < rowF(ROWS), '俯视图：第 1 排在上（贴讲台）');
   assert(rowT(1) > rowT(ROWS), '讲台视角：第 1 排在下（贴讲台）');
-  const podF = one(fOps, '\u8bb2\u3000\u3000\u53f0').y;
-  const podT = one(tOps, '\u8bb2\u3000\u3000\u53f0').y;
+  const podF = one(fOps, '讲　　台').y;
+  const podT = one(tOps, '讲　　台').y;
   assert(podF < Math.min.apply(null, cells.map(o => o.bbox.y0)), '俯视图：讲台条在网格上方');
   assert(podT > Math.max.apply(null, tCells.map(o => o.bbox.y1)), '讲台视角：讲台条在网格下方');
 
   // ④ 落款必须写明是镜像，否则打印出来贴墙没人分得清哪张是教师视角
-  assert(tOps.some(o => o.t === 'text' && String(o.s).indexOf('\u8bb2\u53f0\u89c6\u89d2\uff08\u8bb2\u53f0\u5728\u4e0b\u00b7\u5de6\u53f3\u955c\u50cf\uff09') >= 0),
+  assert(tOps.some(o => o.t === 'text' && String(o.s).indexOf('讲台视角（讲台在下·左右镜像）') >= 0),
     '讲台视角落款写明「讲台视角（讲台在下·左右镜像）」');
 }
 

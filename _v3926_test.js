@@ -124,11 +124,11 @@ t('成绩分析排名榜（前 10 与后 5）都可点（原生渲染路）', ()
 t('cmgx 图表引擎的排名前 10 也可点（接管渲染路）', () => {
   count(cmgx, "openStudentReportModal(' + r.stu.id + ',' + exam.id + ')", 1);
 });
-t('成绩管理每场考试卡有「🖨 个人成绩单」按钮（null=全班）', () => {
+t('成绩管理每场考试卡有「<svg class="ic"><use href="#i-printer"/></svg> 个人成绩单」按钮（null=全班）', () => {
   has(html, 'openReportCardPrint(null, ${exam.id})', '批量打印按钮');
-  has(html, '🖨 个人成绩单', '按钮文案');
+  has(html, '<svg class="ic"><use href="#i-printer"/></svg> 个人成绩单', '按钮文案');
 });
-t('成绩分析工具条有「🖨 全班成绩单」', () => {
+t('成绩分析工具条有「<svg class="ic"><use href="#i-printer"/></svg> 全班成绩单」', () => {
   has(html, 'onclick="printReportCardsAll()"', '分析页按钮');
 });
 t('printReportCardsAll 从分析页选择器取考试，取不到回落最近有分考试', () => {
@@ -185,7 +185,7 @@ const VT = 'v' + VNUM;
 t('版本徽标四处同版（' + VT + '）', () => {
   has(html, `<div class="login-version">${VT}</div>`, '登录页');
   has(html, `<div class="sidebar-footer">${VT} · 班主任工作台</div>`, '侧栏页脚');
-  has(html, `🏷️ ${VT}</span>`, '设置页徽标');
+  has(html, `<svg class="ic"><use href="#i-tag"/></svg> ${VT}</span>`, '设置页徽标');
   has(html, `近版更新速览（${VT}）`, '速览标题');
 });
 t('cmgx 引用与缓存参数同版', () => {

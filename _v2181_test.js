@@ -53,7 +53,7 @@ t('不再默认选中第一个学生（cbStoreSid 空起步，仅清无效残留
   has(html, "if(cbStoreSid && !studs.some(function(x){ return String(x.id) === cbStoreSid; })) cbStoreSid = '';", '应为「有残留才清」，不得回填第一个');
 });
 t('未选学生时显示引导提示、不显示默认姓名', () => {
-  has(html, '👆 点搜索框选择要兑换的学生', '缺未选引导');
+  has(html, '<svg class="ic"><use href="#i-hand"/></svg> 点搜索框选择要兑换的学生', '缺未选引导');
   has(html, 'id="cbStoreSearch"', '缺搜索框');
   has(html, 'placeholder="点我选学生：姓名 / 学号 实时筛选…"', '缺新占位文案');
   has(html, "(selS ? cbEsc(selS.name) : '')", '值应为选中才回填（默认空）');
@@ -88,8 +88,8 @@ t('余额/档案只在选中后展示（selS 判空）', () => {
 });
 
 console.log('\n=== ② 学分操作：按寝室加减分 ===');
-t('入口按钮在学分操作区（🏠 按寝室加减分）', () => {
-  has(html, 'onclick="openDormCredit()">🏠 按寝室加减分</button>', '缺入口按钮');
+t('入口按钮在学分操作区（<svg class="ic"><use href="#i-dash"/></svg> 按寝室加减分）', () => {
+  has(html, 'onclick="openDormCredit()"><svg class="ic"><use href="#i-dash"/></svg> 按寝室加减分</button>', '缺入口按钮');
 });
 t('弹窗 #dormCreditModal：寝室列表/原因选择器/分值/确认 字段齐', () => {
   const m = html.match(/<div class="modal-overlay" id="dormCreditModal">[\s\S]*?\n<\/div>\n\n/);

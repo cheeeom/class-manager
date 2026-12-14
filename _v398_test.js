@@ -12,7 +12,7 @@
 
    修法：脚本 URL 带版本串（?v=x.y.z）。URL 一变，缓存必然落空 ⇒ 立即取新版；
    离线时该 URL 已在 install 阶段预缓存，不影响离线开屏。
-   ⚠️ 但这也意味着三处必须同步：index.html 的 src、sw.js 的 CACHE_NAME、
+   <svg class="ic"><use href="#i-alert"/></svg> 但这也意味着三处必须同步：index.html 的 src、sw.js 的 CACHE_NAME、
       sw.js 的 CORE_ASSETS。任意一处对不上，要么缓存再次错位，
       要么 CORE_ASSETS 里预缓存的是一个没人请求的地址（白占空间），
       严重时 addAll 拿到 404 会整体 reject ⇒ SW 安装失败、离线全废。
@@ -59,7 +59,7 @@ ok(sw.indexOf("'./cmgx.js',") < 0, 'CORE_ASSETS 里没有残留的裸地址（�
 const spots = [
   ['<div class="login-version">' + VER + '</div>', '登录页版本位'],
   ['<div class="sidebar-footer">' + VER + ' · 班主任工作台</div>', '侧栏版本位'],
-  ['>🏷️ ' + VER + '</span>', '设置页版本徽标'],
+  ['><svg class="ic"><use href="#i-tag"/></svg> ' + VER + '</span>', '设置页版本徽标'],
   ['近版更新速览（' + VER + '）', '近版更新速览标题'],
 ];
 spots.forEach(function (p) { ok(html.indexOf(p[0]) >= 0, p[1] + ' = ' + VER); });

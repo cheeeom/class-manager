@@ -4,11 +4,11 @@
    PWA 安装图标、落地页仍各挂各的脸（红色四瓣结 / 朱砂「班」字印章）。
    本版把三处统一到 designs.mjs → iconA() 的同一条几何。
 
-   🔴 两条来自 v2.17.12 翻车现场的铁律（当轮只换磁盘 PNG、没升 CACHE_NAME，
+   <svg class="ic"><use href="#i-alert"/></svg> 两条来自 v2.17.12 翻车现场的铁律（当轮只换磁盘 PNG、没升 CACHE_NAME，
       老板刷新后标签图标仍旧）：
      ① 标签页图标只认 index.html <head> 内嵌的 data:image/png;base64；
      ② 改 index.html 必须升 sw.js CACHE_NAME，否则 SW 一直交付缓存里的旧 HTML。
-   🔴 第三条是 v3.9.8 的同型坑：文件名不变但内容变了，静态资源「缓存优先」
+   <svg class="ic"><use href="#i-alert"/></svg> 第三条是 v3.9.8 的同型坑：文件名不变但内容变了，静态资源「缓存优先」
       会拿 HTTP 缓存里的旧字节 ⇒ 引用必须带 ?v=，且 index / manifest / sw
       三处逐字一致，否则预缓存落空（addAll 全成全败）。
 
@@ -88,8 +88,8 @@ function audit(H, S, M, A, L) {
   /* ① 版本链：可见版本位 / 脚本引用 / 缓存名同源 */
   has(H, '<div class="login-version">' + VER + '</div>', '登录页版本位未跟版');
   has(H, '<div class="sidebar-footer">' + VER + ' · 班主任工作台</div>', '侧栏版本位未跟版');
-  has(H, '🏷️ ' + VER + '</span>', '关于页徽章未跟版');
-  has(H, '📝 近版更新速览（' + VER + '）', '速览标题未跟版');
+  has(H, '<svg class="ic"><use href="#i-tag"/></svg> ' + VER + '</span>', '关于页徽章未跟版');
+  has(H, '<svg class="ic"><use href="#i-pen"/></svg> 近版更新速览（' + VER + '）', '速览标题未跟版');
   has(H, '<script src="./cmgx.js?v=' + NUM + '"></script>', '页面脚本引用未跟版');
   has(S, "'./cmgx.js?v=" + NUM + "'", 'CORE_ASSETS 脚本引用与页面不一致（预缓存会落空）');
   // 历史注释说的是 v3.9.9 / v3.9.8 那两次改动，不许被「全局替换版本号」误伤

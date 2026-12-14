@@ -25,19 +25,19 @@ const sw = fs.readFileSync(path.join(DIR, 'sw.js'), 'utf8').replace(/\r\n/g, '\n
 let pass = 0, fail = 0;
 const failures = [];
 function log(ok, msg) {
-  if (ok) { pass++; console.log('  \u2713 ' + msg); }
-  else { fail++; failures.push(msg); console.log('  \u2717 ' + msg); }
+  if (ok) { pass++; console.log('  ✓ ' + msg); }
+  else { fail++; failures.push(msg); console.log('  ✗ ' + msg); }
 }
-function has(t, s, msg) { log(String(t).indexOf(s) >= 0, msg + (String(t).indexOf(s) >= 0 ? '' : '\u300c缺 ' + JSON.stringify(String(s).slice(0, 60)) + '\u300d')); }
+function has(t, s, msg) { log(String(t).indexOf(s) >= 0, msg + (String(t).indexOf(s) >= 0 ? '' : '「缺 ' + JSON.stringify(String(s).slice(0, 60)) + '」')); }
 function notHas(t, s, msg) { log(String(t).indexOf(s) < 0, msg + (String(t).indexOf(s) < 0 ? '' : '\u300c不该有 ' + JSON.stringify(String(s).slice(0, 60)) + '\u300d')); }
-function eq(a, b, msg) { log(a === b, (msg || '') + '\uff08期望 ' + JSON.stringify(b) + '\uff0c实得 ' + JSON.stringify(a) + '\uff09'); }
+function eq(a, b, msg) { log(a === b, (msg || '') + '（期望 ' + JSON.stringify(b) + '，实得 ' + JSON.stringify(a) + '）'); }
 function ok(c, msg) { log(!!c, msg); }
 function cnt(t, s) { return String(t).split(s).length - 1; }
 
 /* ---------- 切片工具 ---------- */
 function sliceFrom(a, b) {
   const i = html.indexOf(a), j = html.indexOf(b, i + 1);
-  if (i < 0 || j < 0 || j <= i) throw new Error('切片失败：' + a.slice(0, 30) + ' \u2192 ' + b.slice(0, 30));
+  if (i < 0 || j < 0 || j <= i) throw new Error('切片失败：' + a.slice(0, 30) + ' → ' + b.slice(0, 30));
   return html.slice(i, j);
 }
 function braceFn(name) {
@@ -61,9 +61,9 @@ ok(!!mVer, 'sw.js 能解出版本号');
 const ver = mVer ? mVer[1] : '?';
 console.log('    （当前版本 ' + ver + '）');
 has(html, '<div class="login-version">' + ver + '</div>', '登录页版本与 CACHE_NAME 一致');
-has(html, '<div class="sidebar-footer">' + ver + ' \u00b7 \u73ed\u4e3b\u4efb\u5de5\u4f5c\u53f0</div>', '侧栏版本与 CACHE_NAME 一致');
-has(html, '\ud83c\udff7\ufe0f ' + ver + '</span>', '设置徽标版本与 CACHE_NAME 一致');
-has(html, '\u8fd1\u7248\u66f4\u65b0\u901f\u89c8\uff08' + ver + '\uff09', '速览标题版本与 CACHE_NAME 一致');
+has(html, '<div class="sidebar-footer">' + ver + ' · 班主任工作台</div>', '侧栏版本与 CACHE_NAME 一致');
+has(html, '<svg class="ic"><use href="#i-tag"/></svg> ' + ver + '</span>', '设置徽标版本与 CACHE_NAME 一致');
+has(html, '近版更新速览（' + ver + '）', '速览标题版本与 CACHE_NAME 一致');
 // 速览文案不钉具体某一版（钉了就等于每次发版都要回来改），只钉结构
 const _iN = html.indexOf('id="settingsReleaseNotes"');
 const _blk = html.slice(_iN, html.indexOf('</div>', _iN));
@@ -75,7 +75,7 @@ console.log('\n\u30102\u3011页面接入（侧栏 / 抽屉 / 容器 / 路由 / �
 has(html, '<span class="nav-icon"><svg class="ic"><use href="#i-roll"/></svg></span><span class="nav-text">课堂点名</span>', '侧栏新增「课堂点名」（v3.5.6 文本包 nav-text）');
 eq(cnt(html, 'data-page="rollcall"'), 2, '侧栏 + 移动端抽屉各一处入口');
 has(html, 'class="page" id="page-rollcall"', '有 page-rollcall 容器');
-has(html, "rollcall:'\u8bfe\u5802\u70b9\u540d'", 'pageTitles 有 rollcall 条目');
+has(html, "rollcall:'课堂点名'", 'pageTitles 有 rollcall 条目');
 has(html, "if(page==='rollcall') renderRollCall();", 'navigateTo 有 rollcall 分发');
 has(html, '<symbol id="i-roll"', '新增墨线图标 i-roll');
 has(html, 'id="rcWall"', '有卡片墙容器');
@@ -89,7 +89,7 @@ has(sliceFrom('<symbol id="i-roll"', '</symbol>') + '</symbol>', '<symbol id="i-
 console.log('\n\u30103\u3011当天请假判定（真跑）');
 // ============================================================
 const LOCALDATE = braceFn('localDateStr');
-const RC_SLICE = sliceFrom('var RC_SESSION_KEY', '/* ==================== \u6210\u7ee9\u7ba1\u7406');
+const RC_SLICE = sliceFrom('var RC_SESSION_KEY', '/* ==================== 成绩管理');
 
 function elStub() {
   return {
@@ -291,7 +291,7 @@ console.log('\n\u30106\u3011点击切换 + 统计口径');
   ok(els['rcPendingNames'].innerHTML.indexOf('>C<') < 0, '（同上，按渲染出的姓名节点判断而不是裸字母）');
   api.rcToggleDone(2);
   api.rcRefreshStats();
-  has(els['rcPendingNames'].innerHTML, '\u5168\u73ed\u5df2\u70b9\u5230', '全员点到后显示「全班已点到」');
+  has(els['rcPendingNames'].innerHTML, '全班已点到', '全员点到后显示「全班已点到」');
 }
 
 // ============================================================
@@ -434,5 +434,5 @@ notHas(html, 'cm_rc_state\').push', 'sessionStorage 之外没有第二处点名�
 // ============================================================
 console.log('\n' + '='.repeat(56));
 console.log('通过 ' + pass + ' 项，失败 ' + fail + ' 项');
-if (fail) { console.log('\n失败项：'); failures.forEach(f => console.log('  \u2717 ' + f)); }
+if (fail) { console.log('\n失败项：'); failures.forEach(f => console.log('  ✗ ' + f)); }
 process.exit(fail ? 1 : 0);

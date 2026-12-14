@@ -2,7 +2,7 @@
    P1（bug）：手机「更多」抽屉是静态清单，学期报告注入只进桌面侧栏 → 手机不可达。
    修法：gxInjectReportNav 重构为侧栏/抽屉各自幂等注入（抽屉项点击=收抽屉+开报告）。
    P2（老板拍板撤）：v3.6.8 加的快速加减分弹窗内「按寝室」按钮与 v2.17.30 既有
-   「🏠 按寝室加减分」专用流重叠 → 撤弹窗内捷径，保留页面级专用入口。
+   「<svg class="ic"><use href="#i-dash"/></svg> 按寝室加减分」专用流重叠 → 撤弹窗内捷径，保留页面级专用入口。
    P3：删工作区空壳 data.json（0 学生）与 _v3608_test.js（撤下功能的守卫）。
    运行：node _v3610_test.js */
 const fs = require('fs');
@@ -42,7 +42,7 @@ t('② P2：弹窗内「按寝室」已撤，页面级专用入口保留', () =>
   notHas(html, '__dormPickBound', '全局点外关闭');
   const quickBar = html.slice(html.indexOf('credit-sel-head'), html.indexOf('credit-sel-head') + 700);
   notHas(quickBar, '按寝室', '快速加减分已选条不再有按寝室按钮');
-  ok(html.includes('openDormCredit()">🏠 按寝室加减分'), '页面级 v2.17.30 专用入口保留');
+  ok(html.includes('openDormCredit()"><svg class="ic"><use href="#i-dash"/></svg> 按寝室加减分'), '页面级 v2.17.30 专用入口保留');
   notHas(html, "onclick=\"toggleDormPickList(event)\"", '按钮接线');
 });
 

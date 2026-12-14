@@ -86,7 +86,7 @@ t('版本三处同步 = v2.18.13（登录页/侧栏/SW CACHE_NAME）', () => {
   if (sw.includes('class-manager-v2.18.4')) throw new Error('SW 旧 CACHE_NAME 残留');
 });
 t('设置页版本徽标随版 = v2.18.13', () => {
-  has(html, '🏷️ ' + V + '</span>', '设置页版本徽标未跟版');
+  has(html, '<svg class="ic"><use href="#i-tag"/></svg> ' + V + '</span>', '设置页版本徽标未跟版');
 });
 t('历史注释保护：v2.18.3 仍 8 处 / v2.18.0 仍 24 处（不随升版盲替）', () => {
   eq(count('v2.18.3'), 8, 'v2.18.3 注释数变了');
@@ -350,7 +350,7 @@ t('三个按钮 title 均说明「不动已排座位」', () => {
   has(html, "onclick=\"autoSeat('random')\"", '缺随机按钮');
   has(html, "onclick=\"autoSeat('credit')\"", '缺学分按钮');
   has(html, "onclick=\"autoSeat('name')\"", '缺姓名按钮');
-  has(html, '🎓 按学分排座', '缺按钮文案');
+  has(html, '<svg class="ic"><use href="#i-award"/></svg> 按学分排座', '缺按钮文案');
 });
 
 /* ==================== 契约保留（_v2185 / _v2172 依赖） ==================== */

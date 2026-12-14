@@ -207,13 +207,13 @@ console.log('\n=== UI 接入（档案入口 + 筛选器 + 弹窗）===');
 t('UI 状态变量齐：cbProfileSid/cbLedgerSid/cbLedgerType/cbAlertStatus', () => {
   ['var cbProfileSid', 'var cbLedgerSid', 'var cbLedgerType', 'var cbAlertStatus'].forEach(v => has(html, v, '缺 ' + v));
 });
-t('概览排行行可点开档案（onclick=cbOpenBankProfile + 📊 提示）', () => {
+t('概览排行行可点开档案（onclick=cbOpenBankProfile + <svg class="ic"><use href="#i-chart-bars"/></svg> 提示）', () => {
   has(html, `onclick="cbOpenBankProfile(' + s.id + ')" title="查看 ' + cbEsc(s.name) + ' 的银行档案"`, '排行行缺档案入口');
   has(html, 'rankHint', '排行卡缺档案提示变量');
   has(html, '点任意一行查看该生完整银行档案');
 });
-t('券包页卡片 + 商店页均有 📊 档案按钮', () => {
-  has(html, `cbOpenBankProfile(' + s.id + ')">📊 档案</button>`, '券包页缺档案按钮');
+t('券包页卡片 + 商店页均有 <svg class="ic"><use href="#i-chart-bars"/></svg> 档案按钮', () => {
+  has(html, `cbOpenBankProfile(' + s.id + ')"><svg class="ic"><use href="#i-chart-bars"/></svg> 档案</button>`, '券包页缺档案按钮');
   has(html, `cbOpenBankProfile(' + cbStoreSid + ')"`, '商店页缺档案按钮');
 });
 t('档案弹窗 #cbBankProfileModal：标题/主体/刷新 齐', () => {
@@ -232,8 +232,8 @@ t('cbPersist 刷新档案弹窗（操作后自动更新）', () => {
   has(fn, "cbBankProfileModal", '缺弹窗刷新钩子');
   has(fn, 'cbOpenBankProfile(cbProfileSid)');
 });
-t('概览渲染含「📅 月度结算历史」卡', () => {
-  has(html, '📅 月度结算历史（v2.17.30 起记录）');
+t('概览渲染含「<svg class="ic"><use href="#i-chart-cal"/></svg> 月度结算历史」卡', () => {
+  has(html, '<svg class="ic"><use href="#i-chart-cal"/></svg> 月度结算历史（v2.17.30 起记录）');
   has(html, 'h.vouchers || 0', '缺发券统计');
 });
 t('流水页筛选条：搜索框/类型下拉/清除/合计', () => {
@@ -250,7 +250,7 @@ t('流水筛选逻辑：按学生 + 按类型双条件过滤', () => {
 t('预警页状态筛选 chips（全部有效/待处理/已通知 + 计数；已办结移入流水归档区 v3.5.4）', () => {
   has(html, 'cbAlertStatusTo(', '缺状态切换');
   has(html, "{ v: '', l: '全部有效', n: activeAlerts.length }", '缺全部有效');
-  has(html, "📚 预警流水（' + doneAlerts.length + ' 条）", '缺流水归档区');
+  has(html, `<svg class="ic"><use href="#i-book"/></svg> 预警流水（' + doneAlerts.length + ' 条）`, '缺流水归档区');
   has(html, '!cbAlertStatus || a.status === cbAlertStatus', '缺状态过滤');
 });
 

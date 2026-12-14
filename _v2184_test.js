@@ -125,13 +125,13 @@ t('60-109 常规：浅底蓝灰、纯分值不加档位字章（不喧宾夺主�
   notHas(b60, '· 进取'); notHas(b60, '· 卓越'); notHas(b60, '巅峰'); notHas(b60, '预警');
   const b109 = cbCreditBadge(109); has(b109, '109 分</span>');
 });
-t('110-149 进取（琥珀橙浅底 + 字章）；150-199 卓越（金黄）；≥200 巅峰（红金渐变 + 👑）', () => {
+t('110-149 进取（琥珀橙浅底 + 字章）；150-199 卓越（金黄）；≥200 巅峰（红金渐变 + <svg class="ic"><use href="#i-award"/></svg>）', () => {
   const b110 = cbCreditBadge(110); has(b110, '110 分 · 进取'); has(b110, 'rgba(240,147,43,0.18)');
   const b149 = cbCreditBadge(149); has(b149, '149 分 · 进取');
   const b150 = cbCreditBadge(150); has(b150, '150 分 · 卓越'); has(b150, 'rgba(240,195,50,0.22)');
   const b199 = cbCreditBadge(199); has(b199, '199 分 · 卓越');
-  const b200 = cbCreditBadge(200); has(b200, '200 分 · 巅峰 👑'); has(b200, 'linear-gradient(135deg,#fbe3d0');
-  const b205 = cbCreditBadge(205); has(b205, '巅峰 👑');
+  const b200 = cbCreditBadge(200); has(b200, '200 分 · 巅峰 <svg class="ic"><use href="#i-award"/></svg>'); has(b200, 'linear-gradient(135deg,#fbe3d0');
+  const b205 = cbCreditBadge(205); has(b205, '巅峰 <svg class="ic"><use href="#i-award"/></svg>');
 });
 t('小数先四舍五入再定档；非数字兜底 0', () => {
   has(cbCreditBadge('120.6'), '121 分 · 进取');
@@ -155,9 +155,9 @@ t('零扣分榜行不再挂学分徽章（v2.18.2 起右侧展示「未扣分天
 });
 
 console.log('\n=== 预警中心迁至学生管理页（第 3 页签）===');
-t('学生管理页有 🚨 预警中心页签 + tab-alerts 容器', () => {
+t('学生管理页有 <svg class="ic"><use href="#i-alert"/></svg> 预警中心页签 + tab-alerts 容器', () => {
   has(html, '<div class="tab" data-tab="alerts"', '缺预警页签');
-  has(html, '🚨 预警中心</div>', '缺页签文案');
+  has(html, '<svg class="ic"><use href="#i-alert"/></svg> 预警中心</div>', '缺页签文案');
   has(html, 'id="tab-alerts" style="display:none"', '缺页签容器');
 });
 t('switchStudentTab 通用三页签映射；切到 alerts 即实时渲染预警中心', () => {
@@ -171,7 +171,7 @@ t('cbRenderStudentAlerts 承担原银行预警页渲染：状态筛选 + 办结/
   has(html, "cbAlertStatusTo(\\'' + c.v", 'chips 未绑定档位变量');
   has(html, "function cbAlertStatusTo(s){ cbAlertStatus = s || ''; cbRenderStudentAlerts(); }", '状态切换未指向学生页渲染');
 });
-t('顶部 🚨 角标直达学生页预警页签（不再跳学分银行）', () => {
+t('顶部 <svg class="ic"><use href="#i-alert"/></svg> 角标直达学生页预警页签（不再跳学分银行）', () => {
   has(html, 'id="cbAlertChip" onclick="goStudentAlerts()"', '角标未指向 goStudentAlerts');
   has(html, 'function goStudentAlerts(){', '缺直达函数');
   has(html, "navigateTo('students');", '未切到学生管理页');
@@ -179,8 +179,8 @@ t('顶部 🚨 角标直达学生页预警页签（不再跳学分银行）', ()
   notHas(html, "cbAlertChip\" onclick=\"navigateTo('bank')", '仍残留跳银行');
 });
 t('学分银行页签瘦身：只剩 概览/商店/券包/流水 四页签，无 alerts 分支', () => {
-  has(html, "{ k:'overview', t:'🏦 概览' }, { k:'store', t:'🛒 兑换商店' }, { k:'vouchers', t:'🎟 券包与核销' },");
-  has(html, "{ k:'ledger', t:'💰 学分币明细' }");
+  has(html, `{ k:'overview', t:'<svg class="ic"><use href="#i-bank"/></svg> 概览' }, { k:'store', t:'<svg class="ic"><use href="#i-cart"/></svg> 兑换商店' }, { k:'vouchers', t:'<svg class="ic"><use href="#i-ticket"/></svg> 券包与核销' },`);
+  has(html, `{ k:'ledger', t:'<svg class="ic"><use href="#i-bank"/></svg> 学分币明细' }`);
   notHas(html, "k:'alerts'", '银行页签仍含预警');
   notHas(html, "cbBankTab === 'alerts'", '银行渲染仍残留预警分支');
   has(html, '双轨账本 · 阶梯奖励 · 兑换商店（仅班主任可见）', '银行页副标题未瘦身');

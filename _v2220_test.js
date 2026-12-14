@@ -23,12 +23,12 @@ const sw = fs.readFileSync(path.join(DIR, 'sw.js'), 'utf8').replace(/\r\n/g, '\n
 let pass = 0, fail = 0;
 const failures = [];
 function log(okc, msg) {
-  if (okc) { pass++; console.log('  \u2713 ' + msg); }
-  else { fail++; failures.push(msg); console.log('  \u2717 ' + msg); }
+  if (okc) { pass++; console.log('  ✓ ' + msg); }
+  else { fail++; failures.push(msg); console.log('  ✗ ' + msg); }
 }
-function has(t, s, msg) { log(String(t).indexOf(s) >= 0, msg + (String(t).indexOf(s) >= 0 ? '' : '\u300c缺 ' + JSON.stringify(String(s).slice(0, 60)) + '\u300d')); }
+function has(t, s, msg) { log(String(t).indexOf(s) >= 0, msg + (String(t).indexOf(s) >= 0 ? '' : '「缺 ' + JSON.stringify(String(s).slice(0, 60)) + '」')); }
 function notHas(t, s, msg) { log(String(t).indexOf(s) < 0, msg + (String(t).indexOf(s) < 0 ? '' : '\u300c不该有 ' + JSON.stringify(String(s).slice(0, 60)) + '\u300d')); }
-function eq(a, b, msg) { log(a === b, (msg || '') + '\uff08期望 ' + JSON.stringify(b) + '\uff0c实得 ' + JSON.stringify(a) + '\uff09'); }
+function eq(a, b, msg) { log(a === b, (msg || '') + '（期望 ' + JSON.stringify(b) + '，实得 ' + JSON.stringify(a) + '）'); }
 function ok(c, msg) { log(!!c, msg); }
 function cnt(t, s) { return String(t).split(s).length - 1; }
 function braceFn(name) {
@@ -53,8 +53,8 @@ const V = mVer ? mVer[1] : '';
 console.log('     （版本 = ' + V + '）');
 has(html, '<div class="login-version">' + V + '</div>', '登录页标记 = ' + V);
 has(html, '<div class="sidebar-footer">' + V + ' · 班主任工作台</div>', '侧栏页脚标记 = ' + V);
-has(html, '\uD83C\uDFF7\uFE0F ' + V + '</span>', '设置页徽标 = ' + V);
-has(html, '\uD83D\uDCDD 近版更新速览（' + V + '）', '速览标题 = ' + V);
+has(html, '<svg class="ic"><use href="#i-tag"/></svg> ' + V + '</span>', '设置页徽标 = ' + V);
+has(html, '<svg class="ic"><use href="#i-pen"/></svg> 近版更新速览（' + V + '）', '速览标题 = ' + V);
 const iN = html.indexOf('id="settingsReleaseNotes"');
 const notesBlock = html.slice(iN, html.indexOf('</div>', iN));
 ok(cnt(notesBlock, '<br>') >= 1, '速览正文至少 1 条（实得 ' + cnt(notesBlock, '<br>') + ' 条）');
@@ -143,7 +143,7 @@ has(html, "'<span class=\"leave-actions\">'+actions", '操作按钮移到脚区'
 // ============================================================
 console.log('\n\u30107\u3011暗色主题（硬编码色清除）');
 // ============================================================
-// ⚠️ `.leave-card{` 在 CSS 里出现两次（主规则 + 768 断点里的紧凑版），
+// <svg class="ic"><use href="#i-alert"/></svg> `.leave-card{` 在 CSS 里出现两次（主规则 + 768 断点里的紧凑版），
 //    必须用主规则特有的首行定位，否则会切到媒体查询里那条、断言全落空。
 const c0 = html.indexOf('.leave-card{\n  display:flex;flex-direction:column');
 ok(c0 > 0, '能定位到 .leave-card 主规则（避开 768 断点里那条同名规则）');
@@ -195,5 +195,5 @@ ok(html.indexOf('.rc-card.rc-done') < html.indexOf('.rc-card.rc-pick'),
 // ============================================================
 console.log('\n' + '='.repeat(56));
 console.log('通过 ' + pass + ' 项，失败 ' + fail + ' 项');
-if (fail) { console.log('\n失败项：'); failures.forEach(f => console.log('  \u2717 ' + f)); }
+if (fail) { console.log('\n失败项：'); failures.forEach(f => console.log('  ✗ ' + f)); }
 process.exit(fail ? 1 : 0);

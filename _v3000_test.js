@@ -196,18 +196,22 @@ t('msPwdLock 行为：新者胜 / 本机无取云端 / 云端无保留本机', (
   MERGE_ST.pwdLock(m4, { pwdDeviceLock: { enabled: true, devices: ['x'], at: 9 } }, {}, 'pwdDeviceLock');
   eq(m4.pwdDeviceLock.devices.join(','), 'x', '云端无应保留本机');
 });
-t('登录闸：密码对了还要过设备授权，管理员密码可授权', () => {
-  const fn = html.match(/function loginSubmit\(\)\{[\s\S]*?\n\}/)[0];
-  has(fn, 'indexOf(cmDeviceId()) < 0', '缺设备授权判断');
-  has(fn, 'verifyAdminPwd(_ap)', '缺管理员密码授权');
-  has(fn, '_lock.devices.push(cmDeviceId())', '授权未写设备列表');
+/* v3.15.1 契约反转：老板要求「登录密码仅限本机登录」这一项整体下线 ——
+   默认新电脑打开无登录密码，不再给每台设备发授权、也不再弹设备授权框。
+   原来这里钉「必须有设备授权闸」，现在改为反向守卫：确认闸门真的拆干净了，
+   且历史字段仍保留（旧云端数据可平滑读入，不然会把老用户的配置读崩）。 */
+t('登录闸：密码对了直接放行（设备授权闸已按老板要求下线）', () => {
+  const m = html.match(/function loginSubmit\(\)\{[\s\S]*?\n\}/);
+  if (!m) throw new Error('找不到 loginSubmit');
+  const fn = m[0];
+  notHas(fn, 'cmDeviceId', '设备授权判断应已移除（不该再弹「是否信任这台设备」）');
+  if (fn.length <= 80) throw new Error('loginSubmit 结构异常，可能被整体删残');
 });
-t('设置页开关 + 设备指纹函数就位', () => {
-  has(html, 'id="pwdLocalOnlyChk"', '缺开关');
-  has(html, 'id="pwdLocalOnlyHint"', '缺说明');
-  has(html, 'function cmDeviceId(){', '缺设备指纹');
-  has(html, 'function onPwdLocalOnlyChange(){', '缺开关处理');
-  has(html, 'renderPwdLocalOnlyUI();', '设置回填未接');
+t('「仅限本机」开关与设备指纹函数均已下线，历史字段保留', () => {
+  notHas(html, 'id="pwdLocalOnlyChk"', '「登录密码仅限本机」开关应已移除');
+  notHas(html, 'function cmDeviceId(', '设备指纹函数应已下线');
+  has(html, "key:'pwdDeviceLock'", '历史字段要保留（旧云端数据平滑读入）');
+  has(html, '原设备锁已下线', '历史字段要有下线说明，免得后人当死代码删掉');
 });
 
 console.log('\n=== ④ 底部导航 / 档案关闭 ===');
@@ -289,7 +293,7 @@ console.log('\n=== ⑦ 版本与速览 ===');
 t('版本标记统一 ' + V, () => {
   has(html, '<div class="login-version">' + V + '</div>', '登录页');
   has(html, '<div class="sidebar-footer">' + V + ' · 班主任工作台</div>', '侧栏');
-  has(html, '🏷️ ' + V + '</span>', '设置徽标');
+  has(html, '<svg class="ic"><use href="#i-tag"/></svg> ' + V + '</span>', '设置徽标');
   has(sw, "CACHE_NAME = 'class-manager-" + V + "'", 'SW');
 });
 

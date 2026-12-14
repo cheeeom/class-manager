@@ -18,10 +18,10 @@ const sw = fs.readFileSync(path.join(DIR, 'sw.js'), 'utf8').replace(/\r\n/g, '\n
 
 let pass = 0, fail = 0;
 function assert(cond, msg) {
-  if (cond) { pass++; console.log('  \u2713 ' + msg); }
-  else { fail++; console.log('  \u2717 ' + msg); }
+  if (cond) { pass++; console.log('  ✓ ' + msg); }
+  else { fail++; console.log('  ✗ ' + msg); }
 }
-function has(t, s, msg) { assert(t.indexOf(s) >= 0, msg + ' \u300c' + s.slice(0, 46) + '\u300d'); }
+function has(t, s, msg) { assert(t.indexOf(s) >= 0, msg + ' 「' + s.slice(0, 46) + '」'); }
 function cnt(t, s) { return t.split(s).length - 1; }
 // 断言「代码里没有 X」时必须先剥注释 —— 否则自己写的说明文字会把断言弄红（踩过）
 function stripBlock(s) { return s.replace(/\/\*[\s\S]*?\*\//g, ''); }
@@ -36,16 +36,16 @@ assert(!!mVer, 'sw.js 能解出版本号');
 const ver = mVer[1];
 console.log('    （当前版本 ' + ver + '）');
 has(html, '<div class="login-version">' + ver + '</div>', '登录页版本与 CACHE_NAME 一致');
-has(html, '<div class="sidebar-footer">' + ver + ' \u00b7 \u73ed\u4e3b\u4efb\u5de5\u4f5c\u53f0</div>', '侧栏版本与 CACHE_NAME 一致');
-has(html, '\ud83c\udff7\ufe0f ' + ver + '</span>', '设置徽标版本与 CACHE_NAME 一致');
-has(html, '\u8fd1\u7248\u66f4\u65b0\u901f\u89c8\uff08' + ver + '\uff09', '速览标题版本与 CACHE_NAME 一致');
+has(html, '<div class="sidebar-footer">' + ver + ' · 班主任工作台</div>', '侧栏版本与 CACHE_NAME 一致');
+has(html, '<svg class="ic"><use href="#i-tag"/></svg> ' + ver + '</span>', '设置徽标版本与 CACHE_NAME 一致');
+has(html, '近版更新速览（' + ver + '）', '速览标题版本与 CACHE_NAME 一致');
 // v2.20.9 的历史注释必须原样留着 —— 下次 bump 若把历史注释一起吃掉，这条会红
 const v2209 = fs.readFileSync(path.join(DIR, '_v2209_test.js'), 'utf8').replace(/\r\n/g, '\n');
 const v2208 = fs.readFileSync(path.join(DIR, '_v2208_test.js'), 'utf8').replace(/\r\n/g, '\n');
 has(v2209, 'v2.20.9', 'v2.20.9 测试文件头部历史注释保留');
-has(html, '\u4e3a\u4ec0\u4e48\u4e0d\u80fd\u53ea\u7528 <a download>.click()', '保留「为什么不能只用 <a download>.click()」的说明');
-has(html, '\u5b9e\u6d4b href \u957f\u8fbe 17 \u4e07\u5b57\u7b26', '说明里写清了 data: URL 的实测长度（免得后人又改回去）');
-has(v2208, '\u65e7\u5199\u6cd5 `a.href = canvas.toDataURL(...)`', '_v2208_test.js 里保留了「旧写法」的对照说明');
+has(html, '为什么不能只用 <a download>.click()', '保留「为什么不能只用 <a download>.click()」的说明');
+has(html, '实测 href 长达 17 万字符', '说明里写清了 data: URL 的实测长度（免得后人又改回去）');
+has(v2208, '旧写法 `a.href = canvas.toDataURL(...)`', '_v2208_test.js 里保留了「旧写法」的对照说明');
 // 「本版更新速览」按维护约定是【整体替换】（只留最新一版，不做追加）——
 // 所以这里刻意不钉某一版的文案：钉了就等于每次发版都要回来改这三行（v2.20.11 跟版时正是这么红的）。
 // 改为钉「结构不变式」：标题版本已与 CACHE_NAME 对齐（上一条），正文确实有 ≥3 条条目。
@@ -63,11 +63,11 @@ has(html, 'canvas.toBlob(function(blob){', '主路径走 canvas.toBlob');
 has(html, 'a.href = _exportUrl; a.download = filename;', 'href 用 ObjectURL、download 用真文件名');
 has(html, 'document.body.appendChild(a); a.click(); a.remove();', '先插进 DOM 再 click、用完立刻移除');
 has(html, "typeof canvas.toBlob !== 'function'", '保留「无 toBlob」的极老浏览器兜底分支');
-// ⚠️ 别用 `pngExport(canvas,` 直接数：定义行自身也含这串（老坑），必须连前导缩进一起锚。
+// <svg class="ic"><use href="#i-alert"/></svg> 别用 `pngExport(canvas,` 直接数：定义行自身也含这串（老坑），必须连前导缩进一起锚。
 const nCall = cnt(html, '\n  pngExport(canvas,');
 assert(nCall === 2, '座次表 / 值日表两个导出都改走 pngExport（实得 ' + nCall + ' 处）');
 assert(cnt(html, "a.href = canvas.toDataURL") === 1, 'toDataURL 只剩兜底分支那 1 处（实得 ' + cnt(html, 'a.href = canvas.toDataURL') + ' 处）');
-assert(html.indexOf("a.download = (state.className || '\u73ed\u7ea7') + '-\u5ea7\u6b21\u8868.png';\n") < 0, '座次表已无「自建 <a> 直接下载」的旧写法');
+assert(html.indexOf("a.download = (state.className || '班级') + '-座次表.png';\n") < 0, '座次表已无「自建 <a> 直接下载」的旧写法');
 const iFb = html.indexOf("typeof canvas.toBlob !== 'function'");
 assert(html.slice(iFb, iFb + 400).indexOf('document.body.appendChild(a)') >= 0, '兜底分支同样先插进 DOM 再 click');
 
@@ -85,7 +85,7 @@ assert(cnt(modalBlock, 'class="modal-overlay"') === 1, '弹层没有嵌套在另
   .forEach(k => has(modalBlock, k, '弹层含必需节点'));
 assert(cnt(modalBlock, 'onclick="closeImgSave()"') === 2, '右上角 × 与底部「关闭」都接 closeImgSave()（实得 ' + cnt(modalBlock, 'onclick="closeImgSave()"') + '）');
 has(modalBlock, 'onclick="imgSaveShare()"', '分享按钮接线');
-has(modalBlock, 'alt="\u5bfc\u51fa\u7684\u56fe\u7247"', '预览图有 alt');
+has(modalBlock, 'alt="导出的图片"', '预览图有 alt');
 has(html, '#imgSaveHint{', '提示语有样式');
 has(html, '#imgSavePreview{', '预览图有样式');
 has(html, 'max-height:60vh', '预览图限高（小屏一屏看得全，才方便长按）');
@@ -116,7 +116,7 @@ assert(shareBody.indexOf('new File(') >= 0, '用同步的 new File(...) 组包')
 assert(shareBody.indexOf('navigator.share') >= 0, '调用 navigator.share');
 assert(shareBody.indexOf('if(!_exportBlob || !_canShareFile()) return;') >= 0, '前置守卫：没 blob / 不支持分享就直接返回');
 assert(shareBody.indexOf('.catch(') >= 0, 'share() 的 rejection 要吞掉（用户取消不是错）');
-has(html, '\u5230 navigator.share \u4e4b\u524d\u4e0d\u8bb8\u6709\u4efb\u4f55 await', '代码里留了「不许 await」的警示注释');
+has(html, '到 navigator.share 之前不许有任何 await', '代码里留了「不许 await」的警示注释');
 const iCan = html.indexOf('function _canShareFile(){');
 const canBody = html.slice(iCan, html.indexOf('\n}', iCan));
 assert(canBody.indexOf('navigator.canShare') >= 0, '用 navigator.canShare 探测（别只探测 navigator.share 存不存在）');
@@ -125,11 +125,11 @@ assert(canBody.indexOf('catch(e){ return false; }') >= 0, '探测失败要兜住
 // ============================================================
 // 抽「统一出口」代码块 → mock 环境真跑
 // ============================================================
-// ⚠️ 版本无关锚点：这条注释原写作「/* ==== v2.20.10 导出 PNG 的统一出口」，
+// <svg class="ic"><use href="#i-alert"/></svg> 版本无关锚点：这条注释原写作「/* ==== v2.20.10 导出 PNG 的统一出口」，
 // 但注释里的版本号会随跟版变化，拿它当代码锚点 = 每次发版自己炸自己。
 // 只认后半句（index.html 里唯一）**并且回退到注释的起点** —— 直接 slice 会从注释中间切开，
 // 切出来的碎片 `=== …` 不是合法 JS（v2.20.11 实测踩过）。
-const iOutKey = html.indexOf('\u5bfc\u51fa PNG \u7684\u7edf\u4e00\u51fa\u53e3');
+const iOutKey = html.indexOf('导出 PNG 的统一出口');
 const iOut = html.lastIndexOf('/* ====', iOutKey);
 const iSeat = html.indexOf('function seatExportImage(){', iOut);
 assert(iOut >= 0 && iSeat > iOut, '能定位「导出 PNG 统一出口」代码块');
@@ -219,8 +219,8 @@ function build(o) {
   return { en: en, api: api };
 }
 
-const SEAT_NAME = '26\u7ea7\u5e7c\u4fdd2\u73ed-\u5ea7\u6b21\u8868.png';
-const SEAT_MSG = '\u5ea7\u6b21\u8868\u5df2\u5bfc\u51fa\uff087\u6392 \u00d7 9\u5217\uff0c\u5df2\u5165\u5ea7 59 \u4eba\uff09';
+const SEAT_NAME = '26级幼保2班-座次表.png';
+const SEAT_MSG = '座次表已导出（7排 × 9列，已入座 59 人）';
 
 // ============================================================
 // 【5】真跑：触摸端
@@ -245,7 +245,7 @@ console.log('\n【5】真跑触摸端：改走 blob 短链 + 弹图长按保存'
   assert(en.opened.length === 1 && en.opened[0] === 'imgSaveModal', '导出后弹出图片弹层（实得 ' + JSON.stringify(en.opened) + '）');
   assert(en.el('imgSaveModal').classList.contains('show'), '弹层真的带上了 show（否则看不见）');
   assert(en.el('imgSavePreview').src === a.href, '预览图 src 就是刚生成的 blob URL（' + String(en.el('imgSavePreview').src).slice(0, 20) + '…）');
-  assert(en.el('imgSaveHint').textContent.indexOf('\u5b58\u50a8\u5230\u7167\u7247') >= 0, 'iOS 提示指向「存储到照片」（实得「' + en.el('imgSaveHint').textContent + '」）');
+  assert(en.el('imgSaveHint').textContent.indexOf('存储到照片') >= 0, 'iOS 提示指向「存储到照片」（实得「' + en.el('imgSaveHint').textContent + '」）');
   assert(en.el('imgSaveHint').innerHTML === '', '提示语只写 textContent、没碰 innerHTML（文件名含班级名＝用户输入）');
   assert(en.el('imgSaveShareBtn').style.display === '', '支持分享时分享按钮可见');
   assert(en.toasts.length === 0, '触摸端不再弹「已导出」的 toast —— 真相是还要长按保存，不能报假成功');
@@ -274,7 +274,7 @@ console.log('\n【6】真跑桌面端：直接下载、不弹图');
   api.pngExport(en.mkCanvas(true), SEAT_NAME, SEAT_MSG);
   assert(en.links.length === 1 && /^blob:/.test(en.links[0].href), '桌面端同样走 blob 短链');
   assert(en.opened.length === 0, '桌面端不弹图（别给桌面用户多一步）');
-  assert(en.toasts.length === 1 && en.toasts[0][1] === 'success' && en.toasts[0][0].indexOf('\u5ea7\u6b21\u8868\u5df2\u5bfc\u51fa') >= 0,
+  assert(en.toasts.length === 1 && en.toasts[0][1] === 'success' && en.toasts[0][0].indexOf('座次表已导出') >= 0,
     '桌面端弹一次成功提示（实得 ' + JSON.stringify(en.toasts) + '）');
   assert(en.timers.length === 1 && en.timers[0].ms === 5000, '排了「5 秒后释放 blob URL」的定时器（实得 ' + JSON.stringify(en.timers.map(t => t.ms)) + '）');
   assert(en.urlApi.revoked.length === 0, '定时器还没跑，先不释放');
@@ -288,7 +288,7 @@ console.log('\n【6】真跑桌面端：直接下载、不弹图');
 console.log('\n【7】真跑兜底路径：画布没有 toBlob');
 {
   const { en, api } = build({ fine: true, canShare: false, ios: false });
-  api.pngExport(en.mkCanvas(false), 'x.png', '\u5df2\u5bfc\u51fa');
+  api.pngExport(en.mkCanvas(false), 'x.png', '已导出');
   assert(en.toBlobCalls === 0, '画布没有 toBlob ⇒ 不走主路径');
   assert(en.toDataURLCalls === 1, '退回 toDataURL 兜底');
   const a = en.links[0];

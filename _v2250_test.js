@@ -187,7 +187,7 @@ t('灰卡仍走灰底 + 灰字（「变灰」的反馈没有被削弱）', () =>
 
 console.log('\n=== ⑤ 行为级真跑：三态互斥（勾靠它才不会串到请假卡上） ===');
 const PAINT_SRC = extractFn('rcPaintCard');
-/* ⚠️ new Function 只是**定义** rcPaintCard，必须显式 return 出来再调用 ——
+/* <svg class="ic"><use href="#i-alert"/></svg> new Function 只是**定义** rcPaintCard，必须显式 return 出来再调用 ——
    少了这一步不会报错，只会「什么都没发生」（四个状态全是 undefined）。 */
 const PAINT_FACTORY = new Function(
   'document', 'rcLeaveMap', 'rcDate', 'rcHas', 'rcPickedSet', 'rcDoneSet',
@@ -259,7 +259,7 @@ t('触摸守卫 < rc-done < rc-pick，且新规则在 rc-pick 之后', () => {
   ok(iPick < iNew, '新规则必须插在既有选中态之后');
 });
 t('新注释里不含两个选择器的原样字面（否则 indexOf 命中位置整体前移）', () => {
-  /* ⚠️ 锚点必须**版本无关**。原来写的是 CSS.indexOf('/* v2.25.0 课堂点名卡片')，
+  /* <svg class="ic"><use href="#i-alert"/></svg> 锚点必须**版本无关**。原来写的是 CSS.indexOf('/* v2.25.0 课堂点名卡片')，
      但「带版本号的注释」是历史注解、版本冻结不动，而本文件随版前进 ——
      一旦有人重写那段注释，indexOf 返 -1、断言静默失真。
      改为「先找正文短语、再 lastIndexOf('/*') 回退到注释起点」。
@@ -311,8 +311,8 @@ t('四处活动标记与 CACHE_NAME 一致', () => {
   ok(VER, 'sw.js 里没读到 CACHE_NAME');
   has(html, `<div class="login-version">${VER}</div>`);
   has(html, `<div class="sidebar-footer">${VER} · 班主任工作台</div>`);
-  has(html, `🏷️ ${VER}</span>`);
-  has(html, `📝 近版更新速览（${VER}）`);
+  has(html, `<svg class="ic"><use href="#i-tag"/></svg> ${VER}</span>`);
+  has(html, `<svg class="ic"><use href="#i-pen"/></svg> 近版更新速览（${VER}）`);
 });
 t('速览正文至少 1 条', () => {
   const i = html.indexOf('id="settingsReleaseNotes"');

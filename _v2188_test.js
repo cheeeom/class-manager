@@ -64,7 +64,7 @@ t('版本三处同步 = v2.18.13（登录页/侧栏/SW CACHE_NAME）', () => {
   if (!sw.includes('class-manager-' + V + '')) throw new Error('SW CACHE_NAME 未更新');
 });
 t('设置页版本徽标随版 = v2.18.13', () => {
-  has(html, '🏷️ ' + V + '</span>', '设置页版本徽标未跟版');
+  has(html, '<svg class="ic"><use href="#i-tag"/></svg> ' + V + '</span>', '设置页版本徽标未跟版');
 });
 t('历史注释保护：v2.18.3 的 P0 修复注释 8 处保留（不随升版盲替）', () => {
   eq(count('v2.18.3'), 8);
@@ -131,12 +131,12 @@ t('抽出执行体便于测试：extendLeaveApply / resetCloudPwdApply 均已定
   has(html, 'function resetCloudPwdApply(p){');
   has(fnBody('extendLeave'), 'extendLeaveApply(leave, newEnd)');
 });
-t('全站仅剩 1 处原生 prompt（v3.0.0 设备授权；Token/同步口令已改 cmPrompt，v3.0.3），无业务输入', () => {
-  eq(count('= prompt('), 1);
+t('全站 0 处原生 prompt（v3.15.1 设备授权闸下线后，最后一处也清掉了）', () => {
+  eq(count('= prompt('), 0);
 
 
 });
-t('cmPrompt 调用点 15 处（原 11 + v3.11.0 值日岗位人数 2 处 + v3.12.0 学习小组 2 处）', () => eq(count('cmPrompt({'), 15));
+t('cmPrompt 调用点 16 处（原 15 + v3.15.1 设备授权 prompt 改为站内框）', () => eq(count('cmPrompt({'), 16));
 
 /* ==================== P1-a 目录改名跨设备传播 ==================== */
 console.log('\n=== P1-a 目录改名跨设备传播（删除墓碑） ===');
@@ -254,7 +254,7 @@ t('duty/seating 默认值收敛（对象默认值 / loadData / clearData 表驱�
 t('★ pad2：统一两位补零，三处局部实现收敛', () => {
   const p = oneLine('pad2(v)');
   eq(p(5), '05'); eq(p(12), '12'); eq(p(0), '00');
-  eq(count('pad2('), 11);
+  eq(count('pad2('), 17);   // v3.12.3 档案导出模块 pfxOpStamp/pfxNowStamp 各 4/2 处（时间戳必须统一补零）
   has(fnBody('cbFmtTime'), 'pad2(');
   has(fnBody('formatOpTime'), 'pad2(');
   has(fnBody('todayStr'), 'pad2(');

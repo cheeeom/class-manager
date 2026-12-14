@@ -1,5 +1,5 @@
 /* v3.7.6 回归测试：B 二维码卡 + C 查询页「记住我」
-   B：老师端「🪪 二维码卡」导出——每生一张（姓名/学号/查询码/直达二维码），QR 内容 =
+   B：老师端「<svg class="ic"><use href="#i-id-card"/></svg> 二维码卡」导出——每生一张（姓名/学号/查询码/直达二维码），QR 内容 =
    学生入口链接 + &s=学号&c=码（扫码自动填充直接查询）；复用 portal/qrcode.js 懒加载；
    需先发布（用 portalStudentUrl）。
    C：学生页「记住我」勾选→成功后存本机（明文学号+码，RM_KEY）；横幅一键进入/清除；
@@ -22,7 +22,7 @@ function notHas(s, k, msg) { if (s.indexOf(k) >= 0) throw new Error((msg || '') 
 
 t('① B：二维码卡导出（老师端）', () => {
   has(html, 'function exportPortalQrCards()', '导出函数');
-  has(html, "onclick=\"exportPortalQrCards()\">🪪 二维码卡</button>' +", '面板按钮');
+  has(html, `onclick="exportPortalQrCards()"><svg class="ic"><use href="#i-id-card"/></svg> 二维码卡</button>' +`, '面板按钮');
   has(html, "sc.src = './portal/qrcode.js';", '复用 portal QR 库懒加载');
   has(html, "'&s=' + encodeURIComponent(sid) + '&c=' + encodeURIComponent(normalizePortalCode(code))", 'QR 内容含 s/c 参数');
   has(html, '请先「发布」——二维码卡需要学生入口链接', '未发布拦截');
