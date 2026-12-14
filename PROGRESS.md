@@ -3706,3 +3706,16 @@ const lockStart = html.indexOf('/* v2.24.1 推送互斥');
 - [x] **授权声明对齐 LICENSE v2.0**：`index.html` 头部从「保留所有权利 · 非商业使用」改成「双轨制：社区版免费 + 商业版授权」（AGENTS.md 记的欠账，只在发版时能清）
 - [x] **回归**：131 套全绿。其中 63 个测试文件的断言是本轮跟着 UI 走的（emoji → SVG 图标、速览标题、dssSel 工厂生成的 id、默认展开替代默认收起等）——基线实测确认线上 v3.14.0 当时 131 套全绿，所以这些红是本批改造带来的，必须同步改断言而不是放宽
 - [x] **推送**：`cm-push-incremental.js` 增量直推（index.html / sw.js / cmgx.js / manifest.json + 测试）
+
+### 2026-12-14（v3.15.2：弹窗标题乱码修复 + 方向图标补全）
+
+- [x] **老板反馈**：续假卡片上出现一串代码 `&lt;svg class="ic"&gt;&lt;use href="#i-chart-cal"/&gt;&lt;/svg&gt; 续假`
+- [x] **根因**：`cmPrompt` 标题走 `textContent`（挡注入），而上一轮 emoji→SVG 图标化把 `<svg>` 标记拼进了 `title` 字符串 —— 纯文本渲染就把标签原样显示出来。全站同型 8 处，不止续假：
+  - `cmPrompt` title 6 处：续假 / 配置云同步加密口令 / 配置 GitHub Token / 重置云端加密口令 / 补印二维码卡 / 配置发布 Token
+  - `textContent` 直接赋值 2 处：`cbOpenBankProfile` 银行档案标题、`dormCreditRenderSel` 寝室选中标签
+- [x] **修法（不是把 textContent 改 innerHTML 了事）**：给 `cmPrompt` 加 `icon` 选项，图标走独立 `#cmPromptTitleIc` 节点（正则白名单后重建 `<use>`），标题文字仍是 `textContent` —— 既修好显示，又不让 `title` 里的口令 / Token 片段有注入通道。另两处改 `innerHTML` 时给动态片段补 `escapeHtml`
+- [x] **顺手清掉图标化漏网**：学分原因面包屑的 `➕/➖/⚪/📁` 换成 `catDirIcon()`（i-credit-plus / i-credit-minus / i-more / i-folder）；数据体检「参考」的 `⚪` 换 i-note；`<option>` 只能放文本，去掉图标只留方向名
+- [x] **踩坑**：`i-dash` 名字像「横线」，实际是房子（首页）图形 —— 拿来表示「其他」会画成小房子，改 `i-more`
+- [x] **测试**：`_v2170_test.js` 沙箱补 `catDirIcon` 存根（`new Function` 沙箱不补宿主全局就 ReferenceError，症状像源码 bug）；131 套全绿
+- [x] **跟版**：`bump_v3152.py`（index.html 7 处 + sw 4 处 + cmgx 头 + manifest 3 处 `?v=`，上一版就是漏了 manifest）
+- [x] **验证**：无头 Edge 探针实测 —— 续假卡标题 = 图标 + 「续假」纯文本、`hasRawTag=false`；面包屑 chips=3 / svg=3 / 无 emoji；寝室标签「101 · 0 人」正常

@@ -201,6 +201,8 @@ var document = { getElementById: function (id) { if (!_docEls[id]) _docEls[id] =
 var escapeAttr = s => String(s);
 var rcScoreOf = function (name) { var sc = (state.reasonScores || {})[name]; return (typeof sc === 'number' && sc !== 0) ? sc : null; };
 var rcSelValue = function (st) { var el = document.getElementById(st.selectId); return el ? el.value : ''; };
+// v3.15.2 面包屑改 SVG：renderReasonPicker 依赖宿主 catDirIcon，沙箱不补就 ReferenceError（症状像源码 bug）
+var catDirIcon = function (d) { return '<svg class="ic"><use href="#' + (d === '加分' ? 'i-credit-plus' : d === '扣分' ? 'i-credit-minus' : d === '其他' ? 'i-more' : 'i-folder') + '"/></svg>'; };
 state.reasonCatalog = {
   '加分': { '学习表现': ['月度全勤', '课堂表现积极'] },
   '扣分': { '考勤': ['迟到早退', '旷课'] }
