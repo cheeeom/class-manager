@@ -177,7 +177,7 @@ has(html, 'function renderAttendance(){', '请假页渲染函数仍在');
 has(html, "if(page==='attendance') renderAttendance();", '请假页路由未被改动');
 has(html, 'function confirmAddLeave(){', '登记请假函数仍在');
 has(html, 'function returnLeave(id){', '销假函数仍在');
-has(html, 'function extendLeaveApply(leave, newEnd){', '续假函数仍在');
+has(html, 'function extendLeaveApply(leave, newEnd, newPeriod){', '续假函数仍在（v3.15.3 起带时段参数）');
 has(html, 'function msLeaves(merged,localData,remoteData){', '请假合并策略仍在');
 has(html, 'function calcLeaveDuration(startDate, startPeriod, endDate, endPeriod){', '时长计算未被改动');
 has(html, 'id="leaveList"', '请假列表容器仍在');

@@ -3719,3 +3719,15 @@ const lockStart = html.indexOf('/* v2.24.1 推送互斥');
 - [x] **测试**：`_v2170_test.js` 沙箱补 `catDirIcon` 存根（`new Function` 沙箱不补宿主全局就 ReferenceError，症状像源码 bug）；131 套全绿
 - [x] **跟版**：`bump_v3152.py`（index.html 7 处 + sw 4 处 + cmgx 头 + manifest 3 处 `?v=`，上一版就是漏了 manifest）
 - [x] **验证**：无头 Edge 探针实测 —— 续假卡标题 = 图标 + 「续假」纯文本、`hasRawTag=false`；面包屑 chips=3 / svg=3 / 无 emoji；寝室标签「101 · 0 人」正常
+
+### 2026-12-14（v3.15.3：续假可选「续到上午 / 下午 / 全天」）
+
+- [x] **老板要求**：续假也要能选续到上午还是下午 —— 原来只让改日期，续到次日仍沿用原时段
+- [x] **cmPrompt 加可选第二输入**：`o.select = { value, options:[{v,t}] }` → 日期框右侧并排一个下拉（`#cmPromptSelect`，无选项时 `display:none`，其余 15 处调用保持单输入 100% 宽）；`cmPromptSubmit` 把下拉值作**第二参**传 `validate(val, extra)` / `onOk(val, extra)`（老回调只取第一参，天然兼容）
+- [x] **时段语义**：新增 `normLvPeriod / lvPeriodText / lvPeriodRank / lvEndNotBefore` —— 同一天内 **上午 < 下午 < 全天**，跨日按日期字符串比（`'YYYY-MM-DD'` 字典序即时间序，`new Date()` 是 UTC 零点会掉一天）
+- [x] **校验**：日期+时段都没变 → 拦；同日往早改（下午→上午、全天→下午＝缩短）→ 拦并提示「续假后要晚于当前结束（…）」；同日往晚改（上午→下午＝加半天）→ 放行
+- [x] **执行体 `extendLeaveApply(leave, newEnd, newPeriod)`**：第三参可省（老调用/测试沿用原时段）；**必须写回 `leave.endPeriod`** —— 原来只改 `endDate`，续到次日还按旧时段算结束，`lvIsOverdue` 会对 `am` 做「中午 12 点后算超时」⇒ 提前半天标红；时长按新时段重算；历史文案与 toast 都带时段（`续假 2026-12-14 上午 → 2026-12-16 下午`）
+- [x] **契约变更同步到 3 处旧断言**：`_v2188`（`extendLeaveApply(leave, newEnd, newPeriod)` / `o.onOk(val, extra)`）、`_v2220`（续假函数签名）
+- [x] **新测试 `_v3153_test.js`（20 项）**：结构 + 时段比较纯函数 + 真跑弹窗默认值与 4 类校验 + 真跑执行体（写回 endPeriod / 时长 / 历史 / 老调用沿用）
+- [x] **验证**：无头 Edge 探针实测 —— 默认值跟随当前时段、同日同时段被拦、同日改早被拦、次日放行、无 select 的 cmPrompt 输入框仍 351px 单行；**132 套全绿**
+- [x] **跟版**：`bump_v3153.py`（index 7 处 + sw 4 处 + cmgx 头 + manifest 3 处 `?v=`），速览改为当版三条

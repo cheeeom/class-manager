@@ -100,7 +100,7 @@ t('cmPromptSubmit：两次一致 + 最小长度 + 自定义校验 + onOk 回调'
   has(b, "if(again !== val){ cmPromptError('两次输入不一致'); return; }");
   has(b, 'if(o.minLength && val.length < o.minLength)');
   has(b, "if(typeof o.validate === 'function')");
-  has(b, "if(typeof o.onOk === 'function') o.onOk(val);");
+  has(b, "if(typeof o.onOk === 'function') o.onOk(val, extra);");   // v3.15.3 第二参＝可选下拉（续假时段）
 });
 t('键盘：Enter 提交 / Escape 取消（与全站模态一致）', () => {
   const b = fnBody('cmPromptKeydown');
@@ -127,9 +127,9 @@ t('重置云端口令改密码模态（不再明文回显）', () => {
   has(b, 'onOk: resetCloudPwdApply');
 });
 t('抽出执行体便于测试：extendLeaveApply / resetCloudPwdApply 均已定义并被调用', () => {
-  has(html, 'function extendLeaveApply(leave, newEnd){');
+  has(html, 'function extendLeaveApply(leave, newEnd, newPeriod){');   // v3.15.3 加第三参（续到上午/下午/全天）
   has(html, 'function resetCloudPwdApply(p){');
-  has(fnBody('extendLeave'), 'extendLeaveApply(leave, newEnd)');
+  has(fnBody('extendLeave'), 'extendLeaveApply(leave, newEnd, newPeriod)');
 });
 t('全站 0 处原生 prompt（v3.15.1 设备授权闸下线后，最后一处也清掉了）', () => {
   eq(count('= prompt('), 0);
