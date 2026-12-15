@@ -209,8 +209,7 @@ t('⑮ 尺寸必须是 clamp（手机/平板/桌面免断点），不许写死 p
   const logo = /\.cm-splash-logo\{[\s\S]*?\}/.exec(CSS);
   ok(logo, '缺 .cm-splash-logo 样式');
   has(logo[0], 'width:clamp(', '图标宽度未走 clamp');
-  has(logo[0], 'border-radius:clamp(', '圆角未走 clamp');
-  has(logo[0], 'font-size:clamp(', '字号未走 clamp');
+  has(logo[0], 'height:clamp(', '图标高度未走 clamp');   // v3.15.4 起图标是内嵌 SVG，圆角/字号交给 viewBox，不再写 CSS clamp
   const rule = /\.cm-splash-rule\{[^}]*\}/.exec(CSS);
   has(rule[0], 'width:clamp(', '横线宽度未走 clamp');
   const ttl = /\.cm-splash-title\{[\s\S]*?\}/.exec(CSS);
@@ -239,9 +238,13 @@ t('⑱ 底色必须吃主题变量，不许写死（暗色会闪白）', () => {
   has(ttl[0], 'color:var(--text)', '标题颜色未走主题变量');
 });
 
-t('⑲ 图标渐变必须用主色令牌（跟皮肤走）', () => {
+t('⑲ 图标渐变必须是品牌固定朱砂色（v3.15.4 起不跟主题，与软件图标同源）', () => {
   const logo = /\.cm-splash-logo\{[\s\S]*?\}/.exec(CSS);
-  has(logo[0], 'linear-gradient(150deg,var(--primary-light),var(--primary-dark))', '图标渐变未用主色令牌');
+  notHas(logo[0], 'linear-gradient(150deg,var(--primary-light)', '旧的主题渐变还没摘掉');
+  const i = html.indexOf('<div class="cm-splash"'), j = html.indexOf('<svg xmlns="http://www.w3.org/2000/svg" style="display:none"');
+  const sp = html.slice(i, j);
+  has(sp, 'stop-color="#B0432F"', '品牌渐变起点色缺失');
+  has(sp, 'stop-color="#6F251B"', '品牌渐变终点色缺失');
 });
 
 console.log('\n' + (fail === 0 ? '全部通过' : '有失败') + '：' + pass + ' 通过 / ' + fail + ' 失败');
