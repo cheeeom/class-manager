@@ -63,6 +63,7 @@ const S = {};
 const ctx = [
   'var _gradeRange = "term";',
   'var _gradeCollapsed = {};',
+  'var _gsEditOn = false;',   // v3.15.6 订正模式开关（默认关，renderGrades 的 title 依赖）
   'var _gradeSortKey = {};',   // v3.12.4 renderGrades 新增依赖：点表头排序的内存态
   'var _pfScoreScope = "term";',
   grab('escapeHtml'),

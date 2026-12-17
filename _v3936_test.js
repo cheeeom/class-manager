@@ -62,6 +62,7 @@ const S = {};
 const ctx = [
   'var _gradeRange = "all";',
   'var _gradeCollapsed = {};',
+  'var _gsEditOn = false;',   // v3.15.6 订正模式开关（默认关，renderGrades 的 title 依赖）
   'var _gradeSortKey = {};',   // v3.12.4 renderGrades 新增依赖：点表头排序的内存态
   grab('escapeHtml'),
   grab('defaultFullOf'),
@@ -84,6 +85,7 @@ const ctx = [
   grab('gsWriteScore'),
   grab('renderGrades'),
   'S.parse = gsParseScore; S.write = gsWriteScore; S.fmt = gsFmtEditAt;',
+  'S.setEditOn = function(v){ _gsEditOn = !!v; };',   // v3.15.6 订正模式开关
   'S.setRange = function(v){ _gradeRange = v; };',
   'S.resetCollapsed = function(){ _gradeCollapsed = {}; };',
   'S.render = renderGrades;'
@@ -136,14 +138,20 @@ t('① 版本四处同源（CACHE_NAME / cmgx 引用 / manifest / cmgx 头注释
 });
 
 /* ==================== 二、格子结构 ==================== */
-t('② 分数格子带 .gs-edit 与三个 data-* 锚点', function () {
+t('② 分数格子带 .gs-edit 与三个 data-* 锚点（v3.15.6：默认锁定，开开关才可订正）', function () {
   seed();
-  const out = renderInto();
+  S.setEditOn(false);
+  let out = renderInto();
   has(out, 'class="gs-edit"', '格子缺 gs-edit 类');
   has(out, 'data-exam="101"', '格子缺 data-exam');
   has(out, 'data-sid="1"', '格子缺 data-sid');
   has(out, 'data-subj="语文"', '格子缺 data-subj');
-  has(out, 'title="点击订正分数"', '格子缺可编辑提示');
+  has(out, '订正分数已锁定', '关闭态格子应提示先开右上角开关');
+  S.setEditOn(true);
+  out = renderInto();
+  has(out, 'title="点击订正分数"', '开启后格子缺可编辑提示');
+  notHas(out, '订正分数已锁定', '开启后不应还写锁定提示');
+  S.setEditOn(false);
 });
 
 t('③ 缺考占位仍走 .gs-empty，视觉不被当成有分数', function () {
@@ -274,8 +282,8 @@ t('⑯ 手机窄屏输入框 16px（防 iOS 聚焦缩放），且必须排在基
 });
 
 t('⑰ 触摸端 hover 守卫写在选中态之前（防 Blink 重算 hover 闪一下）', function () {
-  const iGuard = html.indexOf('@media(hover:none){\n  .gs-edit{');
-  const iBase = html.indexOf('.gs-edit:hover{background:var(--row-bg);border-color:var(--border)}');
+  const iGuard = html.indexOf('@media(hover:none){\n  .gs-edit-on .gs-edit{');
+  const iBase = html.indexOf('.gs-edit-on .gs-edit:hover{background:var(--row-bg);border-color:var(--border)}');
   ok(iGuard > 0, '缺触摸端 hover 守卫');
   ok(iGuard > iBase, '守卫应写在基线 hover 之后、与选中态同源序');
 });

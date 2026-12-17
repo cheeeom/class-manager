@@ -65,6 +65,7 @@ const S = {};
 const ctx = [
   'var _gradeRange = "all";',
   'var _gradeCollapsed = {};',
+  'var _gsEditOn = false;',   // v3.15.6 订正模式开关（默认关，renderGrades 的 title 依赖）
   'var _gradeSortKey = {};',
   grab('escapeHtml'),
   grab('defaultFullOf'),
