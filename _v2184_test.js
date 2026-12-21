@@ -161,7 +161,7 @@ t('学生管理页有 <svg class="ic"><use href="#i-alert"/></svg> 预警中心�
   has(html, 'id="tab-alerts" style="display:none"', '缺页签容器');
 });
 t('switchStudentTab 通用三页签映射；切到 alerts 即实时渲染预警中心', () => {
-  has(html, "var map = { list: 'tab-list', import: 'tab-import', alerts: 'tab-alerts' };");
+  has(html, "var map = { list: 'tab-list', import: 'tab-import', alerts: 'tab-alerts', susp: 'tab-susp' };");   // v3.15.7 新增休学管理页签
   has(html, "if(t === 'alerts') cbRenderStudentAlerts();");
 });
 t('cbRenderStudentAlerts 承担原银行预警页渲染：状态筛选 + 办结/通知动作 + 图例', () => {

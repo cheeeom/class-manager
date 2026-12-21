@@ -92,9 +92,9 @@ t('index.html 主 <script> 块可被完整编译（无语法错误）', () => {
 
 console.log('=== ① Schema 元完整性 ===');
 t('STATE_SCHEMA 51 键、无重复、顺序与旧 state 字面量一致（抽样锚点）', () => {
-  eq(STATE_SCHEMA.length, 65, '字段数');            // v3.10.5 +4（结构性数据版本戳）/ v3.12.0 +2（groups / groupsAt 学习小组）/ v3.12.5 +5（纪律处分五字段）
+  eq(STATE_SCHEMA.length, 69, '字段数');            // v3.10.5 +4（结构性数据版本戳）/ v3.12.0 +2（groups / groupsAt 学习小组）/ v3.12.5 +5（纪律处分五字段）/ v3.15.7 +4（休学四字段）
   const keys = STATE_SCHEMA.map(f => f.key);
-  eq(new Set(keys).size, 65, '无重复');
+  eq(new Set(keys).size, 69, '无重复');
   const idx = k => keys.indexOf(k);
   if(!(idx('selectedStudents') < idx('nextId'))) throw new Error('selectedStudents 应在 nextId 前（旧字面量顺序）');
   if(!(idx('creditBank') < idx('semester') && idx('semester') < idx('punishments'))) throw new Error('creditBank < semester < punishments（v3.5.0 学期字段插在 creditBank 后）');
@@ -112,16 +112,16 @@ t('CLOUD_SYNC_FIELDS 派生 = v2.18.15 手写白名单逐键一致（唯一事�
     'portalCodes','portalPublish',
     'comments','commentSnippets',
     'committeeAt','committeePosAt','seatingAt','dutyAt','groups','groupsAt',
-    'disciplines','disciplinesAt','nextDisciplineId','disciplineDeleted','disciplineSetting'];   // v3.9.12 学期评语助手 / v3.10.5 结构性数据版本戳（+4）/ v3.12.0 学习小组（+2）/ v3.12.5 纪律处分（+5）
+    'disciplines','disciplinesAt','nextDisciplineId','disciplineDeleted','disciplineSetting','suspensions','suspensionsAt','nextSuspensionId','suspensionDeleted'];   // v3.9.12 学期评语助手 / v3.10.5 结构性数据版本戳（+4）/ v3.12.0 学习小组（+2）/ v3.12.5 纪律处分（+5）
   const DERIVED = STATE_SCHEMA.filter(f => f.cfs).map(f => f.key);
   const onlyOld = OLD.filter(k => !DERIVED.includes(k));
   const onlyNew = DERIVED.filter(k => !OLD.includes(k));
   if(onlyOld.length || onlyNew.length) throw new Error('CFS 漂移！仅旧有:' + onlyOld + ' 仅新有:' + onlyNew);
-  eq(DERIVED.length, 63, 'CFS 数量');   // v3.10.5 +4（结构性数据版本戳）/ v3.12.0 +2（学习小组）/ v3.12.5 +5（纪律处分）
+  eq(DERIVED.length, 67, 'CFS 数量');   // v3.10.5 +4（结构性数据版本戳）/ v3.12.0 +2（学习小组）/ v3.12.5 +5（纪律处分）
 });
 t('tomb 墓碑集合恰为 7 个历史墓碑字段；wipeAt 已落本地盘（v3.12.1 取消 nosv）', () => {
   eq(STATE_SCHEMA.filter(f => f.tomb).map(f => f.key).sort().join(','),
-     'catDeleted,catDeletedAt,catRevived,disciplineDeleted,examDeleted,honorDeleted,leaveDeleted,studentDeleted', 'tomb 集合');   // v3.12.5 +disciplineDeleted
+     'catDeleted,catDeletedAt,catRevived,disciplineDeleted,examDeleted,honorDeleted,leaveDeleted,studentDeleted,suspensionDeleted', 'tomb 集合');   // v3.12.5 +disciplineDeleted / v3.15.7 +suspensionDeleted
   const w = STATE_SCHEMA.find(f => f.key === 'wipeAt');
   eq(w.cfs, 1, 'wipeAt cfs');
   /* v3.12.1：wipeAt 不再 nosv。它是「本机已对齐到哪个重置戳」的水位线，不落盘 ⇒ 每次启动归零
@@ -134,11 +134,11 @@ t('每个 cfs 字段有 def；每个 ms 名都在 MERGE_ST 表中注册', () => 
     if(f.cfs && f.def === undefined) throw new Error(f.key + ' 缺 def');
     if(f.ms && !MERGE_ST[f.ms]) throw new Error(f.key + ' 的 ms="' + f.ms + '" 未注册到 MERGE_ST');
   });
-  eq(Object.keys(MERGE_ST).length, 35, '策略数');   // v3.12.5 +disciplines / +disciplineSet
+  eq(Object.keys(MERGE_ST).length, 36, '策略数');   // v3.12.5 +disciplines / +disciplineSet / v3.15.7 +suspensions
 });
 t('saveData 落盘清单 = CFS（v3.12.1 起含 wipeAt）', () => {
   const expect = STATE_SCHEMA.filter(f => f.cfs && !f.nosv).map(f => f.key);
-  eq(expect.length, 63, '落盘键数');   // v3.12.1 +1（wipeAt 落盘，与 CFS 等数）/ v3.12.5 +5（纪律处分）
+  eq(expect.length, 67, '落盘键数');   // v3.12.1 +1（wipeAt 落盘，与 CFS 等数）/ v3.12.5 +5（纪律处分）
   has(html, 'if(!f.cfs || f.nosv) return;', 'saveData 遍历守卫');
   has(html, 'localStorage.setItem(STORE_KEY, JSON.stringify(_snap)); }', 'saveData 快照写盘');
 });
@@ -156,7 +156,7 @@ t('buildDefaultState 51 键全就位；惰性工厂求值；Set / 嵌套结构 /
   const code = html.slice(bs, html.indexOf('\n}', bs) + 2);
   const build = eval('(' + code + ')');
   const st = build();
-  eq(Object.keys(st).length, 65, 'state 键数');   // v3.12.5 +5（纪律处分）;
+  eq(Object.keys(st).length, 69, 'state 键数');   // v3.12.5 +5（纪律处分）/ v3.15.7 +4（休学）;
   eq(st.semester.name === '' && st.semester.startAt === 0, true, 'semester 默认值');
   eq(Array.isArray(st.semesterHistory), true, 'semesterHistory 默认值');
   eq(st.selectedStudents instanceof Set, true, 'selectedStudents 为 Set');
@@ -209,13 +209,15 @@ t('saveData 落盘快照键 = CFS（63 键，含 wipeAt），sv 兜底（null �
     groups: { size: 4, list: [] }, groupsAt: 0,   // v3.12.0 学习小组
     /* v3.12.5 纪律处分：与 groupsAt 同理必须显式给 —— 无 sv 的 undefined 会被 JSON.stringify 吞键 */
     disciplines: [], disciplinesAt: 0, nextDisciplineId: 1, disciplineDeleted: {},
-    disciplineSetting: defaultDisciplineSetting()
+    disciplineSetting: defaultDisciplineSetting(),
+    /* v3.15.7 休学四字段：同纪律处分必须显式给，否则 JSON.stringify 吞掉 undefined 键 */
+    suspensions: [], suspensionsAt: 0, nextSuspensionId: 1, suspensionDeleted: {}
   };
   store['classManagerData'] = null;
   saveData();
   const saved = JSON.parse(store['classManagerData']);
   const expectKeys = STATE_SCHEMA.filter(f => f.cfs && !f.nosv).map(f => f.key);
-  eq(Object.keys(saved).length, 63, '快照键数');
+  eq(Object.keys(saved).length, 67, '快照键数');
   expectKeys.forEach(k => { if(!(k in saved)) throw new Error('快照缺键: ' + k); });
   /* v3.12.1：wipeAt 必须进本地快照（水位线），否则每次启动都重放「云端已重置→本机清空对齐」 */
   if(!('wipeAt' in saved)) throw new Error('wipeAt 必须进本地快照（对齐水位线）');
