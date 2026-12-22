@@ -132,7 +132,7 @@ t('renderWorkLogs：有关键词时跨日期检索（不再只搜当天）', () 
 });
 t('renderWorkLogs：搜索态统计文案与按日视图区分', () => {
   const b = fnBody('renderWorkLogs');
-  has(b, '? `<svg class="ic"><use href="#i-search"/></svg> 搜索「${kw}」· 命中 ${list.length} 条`', '缺搜索态文案');
+  has(b, '? `<svg class="ic"><use href="#i-search"/></svg> 搜索「${escapeHtml(kw)}」· 命中 ${list.length} 条`', '缺搜索态文案');   // v3.15.8 innerHTML 后关键词必须转义
   has(b, ': `<svg class="ic"><use href="#i-chart-cal"/></svg> ${date} · ${list.length} 条 | 本月 ${month} 共 ${monthList.length} 条`;', '按日文案被破坏');
 });
 
