@@ -3740,3 +3740,40 @@ const lockStart = html.indexOf('/* v2.24.1 推送互斥');
 - [x] **桌面版**：`app/splash.html` 同步换成同一套内嵌 SVG；桌面 splash 是「主窗口一亮就收」，不能照抄 1200ms 慢节奏，故描线压到 360ms（热启动 180ms）、内纹 260ms 浮现，主进程事件驱动收场规则一字未动。
 - [x] **测试**：网页新增 `_v3154_test.js`（9 项）；`_v3933` 两条过期断言同步（SVG 不再写 CSS 圆角/字号；渐变改为品牌固定色而非主题令牌）；**133 套全绿**。桌面 `_v_desktop_test.js` 新增 ㉞ 启动画面契约；`_probe_splash.js` 从 `<img naturalWidth>` 改查 `<svg path.c>`，探针三帧描线逐帧推进、verdict=PASS。
 - [x] **跟版**：`bump_v3154.py`（index 7 处 + sw 4 处 + cmgx 头 + manifest 3 处 `?v=`）。本地提交对齐 git HEAD 以过桌面「线上零改动」闸；**未推送网页版远端**。
+
+### 2026-12-17（v3.15.5：纪律处分制度 · 考察期月份下拉框统一等宽）
+
+- [x] **老板反馈**：最新网页版设置界面 · 纪律处分制度 · 考察期选择时，「警告 / 严重警告」等处分右侧的月份选择栏长度不一样
+- [x] **根因**：`.dss-sel{min-width:130px}` 没有 width，select 宽度随内容自适应（「2 个月」窄、「12 个月」宽）；`.dss-row{justify-content:space-between}` 于是每行下拉左边缘错位
+- [x] **修法**：`.dss-sel{width:132px;flex:0 0 132px}`（移动端 `width:112px;flex-basis:112px`）；考察期四档与升格判定页共用 `.dss-sel`，一并等宽对齐
+- [x] **验证**：无头 Edge 实测四行 selW 均 132 / selLeft 均 462；`_v3155_test.js` **7 项**；**134 套全绿**
+- [x] **跟版**：手工（同 `_bump_3140.py` 范式）—— index 活位 7 处 + sw 4 处 + manifest 3 处 + cmgx 头 + 速览整块替换
+
+### 2026-12-17（v3.15.6：成绩管理「订正分数」改成右上角开关）
+
+- [x] **老板要求**：成绩管理界面的「订正分数」改成右上角开关按钮；点开才能直接点分科成绩订正（自动更新总分及排名）；关闭后不能订正
+- [x] **实现**：`_gsEditOn`（内存，默认关，不进 state）；page-grades toolbar 最右新增 `#gsEditToggle`（关闭 btn-outline，开启 btn-gs-on 朱砂底 + 文案「订正分数 · 开」，aria-pressed 同步）；`gsBeginEdit` 首行 `if(!_gsEditOn) return;`；`#page-grades.gs-edit-on` 下才有 cursor:text / hover 高亮（含 hover:none 守卫）；格子 title 随开关切换（锁定提示 / 点击订正分数）
+- [x] **关闭时正在输入**：先派发 Enter 提交有效值，无效值再派发 Esc 撤回（不丢有效改动、不留红框）
+- [x] **自动重算**：沿用 gsWriteScore → saveData → gsScheduleRerender(350) → renderGrades（总分 / 排名 / 均分全部按当前分数重算）
+- [x] **测试**：新增 `_v3156_test.js` 12 项；`_v3936_test.js` 同步 ② 与 ⑰ 断言、`_v3124/_v3929/_v3936` 沙箱补 `_gsEditOn`；**135 套全绿**；无头 Edge 截图核对开关两态
+- [x] **跟版**：手工（同 _bump_3140 范式）—— index 7 处 + sw 4 处 + manifest 3 处 + cmgx 头 + 速览整块替换
+
+
+### 2026-12-17（v3.15.7：学生管理新增「休学管理」页签）
+
+- [x] **老板要求**：学生管理标签栏「预警中心」旁新增「休学管理」；勾选休学学生、填写休学时间并记录；休学期间学号 / 学分 / 学分币冻结，不计入学生名单、不点名等，直到「复学」操作才恢复正常
+- [x] **数据模型**：`STATE_SCHEMA` +4（`suspensions` cfs/ms:'suspensions'、`suspensionsAt` tsNewer 内容指纹戳、`nextSuspensionId` max1、`suspensionDeleted` tomb/tsmap）；`loadData` 逐字段读取 + 墓碑自愈；`structFpOf` / `stampStructural` 纳管；`msSuspensions` 整表取新 + 墓碑并集过滤并注册 `MERGE_ST`；`_v21200` 数字 65→69 / 63→67 / 35→36 + OLD 白名单
+- [x] **页面**：`#studentTabs` 预警中心后加 `data-tab="susp"` 页签与 `#tab-susp`；`switchStudentTab` map 加 `susp:'tab-susp'` 并调 `renderSuspTab()`；登记卡（搜索 / 全选当前 / 候选多选 / 开始日期* / 预计复学日 / 事由）+「休学中（N 人）」（复学 / 撤销登记）+「已复学归档」折叠（删除记录）
+- [x] **派生与动作**：`suspStateOf` 派生态 active / overdue（到期未复学仍冻结）/ returned；`suspendedIdsSet / suspendedCount / activeStudents`；`confirmSuspend`（校验日期 + cmConfirm + 写记录 + withImmediatePush）、`resumeSusp`（status=returned + returnDate=今日）、`deleteSusp`（墓碑 + 在休强提醒）
+- [x] **冻结覆盖面**：学生名单 `renderTable` 排除并提示休学人数；首页统计 / 评语总数 / 今日实到（副标题加「休学 N 人」）；点名 `rcOrderedStudents / rcCandidates`；成绩 `renderGrades`；评语名单与导出；档案名单；处分下拉（编辑历史记录保留本人）；荣誉候选；座次 `seatClick / autoSeat`；值日 `dutyTeamPlan / dutyNextFrom / dutyMemClick`；班委与值日换人候选；预警扫描 `cbScanAlerts`；月度结算 `cbDoSettle / cbDoSettleUI`；兑换 `cbRedeemUI` / 商店候选；银行统计 `renderBankPage`；名单同步 `previewRosterSync` 豁免移除；`deleteStudent` 连带清记录并记墓碑
+- [x] **测试**：新增 `_v3157_test.js` 21 项；`_v2184` map 断言同步；全量 **136 files PASS**
+- [x] **发版**：跟版 v3.15.6 → v3.15.7（index 7 处活位 + sw 4 + manifest 3 + cmgx 头 + 速览三行整块替换）；增量推送远端 `628d1247`（tree `a5028aca`）；线上已核 `data-tab="susp"` / login-version v3.15.7 / CACHE_NAME v3.15.7；无头 Edge 截图 `D:/a/chee777/out_susp_v3157.png`
+
+### 2026-12-28（v3.15.9：同步配置二维码迁移 + Token/口令折叠 + 误导性报错修正）
+
+- [x] **老板要求**：手机 / 平板 / 电脑全端统一的「生成二维码 + 扫码导入同步配置」，流程尽量简单；原本的 Token 与同步口令折叠起来，需要时点开更改、复制、手动填入；先审阅方案、同意后才改代码。
+- [x] **界面**：`#syncHubCard` 云同步面板重排——「一键迁移同步配置」置顶（生成二维码 / 扫码·传图导入），常用同步按钮居中，`<details id="syncAdvanced">` 默认收起容纳 Token/口令的显示/复制/更改与「重置云端加密口令」；保留 `ghTokenStatus`/`syncPwdStatus`/`localModeBtn`/`localModeStatus` 全部既有锚点（`updateCloudSyncUI()` 与设置弹窗搬 DOM 不受影响，桌面版整卡替换亦不受影响）。「换机指南」改三步，不再教手抄 token。
+- [x] **二维码迁移**：复用既有 `portal/qrcode.js`（`cmLoadQrLib` 生成）与 `jsqr.min.js`（本地解码，零新依赖）。内容 `CM1|<base64url(JSON{t,p,ts})>`，5 分钟 TTL + 过期自动销毁 + 「销毁二维码」+ 醒目总钥匙警示；导入四通道（摄像头扫码 / **Ctrl+V 粘贴二维码截图** / 选图拖入 / 粘贴配置串），大图先等比缩到 1200px 再取像素；确认后只写 `gh_sync_token` + `cm_sync_pwd`，预览只露 token 尾 4 位与口令长度，自动验证 + `pullFromCloud()` **只拉不推**。
+- [x] **误导提示修正**：`pullFromCloud()` catch 里不再对任何 `Failed to fetch` 一律断言「本机双击 file://」，改为「检查网络或代理，并确认地址栏为 https / localhost；file:// 直接打开不支持 fetch」。
+- [x] **测试**：新增 `_v3159_test.js`（45 项：结构、编解码往返/过期/非法码、预览脱敏、导入只 GET 不 PUT）；`_v2188_test.js` cmPrompt 调用点 16→17；全量 **137 files PASS**。无头 Edge 端到端探针实测二维码生成 → PNG Blob → 本地 jsQR 解码 → 导入解析全通（`imageDecodeOK=1`），视觉截图核对布局。
+- [x] **跟版**：`_bump_v3159.py`（index 活位 + sw 4 + manifest 3 + cmgx 头 + 速览三条）；版本断言已版本无关化（从 `sw.js` 反推），本次无需改测试文件版本断言。**未推送**，等老板明说推送。
