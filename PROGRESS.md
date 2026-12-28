@@ -3776,4 +3776,5 @@ const lockStart = html.indexOf('/* v2.24.1 推送互斥');
 - [x] **二维码迁移**：复用既有 `portal/qrcode.js`（`cmLoadQrLib` 生成）与 `jsqr.min.js`（本地解码，零新依赖）。内容 `CM1|<base64url(JSON{t,p,ts})>`，5 分钟 TTL + 过期自动销毁 + 「销毁二维码」+ 醒目总钥匙警示；导入四通道（摄像头扫码 / **Ctrl+V 粘贴二维码截图** / 选图拖入 / 粘贴配置串），大图先等比缩到 1200px 再取像素；确认后只写 `gh_sync_token` + `cm_sync_pwd`，预览只露 token 尾 4 位与口令长度，自动验证 + `pullFromCloud()` **只拉不推**。
 - [x] **误导提示修正**：`pullFromCloud()` catch 里不再对任何 `Failed to fetch` 一律断言「本机双击 file://」，改为「检查网络或代理，并确认地址栏为 https / localhost；file:// 直接打开不支持 fetch」。
 - [x] **测试**：新增 `_v3159_test.js`（45 项：结构、编解码往返/过期/非法码、预览脱敏、导入只 GET 不 PUT）；`_v2188_test.js` cmPrompt 调用点 16→17；全量 **137 files PASS**。无头 Edge 端到端探针实测二维码生成 → PNG Blob → 本地 jsQR 解码 → 导入解析全通（`imageDecodeOK=1`），视觉截图核对布局。
-- [x] **跟版**：`_bump_v3159.py`（index 活位 + sw 4 + manifest 3 + cmgx 头 + 速览三条）；版本断言已版本无关化（从 `sw.js` 反推），本次无需改测试文件版本断言。**未推送**，等老板明说推送。
+- [x] **跟版**：`_bump_v3159.py`（index 活位 + sw 4 + manifest 3 + cmgx 头 + 速览三条）；版本断言已版本无关化（从 `sw.js` 反推），本次无需改测试文件版本断言。
+- [x] **发版**：剥离本地未提交的 v3.15.8「朱砂·纸墨光晕」试装（CSS 14 行 + script 28 行）后，增量推送远端 `900786ae`（tree `33a939d5`）；线上已核 v3.15.9 / `CACHE_NAME=class-manager-v3.15.9` / `cmSyncQrShow` / 零 `cmGlowTrial` 残留 / `data.json` 仍 404；自然资源 tree 无 `data.json`。
