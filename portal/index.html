@@ -183,6 +183,12 @@
   /* 余额不足时「生成兑换二维码」置灰（2026-10-28）：红条已在合计下方常显，按钮灰掉即可，不再需要点击反馈 */
   .btn2[disabled]{opacity:.45; letter-spacing:2px; cursor:not-allowed; background:var(--ink3)}
   .btn2[disabled]:active{transform:none}
+  /* v3.16.0 休学冻结：学生端只读横幅（仅查看，所有兑换/提交类操作禁用） */
+  .frozen-banner{display:flex;align-items:flex-start;gap:9px;margin:12px 0 0;padding:12px 14px;border-radius:12px;
+    background:rgba(166,58,43,.07);border:1px solid rgba(166,58,43,.28);color:var(--primary);font-size:13px;line-height:1.7}
+  .frozen-banner b{display:block;font-size:14px;margin-bottom:2px}
+  .frozen-banner .fbtag{flex-shrink:0;font-size:11px;font-weight:700;letter-spacing:1px;padding:3px 8px;border-radius:7px;
+    background:var(--primary);color:#fff;margin-top:2px}
   .ghost{display:block; width:100%; margin-top:9px; padding:11px; border:1px solid var(--border); border-radius:12px; background:transparent; color:var(--ink2); font-size:14px; cursor:pointer; font-family:inherit}
   /* 二维码屏 */
   #qrpage{position:fixed; inset:0; background:var(--bg); z-index:70; display:none; overflow-y:auto}
@@ -1084,8 +1090,16 @@ body{padding-bottom:76px}
   function cartQty(key){ return CART[key] || 0; }
   function cartTotal(){ var t = 0; Object.keys(CART).forEach(function(k){ var g = goodByKey(k); if(g) t += g.cost * CART[k]; }); return t; }
   function cartCount(){ var n = 0; Object.keys(CART).forEach(function(k){ n += CART[k]; }); return n; }
+  /* v3.16.0 休学冻结：休学生仍可登录查看，但一切写操作（加购/改数量/清空/生成兑换码）冻结，复学后自动恢复 */
+  function isFrozen(){ return !!(_data && _data.frozen); }
+  function frozenBlock(){
+    if(!isFrozen()) return false;
+    try{ alert('休学中：当前仅可查看，兑换等操作已冻结，复学后自动恢复。'); }catch(e){}
+    return true;
+  }
   window.addToCart = function(key){
     if(!_data) return;   // v3.8.1 防御：查询未成功前不可操作
+    if(frozenBlock()) return;
     var g = goodByKey(key);
     if(!g) return;
     if(g.remain - cartQty(key) <= 0) return;
@@ -1094,6 +1108,7 @@ body{padding-bottom:76px}
   };
   window.chgQty = function(key, d){
     if(!_data) return;   // v3.8.1 防御同上
+    if(frozenBlock()) return;
     var g = goodByKey(key), q = cartQty(key) + d;
     if(q <= 0) delete CART[key];
     else if(g && q <= g.remain) CART[key] = q;
@@ -1101,7 +1116,7 @@ body{padding-bottom:76px}
   };
   function renderCartBar(){
     var bar = $('cartbar'), n = cartCount(), t = cartTotal();
-    if(!n || !_data){ bar.style.display = 'none'; return; }
+    if(!n || !_data || isFrozen()){ bar.style.display = 'none'; return; }
     bar.style.display = 'flex';
     var lack = t > (Number(_data.coins) || 0);
     $('cartinfo').innerHTML = pi('cart') + ' 已选 ' + n + ' 件 · 合计 <b>' + t + '</b> 币' +
@@ -1111,6 +1126,7 @@ body{padding-bottom:76px}
     $('cartgo').textContent = lack ? '去调整' : '去结算';
   }
   window.openCart = function(){
+    if(frozenBlock()) return;
     if(!_data || !cartCount()) return;   // v3.8.1 浮条整条可点（含币不足时点开减商品）
     renderCartRows();
     $('sheetmask').style.display = 'block';
@@ -1129,6 +1145,7 @@ body{padding-bottom:76px}
     if(b){ b.classList.remove('arm'); b.textContent = '清空'; }
   }
   window.clearCart = function(){
+    if(frozenBlock()) return;
     if(!cartCount()){ resetClearArm(); return; }
     var b = $('clrbtn');
     if(!_clrArmed){
@@ -1148,6 +1165,11 @@ body{padding-bottom:76px}
   function renderCartWarn(shake){
     var el = $('cartwarn');
     var btn = $('makqr');
+    if(isFrozen()){
+      if(btn) btn.disabled = true;
+      if(el){ el.className = 'cwarn'; el.innerHTML = ''; }
+      return;
+    }
     var lack = cartLack();
     /* 余额不足（或清单为空 / 还没查到数据）→ 按钮置灰。原因由上方红条负责说明，
        学生不必再点一下才能知道差多少。⚠️ 置灰仅在本清单内部，不影响浮条（浮条必须可点）。 */
@@ -1186,7 +1208,7 @@ body{padding-bottom:76px}
   /* 兑换二维码（v3.7.1）：真二维码 + HMAC 签名凭据 + 10 分钟倒计时 */
   var _qrTimer = null;
   window.makeQr = function(){
-    if(!_data || !cartCount()) return;
+    if(!_data || !cartCount() || frozenBlock()) return;
     if(_previewMode){ alert('预览模式不生成兑换二维码（正式入口才有）'); return; }
     /* 2026-11-11 QR 库已移出首屏：首次点击时先补加载，到位后重入本函数（_qrReady 后照走原逻辑） */
     if(!_qrReady){
@@ -1366,6 +1388,14 @@ body{padding-bottom:76px}
     else if(_view === 'shop') renderShop();
     else if(_view === 'me') renderMe();
     else renderHome();
+    /* v3.16.0 休学冻结：所有视图顶部常驻「休学中」提示，并清空任何残留清单 */
+    if(isFrozen()){
+      CART = {};
+      var rst = $('result');
+      if(rst) rst.insertAdjacentHTML('afterbegin',
+        '<div class="frozen-banner"><span class="fbtag">休学中</span><div><b>仅可查看，暂不能进行任何操作</b>' +
+        '学分、成绩、档案等仍可正常查看；兑换与生成兑换码等操作已冻结，复学后自动恢复。</div></div>');
+    }
     /* v3.12.5 「我的」页签红点：进页即消，其余页签保持提示 */
     if(_view === 'me') dsxMarkSeen(); else dsxRenderDot();
     renderCartBar();
@@ -1518,7 +1548,7 @@ body{padding-bottom:76px}
     if(!goods.length){
       h += '<div class="empty" style="margin-top:14px">商店暂未上架商品</div>';
     } else {
-      h += '<div class="sec-title">可兑换商品<span>点 ＋ 加入清单 · 一起结算</span></div>';
+      h += '<div class="sec-title">可兑换商品<span>' + (isFrozen() ? '休学中 · 仅可查看，兑换已冻结' : '点 ＋ 加入清单 · 一起结算') + '</span></div>';
       var cats = [''].concat(Object.keys(goods.reduce(function(a, g){ a[g.cat || '其他'] = 1; return a; }, {})));
       h += '<div class="chips" id="catChips">' + cats.map(function(c){
         var n = c ? goods.filter(function(g){ return (g.cat || '其他') === c; }).length : goods.length;
@@ -1527,10 +1557,12 @@ body{padding-bottom:76px}
       }).join('') + '</div>';
       var list = _curCat ? goods.filter(function(g){ return (g.cat || '其他') === _curCat; }) : goods;
       h += '<div class="goods">' + list.map(function(g){
-        var inCart = cartQty(g.key), dim = !g.remain;
+        var inCart = cartQty(g.key), dim = !g.remain, frz = isFrozen();
         var canAdd = (g.remain - inCart) > 0;
         var ctl;
-        if(dim){
+        if(frz){
+          ctl = '<button class="addbtn" disabled>休学中</button>';
+        } else if(dim){
           ctl = '<button class="addbtn" disabled>已兑满</button>';
         } else if(inCart > 0){
           ctl = '<span class="cardqty"><i onclick="chgQty(\'' + esc(g.key) + '\',-1)">−</i><b>' + inCart + '</b>' +

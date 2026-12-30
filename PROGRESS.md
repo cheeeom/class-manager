@@ -3778,3 +3778,19 @@ const lockStart = html.indexOf('/* v2.24.1 推送互斥');
 - [x] **测试**：新增 `_v3159_test.js`（45 项：结构、编解码往返/过期/非法码、预览脱敏、导入只 GET 不 PUT）；`_v2188_test.js` cmPrompt 调用点 16→17；全量 **137 files PASS**。无头 Edge 端到端探针实测二维码生成 → PNG Blob → 本地 jsQR 解码 → 导入解析全通（`imageDecodeOK=1`），视觉截图核对布局。
 - [x] **跟版**：`_bump_v3159.py`（index 活位 + sw 4 + manifest 3 + cmgx 头 + 速览三条）；版本断言已版本无关化（从 `sw.js` 反推），本次无需改测试文件版本断言。
 - [x] **发版**：剥离本地未提交的 v3.15.8「朱砂·纸墨光晕」试装（CSS 14 行 + script 28 行）后，增量推送远端 `900786ae`（tree `33a939d5`）；线上已核 v3.15.9 / `CACHE_NAME=class-manager-v3.15.9` / `cmSyncQrShow` / 零 `cmGlowTrial` 残留 / `data.json` 仍 404；自然资源 tree 无 `data.json`。
+
+### 2026-12-30（v3.16.0：休学冻结补漏——学分公示页 / 公示图 / 学分周报）
+
+- [x] **老板报障**：休学同学在生成学分公示图片时仍出现名字，冻结未生效。
+- [x] **根因**：公示模块写于 v2.16.0，早于 v3.15.7 休学管理，三处入口直接读 `state.students`：`exportPublicityPoster`、`exportWeeklyReport`、`renderPublicity`（含趋势图/分布图），均未走 `activeStudents()`。
+- [x] **修复**：公示模块头新增 `pubActiveStudents()` 收口到 `activeStudents()`（保留无函数降级）；上述三处统一改传 `studs`，休学生姓名与流水均不进榜单、公示图与周报，复学后原样恢复。学生查询端发布码 / 评语 / 数据体检等其它模块未动（不同口径，未擅自扩大范围）。
+- [x] **测试**：新增 `_v3160_test.js`（27 项：结构 + 真实函数行为，含复学恢复）；全量 **138 files PASS**。无头 Edge 端到端探针：`ACTIVE=张三甲,王五丙; BOARD_HAS_SUSP=false; POSTER=张三甲,王五丙; ADDP=7`。
+- [x] **跟版**：`_bump_v3160.py`（index 活位 + sw 4 + manifest 3 + cmgx 头 + 速览两条）；**未推送**，等老板明说推送。
+- [x] **v3.16.0 追加（老板要求：学生端也冻结 + 排查其余公示/导出）**：
+  - 老师端 `buildPortalPayload` 对休学生加 `frozen=true`，排名/班均统计只在在册学生间计算（休学生 `rank=0`、`total=在册人数`），复学后标记自动消失、名次恢复。
+  - 学生端 `portal/index.html` 加 `.frozen-banner` 只读横幅与 `isFrozen()/frozenBlock()`：四页顶部常驻「休学中 · 仅可查看，暂不能进行任何操作」，加购/改数量/清空/开清单/生成兑换码全部拦截并提示，商店按钮改「休学中」并禁用，购物车浮条隐藏；仍可查学分、成绩、档案并退出登录。
+  - 导出与公示收口：批量档案导出 `openProfileExport`、成绩导入模板 `downloadGradeTemplate`、成绩导出 `exportExamGrades`、成绩单打印 `reportCardPrintHtml`、排名 `getRank`/`examRankOf`、成绩分析 `renderAnalytics`/`renderGradeAnalyticsDetail`/`renderProgressList`/`examAutoAnalysis`/`renderDashExam`、学分对账 `renderCreditAudit`、水值日 `renderWaterDuty`、寝室统计 `renderDorm`、评语 Top10 `commentStudentData` 统一走 `activeStudents()` 守卫。
+  - 刻意保留全量：`exportData`（完整备份须含休学记录才能恢复）、`exportPortalCodes`/`exportPortalQrCards`/`reprintPortalCard`（休学生仍须凭码登录查看）、历史编辑按 id 查单人、学号占号。
+  - 测试：新增 `_v3160_portal_susp_test.js`（43 项：发布包真实行为含复学恢复、学生端冻结守卫、导出收口清单）；全量 **139 files PASS / FAIL: none**。无头 Edge 端到端探针：`SUSP_BANNER=1; SUSP_CART=none; SUSP_QR=; SUSP_DISABLED_BTNS=1; ACTIVE_BANNER=0; ACTIVE_CART=flex`。
+  - **发布生效口径**：休学/复学后若已开启「自动跟发」，约 60 秒后学生端收到新发布包；未开启则需手动点一次「发布」到学生端。
+
